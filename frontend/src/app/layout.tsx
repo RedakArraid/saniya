@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { Cormorant_Garamond, DM_Sans, Fraunces } from 'next/font/google';
+import './globals.css';
+
+export const dynamic = 'force-dynamic';
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  variable: '--font-cormorant',
+  weight: ['600', '700'],
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  weight: ['400', '500', '600', '700'],
+});
+
+export const metadata: Metadata = {
+  title: 'Saniya Beauty — Soins naturels au karité de Côte d’Ivoire',
+  description:
+    'Chantillys de karité onctueuses pour nourrir, hydrater et sublimer votre peau et vos cheveux.',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="fr"
+      className={`${fraunces.variable} ${cormorant.variable} ${dmSans.variable}`}
+    >
+      <body className="font-sans antialiased bg-cream text-[#3B2314] min-h-screen flex flex-col">
+        {children}
+      </body>
+    </html>
+  );
+}

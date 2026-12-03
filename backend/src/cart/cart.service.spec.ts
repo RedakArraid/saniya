@@ -1,0 +1,156 @@
+import { BadRequestException } from '@nestjs/common';
+import { PromoType } from '@prisma/client';
+import { CartService } from './cart.service';
+
+describe('CartService', () => {
+  let service: CartService;
+  let prismaMock: any;
+
+  beforeEach(() => {
+    prismaMock = {
+      storeSettings: {
+        findUnique: jest.fn().mockResolvedValue({
+          freeShippingThresholdCents: 5900,
+          codFeeCents: 190,
+        }),
+      },
+      shippingMethod: {
+        findUnique: jest.fn().mockResolvedValue({
+          code: 'HOME',
+          priceCents: 490,
+        }),
+      },
+      cart: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+      },
+      cartItem: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+      },
+      product: {
+        findUnique: jest.fn(),
+      },
+      promoCode: {
+        findUnique: jest.fn(),
+      },
+    };
+    service = new CartService(prismaMock);
+  });
+
+  it('computes subtotal 5170 and total 5660 with 490 shipping below 5900', async () => {
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-1',
+      promoCode: null,
+      items: [
+        {
+          productId: 'p1',
+          quantity: 1,
+          product: {
+            slug: 'chantilly-de-mangue',
+            name: 'Chantilly de Mangue',
+            priceCents: 1890,
+            volumeMl: 200,
+            stock: 100,
+            isActive: true,
+            images: [{ url: '/uploads/products/mangue.png' }],
+          },
+        },
+        {
+          productId: 'p2',
+          quantity: 1,
+          product: {
+            slug: 'chantilly-de-cacao',
+            name: 'Chantilly de Cacao',
+            priceCents: 1690,
+            volumeMl: 200,
+            stock: 100,
+            isActive: true,
+            images: [{ url: '/uploads/products/cacao.png' }],
+          },
+        },
+        {
+          productId: 'p3',
+          quantity: 1,
+          product: {
+            slug: 'chantilly-karite-vanille-sugar',
+            name: 'Chantilly Karité Vanille Sugar',
+            priceCents: 1590,
+            volumeMl: 200,
+            stock: 100,
+            isActive: true,
+            images: [{ url: '/uploads/products/vanille-sugar.png' }],
+          },
+        },
+      ],
+    });
+
+    const cart = await service.formatCartById('cart-1');
+    expect(cart.itemCount).toBe(3);
+    expect(cart.subtotalCents).toBe(5170);
+    expect(cart.discountCents).toBe(0);
+    expect(cart.shippingEstimateCents).toBe(490);
+    expect(cart.freeShippingRemainingCents).toBe(730);
+    expect(cart.totalCents).toBe(5660);
+  });
+
+  it('applies BIENVENUE10 (-10%) and computes free shipping when >= 5900', async () => {
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-2',
+      promoCode: {
+        code: 'BIENVENUE10',
+        type: PromoType.PERCENT,
+        value: 10,
+        minSubtotalCents: 0,
+        startsAt: null,
+        endsAt: null,
+        maxUses: null,
+        usedCount: 0,
+        isActive: true,
+      },
+      items: [
+        {
+          productId: 'p1',
+          quantity: 4,
+          product: {
+            slug: 'chantilly-de-mangue',
+            name: 'Chantilly de Mangue',
+            priceCents: 1890,
+            volumeMl: 200,
+            stock: 100,
+            isActive: true,
+            images: [{ url: '/uploads/products/mangue.png' }],
+          },
+        },
+      ],
+    });
+
+    const cart = await service.formatCartById('cart-2');
+    expect(cart.subtotalCents).toBe(7560);
+    expect(cart.discountCents).toBe(756);
+    expect(cart.shippingEstimateCents).toBe(0);
+    expect(cart.freeShippingRemainingCents).toBe(0);
+    expect(cart.totalCents).toBe(6804);
+  });
+
+  it('rejects adding more than available stock', async () => {
+    prismaMock.product.findUnique.mockResolvedValue({
+      id: 'p1',
+      name: 'Chantilly de Mangue',
+      stock: 2,
+      isActive: true,
+    });
+    prismaMock.cart.findUnique.mockResolvedValue({ id: 'cart-1' });
+    prismaMock.cartItem.findUnique.mockResolvedValue({ id: 'ci-1', quantity: 1 });
+
+    const req = { cookies: { cart_token: 'tok' } } as any;
+    const res = { cookie: jest.fn(), clearCookie: jest.fn() } as any;
+
+    await expect(
+      service.addItem(req, res, { productId: 'p1', quantity: 2 }),
+    ).rejects.toThrow(BadRequestException);
+  });
+});

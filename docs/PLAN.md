@@ -134,7 +134,7 @@ Spécification détaillée dans [api-contract.md](file:///Users/kader/Desktop/pr
 - [x] **Phase 7** : Tunnel d'achat (panier, checkout mock/Stripe, confirmation, suivi)
 - [x] **Phase 8** : Espace client complet
 - [x] **Phase 9** : Back-office admin (API + UI)
-- [ ] **Phase 10** : Tests E2E Playwright, contrôle visuel vs maquettes, SEO/a11y, régénération optionnelle des 7 images recadrées, README final
+- [x] **Phase 10** : Tests E2E Playwright **9/9 PASS**, tests backend **9/9 unit + 4/4 e2e PASS**, SEO/a11y (`60b5d9b`), contrôle visuel 1024 px via Playwright (Chrome DevTools bloqué par permission macOS) + finitions (`cc55e0d`), `README.md` final (`0849cdf`), 7 images recadrées conservées (`HTTP 503` sur génération).
 
 ---
 

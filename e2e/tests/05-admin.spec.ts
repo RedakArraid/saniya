@@ -20,7 +20,7 @@ test.describe('Back-office Admin (Scénario 8)', () => {
     await guestPage
       .locator('article:visible')
       .first()
-      .getByRole('button', { name: 'Ajouter au panier' })
+      .getByRole('button', { name: /Ajouter .* au panier/i })
       .click();
     expect((await addPromise).ok()).toBeTruthy();
 

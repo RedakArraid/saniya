@@ -34,9 +34,9 @@ test.describe('Authentification, favoris, fusion panier & mot de passe (Scénari
     const favPromise = page.waitForResponse(
       (res) => res.url().includes('/api/favorites') && res.request().method() === 'POST',
     );
-    await favCard.getByRole('button', { name: 'Ajouter aux favoris' }).click();
+    await favCard.getByRole('button', { name: /Ajouter .* aux favoris/i }).click();
     expect((await favPromise).ok()).toBeTruthy();
-    await expect(favCard.getByRole('button', { name: 'Retirer des favoris' })).toBeVisible();
+    await expect(favCard.getByRole('button', { name: /Retirer .* des favoris/i })).toBeVisible();
 
     // 3. Déconnexion
     await page.goto('/compte');
@@ -47,7 +47,7 @@ test.describe('Authentification, favoris, fusion panier & mot de passe (Scénari
     await page.getByRole('button', { name: 'Se déconnecter' }).click();
     expect((await logoutPromise).ok()).toBeTruthy();
     await expect(page).toHaveURL(/(\/$|\/compte\/connexion)/);
-    await expect(page.getByRole('link', { name: 'Connexion' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /Se connecter à mon compte/i }).first()).toBeVisible();
 
     // 4. Ajout d'un produit au panier en tant qu'invité
     await page.goto('/boutique');
@@ -58,7 +58,7 @@ test.describe('Authentification, favoris, fusion panier & mot de passe (Scénari
     const cartAddPromise = page.waitForResponse(
       (res) => res.url().includes('/api/cart/items') && res.request().method() === 'POST',
     );
-    await cartCard.getByRole('button', { name: 'Ajouter au panier' }).click();
+    await cartCard.getByRole('button', { name: /Ajouter .* au panier/i }).click();
     expect((await cartAddPromise).ok()).toBeTruthy();
 
     // 5. Reconnexion

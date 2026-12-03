@@ -20,7 +20,7 @@ test.describe('Tunnel de commande & paiements (Scénarios 1, 2, 3)', () => {
     const addPromise = page.waitForResponse(
       (res) => res.url().includes('/api/cart/items') && res.request().method() === 'POST',
     );
-    await firstCard.getByRole('button', { name: 'Ajouter au panier' }).click();
+    await firstCard.getByRole('button', { name: /Ajouter .* au panier/i }).click();
     const addRes = await addPromise;
     expect(addRes.ok()).toBeTruthy();
 
@@ -106,7 +106,7 @@ test.describe('Tunnel de commande & paiements (Scénarios 1, 2, 3)', () => {
     const addPromise = page.waitForResponse(
       (res) => res.url().includes('/api/cart/items') && res.request().method() === 'POST',
     );
-    await page.locator('article:visible').first().getByRole('button', { name: 'Ajouter au panier' }).click();
+    await page.locator('article:visible').first().getByRole('button', { name: /Ajouter .* au panier/i }).click();
     expect((await addPromise).ok()).toBeTruthy();
 
     await page.goto('/commande');
@@ -157,7 +157,7 @@ test.describe('Tunnel de commande & paiements (Scénarios 1, 2, 3)', () => {
     const addPromise = page.waitForResponse(
       (res) => res.url().includes('/api/cart/items') && res.request().method() === 'POST',
     );
-    await page.locator('article:visible').first().getByRole('button', { name: 'Ajouter au panier' }).click();
+    await page.locator('article:visible').first().getByRole('button', { name: /Ajouter .* au panier/i }).click();
     expect((await addPromise).ok()).toBeTruthy();
 
     await page.goto('/commande');

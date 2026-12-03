@@ -121,7 +121,9 @@ export class AdminService {
       lowStockProducts: lowStockProducts.map(serializeProductCard),
       topProducts: topProducts.map((p) => ({
         ...serializeProductCard(p),
+        productId: p.id,
         salesCount: p.salesCount,
+        revenueCents: p.priceCents * p.salesCount,
       })),
       recentOrders: recentOrders.map(serializeOrderSummary),
     };

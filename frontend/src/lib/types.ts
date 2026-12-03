@@ -257,6 +257,7 @@ export interface OrderDetail extends OrderSummary {
   shippedAt?: string | null;
   deliveredAt?: string | null;
   statusHistory: OrderStatusHistoryItem[];
+  guestAccessToken?: string;
 }
 
 export interface CreateOrderResponse {

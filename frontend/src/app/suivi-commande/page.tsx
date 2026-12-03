@@ -112,7 +112,11 @@ export default function SuiviCommandePage() {
               <div className="flex items-center gap-3">
                 <StatusBadge status={order.status} />
                 <a
-                  href={`/api/orders/${encodeURIComponent(order.number)}/invoice`}
+                  href={`/api/orders/${encodeURIComponent(order.number)}/invoice${
+                    order.guestAccessToken
+                      ? `?token=${encodeURIComponent(order.guestAccessToken)}`
+                      : ''
+                  }`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-brown hover:bg-beige"

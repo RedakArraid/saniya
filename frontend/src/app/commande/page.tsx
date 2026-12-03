@@ -131,6 +131,11 @@ export default function CommandePage() {
     guestAccessToken: string;
     clientSecret: string;
   } | null>(null);
+  const [pendingMockOrder, setPendingMockOrder] = useState<{
+    orderNumber: string;
+    guestAccessToken: string;
+    signature: string;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const addressesQuery = useQuery({
@@ -269,7 +274,7 @@ export default function CommandePage() {
 
     setSubmitting(true);
     try {
-      const orderRes = await apiClient.post<CreateOrderResponse>('/api/orders', {
+      const orderPayload = {
         email: email.trim(),
         phone: phone.trim(),
         shippingAddress: {
@@ -286,54 +291,91 @@ export default function CommandePage() {
         relayPoint: shippingMethodCode === 'RELAY' ? selectedRelay : undefined,
         paymentMethod,
         saveAddress: Boolean(user && saveAddress),
+      };
+      const checkoutSignature = JSON.stringify({
+        orderPayload,
+        totalToPay,
+        itemCount: cart.itemCount,
       });
 
+      let orderNumber: string;
+      let guestAccessToken: string;
+      let paymentType: CreateOrderResponse['payment']['type'];
+      let clientSecret: string | undefined;
+      let paypalOrderId: string | undefined;
+
+      if (
+        pendingMockOrder &&
+        pendingMockOrder.signature === checkoutSignature &&
+        settings.paymentMode === 'mock' &&
+        paymentMethod === 'CARD'
+      ) {
+        orderNumber = pendingMockOrder.orderNumber;
+        guestAccessToken = pendingMockOrder.guestAccessToken;
+        paymentType = 'mock';
+      } else {
+        const orderRes = await apiClient.post<CreateOrderResponse>('/api/orders', orderPayload);
+        orderNumber = orderRes.orderNumber;
+        guestAccessToken = orderRes.guestAccessToken;
+        paymentType = orderRes.payment.type;
+        clientSecret = orderRes.payment.clientSecret;
+        paypalOrderId = orderRes.payment.paypalOrderId;
+      }
+
       try {
-        window.sessionStorage.setItem(
-          `sb_order_token_${orderRes.orderNumber}`,
-          orderRes.guestAccessToken,
-        );
+        window.sessionStorage.setItem(`sb_order_token_${orderNumber}`, guestAccessToken);
       } catch {
         // ignore storage errors
       }
 
-      if (orderRes.payment.type === 'stripe' && orderRes.payment.clientSecret) {
+      if (paymentType === 'stripe' && clientSecret) {
         setStripePending({
-          orderNumber: orderRes.orderNumber,
-          guestAccessToken: orderRes.guestAccessToken,
-          clientSecret: orderRes.payment.clientSecret,
+          orderNumber,
+          guestAccessToken,
+          clientSecret,
         });
         setSubmitting(false);
         return;
       }
 
-      if (orderRes.payment.type === 'mock' && paymentMethod === 'CARD') {
+      if (paymentType === 'mock' && (paymentMethod === 'CARD' || paymentMethod === 'PAYPAL')) {
         const payRes = await apiClient.post<{ status: 'PAID' | 'FAILED'; message?: string }>(
           '/api/payments/mock/confirm',
-          {
-            orderNumber: orderRes.orderNumber,
-            guestAccessToken: orderRes.guestAccessToken,
-            cardNumber: cardNumber.replace(/\s+/g, ''),
-            exp: cardExp.trim(),
-            cvc: cardCvc.trim(),
-            holderName: cardHolder.trim(),
-          },
+          paymentMethod === 'CARD'
+            ? {
+                orderNumber,
+                guestAccessToken,
+                cardNumber: cardNumber.replace(/\s+/g, ''),
+                exp: cardExp.trim(),
+                cvc: cardCvc.trim(),
+                holderName: cardHolder.trim(),
+              }
+            : {
+                orderNumber,
+                guestAccessToken,
+              },
         );
         if (payRes.status !== 'PAID') {
+          setPendingMockOrder({
+            orderNumber,
+            guestAccessToken,
+            signature: checkoutSignature,
+          });
           toast.error(payRes.message || 'Paiement refusé par la banque.');
           setSubmitting(false);
           return;
         }
-      } else if (orderRes.payment.type === 'paypal') {
+      } else if (paymentType === 'paypal') {
         await apiClient.post('/api/payments/paypal/capture', {
-          orderNumber: orderRes.orderNumber,
-          paypalOrderId: orderRes.payment.paypalOrderId || `MOCK-PP-${orderRes.orderNumber}`,
+          orderNumber,
+          paypalOrderId: paypalOrderId || `MOCK-PP-${orderNumber}`,
         });
       }
 
+      setPendingMockOrder(null);
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
       router.push(
-        `/commande/confirmation/${orderRes.orderNumber}?token=${encodeURIComponent(orderRes.guestAccessToken)}`,
+        `/commande/confirmation/${orderNumber}?token=${encodeURIComponent(guestAccessToken)}`,
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la validation de commande.');

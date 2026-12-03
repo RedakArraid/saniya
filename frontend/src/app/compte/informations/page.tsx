@@ -17,6 +17,8 @@ export default function MesInformationsPage() {
   const [phone, setPhone] = useState('');
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -46,14 +48,13 @@ export default function MesInformationsPage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    const confirmed = window.confirm(
-      'Êtes-vous sûr(e) de vouloir supprimer définitivement votre compte ? Vos données personnelles seront anonymisées conformément au RGPD.',
-    );
-    if (!confirmed) return;
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
     setDeleting(true);
     try {
-      await apiClient.delete('/api/me', {});
+      await apiClient.delete('/api/me', {
+        password: deletePassword || undefined,
+      });
       await logout();
       toast.success('Votre compte a été supprimé.');
       router.push('/');
@@ -159,13 +160,51 @@ export default function MesInformationsPage() {
             <button
               type="button"
               disabled={deleting}
-              onClick={handleDeleteAccount}
+              onClick={() => {
+                setDeletePassword('');
+                setShowDeleteConfirm((v) => !v);
+              }}
               className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-pink-range px-5 py-2 text-xs font-semibold text-red-800 hover:bg-red-100 disabled:opacity-60 sm:text-sm"
             >
               <Trash2 className="h-4 w-4" />
-              <span>{deleting ? 'Suppression...' : 'Supprimer mon compte'}</span>
+              <span>Supprimer mon compte</span>
             </button>
           </div>
+
+          {showDeleteConfirm && (
+            <form
+              onSubmit={handleDeleteAccount}
+              className="mt-4 space-y-3 rounded-xl border border-red-200 bg-white p-4"
+            >
+              <p className="text-xs font-medium text-red-900 sm:text-sm">
+                Cette action est irréversible : vos données personnelles seront anonymisées
+                conformément au RGPD. Saisissez votre mot de passe pour confirmer :
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="Votre mot de passe"
+                  className="min-w-[220px] flex-1 rounded-xl border border-border px-3.5 py-2 text-sm text-brown focus:border-red-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={deleting}
+                  className="rounded-full bg-red-700 px-5 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60 sm:text-sm"
+                >
+                  {deleting ? 'Suppression...' : 'Confirmer la suppression'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(false)}
+                  className="rounded-full border border-border px-4 py-2 text-xs font-medium text-brown hover:bg-beige sm:text-sm"
+                >
+                  Annuler
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </AccountShell>

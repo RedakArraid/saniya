@@ -93,6 +93,10 @@ export default function AdminArticlesPage() {
     }
 
     const catObj = (categoriesQuery.data ?? []).find((c) => c.slug === categorySlug);
+    if (!catObj?.id) {
+      toast.error('Catégorie introuvable.');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -107,8 +111,7 @@ export default function AdminArticlesPage() {
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, ''),
         subtitle: subtitle.trim(),
-        categoryId: catObj?.id,
-        categorySlug,
+        categoryId: catObj.id,
         heroImage: heroImage.trim(),
         coverImage: coverImage.trim(),
         excerpt: excerpt.trim(),

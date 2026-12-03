@@ -400,7 +400,10 @@ export class OrdersService {
         'Aucune commande ne correspond à ce numéro et cette adresse e-mail.',
       );
     }
-    return serializeOrderDetail(order);
+    return {
+      ...serializeOrderDetail(order),
+      guestAccessToken: order.guestAccessToken,
+    };
   }
 
   async getOrderInvoicePdf(number: string, token?: string, user?: AuthUser) {

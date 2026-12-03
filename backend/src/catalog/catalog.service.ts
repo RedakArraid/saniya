@@ -107,7 +107,15 @@ export class CatalogService {
     };
 
     if (query.range) {
-      where.range = { slug: query.range.trim() };
+      const rangeSlugs = query.range
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (rangeSlugs.length === 1) {
+        where.range = { slug: rangeSlugs[0] };
+      } else if (rangeSlugs.length > 1) {
+        where.range = { slug: { in: rangeSlugs } };
+      }
     }
 
     if (query.needs) {

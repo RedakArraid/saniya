@@ -85,10 +85,19 @@ export default function AdminProduitsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const rangeObj = (rangesQuery.data ?? []).find((r) => r.slug === form.rangeSlug);
+    if (!rangeObj?.id) {
+      toast.error('Gamme introuvable. Veuillez patienter ou recharger la page.');
+      return;
+    }
     setSaving(true);
     try {
-      const rangeObj = (rangesQuery.data ?? []).find((r) => r.slug === form.rangeSlug);
       const priceCents = Math.round(parseFloat(form.priceEuros.replace(',', '.')) * 100);
+      const needIds = needsQuery.data
+        ? selectedNeeds
+            .map((slug) => needsQuery.data.find((n) => n.slug === slug)?.id)
+            .filter((id): id is string => Boolean(id))
+        : undefined;
       const payload = {
         name: form.name.trim(),
         slug:
@@ -100,8 +109,7 @@ export default function AdminProduitsPage() {
             .replace(/[\u0300-\u036f]/g, '')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/(^-|-$)/g, ''),
-        rangeId: rangeObj?.id,
-        rangeSlug: form.rangeSlug,
+        rangeId: rangeObj.id,
         subtitle: form.subtitle.trim(),
         labelTagline: form.labelTagline.trim(),
         labelTarget: form.labelTarget.trim(),
@@ -117,7 +125,7 @@ export default function AdminProduitsPage() {
         stock: parseInt(form.stock, 10) || 0,
         isBestSeller: form.isBestSeller,
         isActive: form.isActive,
-        needSlugs: selectedNeeds,
+        ...(needIds !== undefined ? { needIds } : {}),
       };
 
       if (editing) {
@@ -128,6 +136,8 @@ export default function AdminProduitsPage() {
         toast.success('Produit créé.');
       }
       await queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+      await queryClient.invalidateQueries({ queryKey: ['catalog-products'] });
+      await queryClient.invalidateQueries({ queryKey: ['catalog-facets'] });
       setModalOpen(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la sauvegarde.');

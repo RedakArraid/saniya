@@ -13,6 +13,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.use(
     helmet({
+      contentSecurityPolicy: false,
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );

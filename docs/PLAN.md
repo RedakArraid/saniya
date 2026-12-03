@@ -68,7 +68,7 @@ Ce document rassemble l'intégralité du plan technique, des choix d'architectur
 - **Livraison** : Domicile `4,90 €` (2–5 j ouvrés), Point relais `3,90 €` (2–4 j ouvrés), **offerte dès `59,00 €`** en France (`FR`).
 - **Paiement à la livraison** : `+1,90 €`.
 - **Numéro de commande** : `SB{AAAA}-{00000}` (la première créée après le seed est `SB2026-00459`).
-- **Charte** : Brun `#5A2D17` (dark `#4A2412`), Vert olive `#5B7B2C` (dark `#4A6623`), Fond crème `#FBF6F0`, Beige cartes `#F5EBDF`, Vert pâle `#EEF2DC`, Bordures `#E5D8C8`, Gammes `#FBE5DF` / `#FBEFCB` / `#E8EFD3`. Polices : `Fraunces` (titres), `Cormorant Garamond` (logo capitales espacées `tracking-[0.35em]`), `DM Sans` (corps).
+- **Charte** : Chocolat profond `#493024` (`dark #3A251B`), Brun cacao `#795039`, Caramel `#BC916A`, Vert olive `#626D48` (`dark #4F593A`), Vert sauge `#B4BFA5`, Vert doux `#E4E9DD`, Crème `#FAF7F0`, Beige sable `#E9DDCE`, Blanc cassé `#FFFDF9`, Bordures `#DFD2C3` ; couleurs d'identification par référence (`#F6DEC2` Vanille Sugar, `#F4BFC5` Coco Fraise, `#E4C9EE` Florale, `#F8D17D` Mangue, `#A66336` Cacao, `#DCE19D` Karité Exotique, `#754022` Gamme Pure). Polices : `Libre Baskerville` (logo), `Cormorant Garamond` (titres), `Manrope` (descriptions Regular, boutons Medium `rounded-lg`, prix/nav SemiBold). Zéro dégradé artificiel, étoiles Caramel.
 
 ---
 
@@ -134,7 +134,7 @@ Spécification détaillée dans [api-contract.md](file:///Users/kader/Desktop/pr
 - [x] **Phase 7** : Tunnel d'achat (panier, checkout mock/Stripe, confirmation, suivi)
 - [x] **Phase 8** : Espace client complet
 - [x] **Phase 9** : Back-office admin (API + UI)
-- [x] **Phase 10** : Tests E2E Playwright **9/9 PASS**, tests backend **9/9 unit + 4/4 e2e PASS**, SEO/a11y (`60b5d9b`), contrôle visuel 1024 px via Playwright (Chrome DevTools bloqué par permission macOS) + finitions (`cc55e0d`), `README.md` final (`0849cdf`), 7 images recadrées conservées (`HTTP 503` sur génération).
+- [x] **Phase 10** : Tests E2E Playwright **9/9 PASS**, tests backend **9/9 unit + 4/4 e2e PASS**, SEO/a11y (`60b5d9b`), contrôle visuel 1024 px via Playwright + finitions (`cc55e0d`), refonte Direction Artistique (`Libre Baskerville` / `Cormorant Garamond` / `Manrope`, nouvelle palette `#493024` / `#626D48` / `#FAF7F0` / `#E9DDCE` / `#FFFDF9`, e-mails/PDF harmonisés, 9/9 E2E PASS), `README.md` final (`0849cdf`), 7 images recadrées conservées (`HTTP 503` sur génération).
 
 ---
 

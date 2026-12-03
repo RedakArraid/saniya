@@ -1,13 +1,24 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { apiServerGet } from '@/lib/api-server';
 import { formatDate } from '@/lib/format';
+import { buildPageMetadata } from '@/lib/seo';
 import type { ArticleCategory, ArticleSummary, PaginatedResponse } from '@/lib/types';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { PageHero } from '@/components/ui/PageHero';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { NewsletterBanner } from '@/components/ui/NewsletterBanner';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Le Journal Beauté — Conseils & rituels au karité',
+  description:
+    'Rituels naturels, conseils d’application et vertus du beurre de karité de Côte d’Ivoire pour la peau et les cheveux.',
+  path: '/conseils',
+  image: '/images/shea-tree.png',
+  imageAlt: 'Le Journal Beauté Saniya Beauty',
+});
 
 export default async function ConseilsPage() {
   const [categoriesRes, articlesRes] = await Promise.all([

@@ -295,7 +295,12 @@ export default function AdminProduitsPage() {
 
       {/* Product Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editing ? `Modifier ${editing.name}` : 'Nouveau produit'}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl sm:p-8">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <h2 className="font-serif text-2xl font-semibold text-brown">
@@ -303,6 +308,7 @@ export default function AdminProduitsPage() {
               </h2>
               <button
                 type="button"
+                aria-label="Fermer la fenêtre produit"
                 onClick={() => setModalOpen(false)}
                 className="rounded-full p-1.5 text-brown/70 hover:bg-beige"
               >
@@ -511,6 +517,7 @@ export default function AdminProduitsPage() {
                         />
                         <button
                           type="button"
+                          aria-label={`Supprimer l'image ${img.alt || ''}`.trim()}
                           onClick={() => handleDeleteImage(img.id)}
                           className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white shadow"
                         >

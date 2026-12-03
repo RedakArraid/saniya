@@ -1,6 +1,8 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { apiServerGet } from '@/lib/api-server';
+import { buildPageMetadata } from '@/lib/seo';
 import type { Facets, PaginatedResponse, ProductCard, Range } from '@/lib/types';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { PageHero } from '@/components/ui/PageHero';
@@ -22,6 +24,31 @@ const VALID_RANGES: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Des beurres bruts 100 % naturels pour la peau et les cheveux, sans parfum ajouté.',
   },
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ range: string }>;
+}): Promise<Metadata> {
+  const { range } = await params;
+  const meta = VALID_RANGES[range];
+  if (!meta) {
+    return buildPageMetadata({
+      title: 'Gamme introuvable',
+      path: `/boutique/${range}`,
+    });
+  }
+  const ranges = await apiServerGet<Range[]>('/api/ranges');
+  const currentRange = (ranges ?? []).find((r) => r.slug === range);
+
+  return buildPageMetadata({
+    title: currentRange?.name || meta.title,
+    description: currentRange?.subtitle || meta.subtitle,
+    path: `/boutique/${range}`,
+    image: '/images/karite-bowl-banner.png',
+    imageAlt: currentRange?.name || meta.title,
+  });
+}
 
 export default async function RangeBoutiquePage({
   params,

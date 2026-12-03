@@ -52,10 +52,11 @@ export default function ModifierMotDePassePage() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-brown">
+            <label htmlFor="pwd-current" className="block text-xs font-semibold text-brown">
               Mot de passe actuel *
             </label>
             <input
+              id="pwd-current"
               type="password"
               required
               value={currentPassword}
@@ -65,10 +66,11 @@ export default function ModifierMotDePassePage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-brown">
+            <label htmlFor="pwd-new" className="block text-xs font-semibold text-brown">
               Nouveau mot de passe * (8 car. min)
             </label>
             <input
+              id="pwd-new"
               type="password"
               required
               value={newPassword}
@@ -78,10 +80,11 @@ export default function ModifierMotDePassePage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-brown">
+            <label htmlFor="pwd-confirm" className="block text-xs font-semibold text-brown">
               Confirmer le nouveau mot de passe *
             </label>
             <input
+              id="pwd-confirm"
               type="password"
               required
               value={confirmPassword}

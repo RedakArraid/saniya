@@ -144,7 +144,12 @@ export default function AdminFaqPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editing ? 'Modifier la question' : 'Nouvelle question'}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
           <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="font-serif text-xl font-semibold text-brown">
@@ -152,6 +157,7 @@ export default function AdminFaqPage() {
               </h2>
               <button
                 type="button"
+                aria-label="Fermer la fenêtre FAQ"
                 onClick={() => setModalOpen(false)}
                 className="rounded-full p-1 text-brown/70 hover:bg-beige"
               >

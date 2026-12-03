@@ -23,6 +23,8 @@ export function QuantityStepper({
 
   return (
     <div
+      role="group"
+      aria-label="Sélecteur de quantité"
       className={`inline-flex items-center rounded-xl border border-border bg-white ${height}`}
     >
       <button
@@ -34,7 +36,10 @@ export function QuantityStepper({
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
-      <span className="min-w-[2.25rem] text-center text-sm font-semibold text-brown">
+      <span
+        aria-live="polite"
+        className="min-w-[2.25rem] text-center text-sm font-semibold text-brown"
+      >
         {value}
       </span>
       <button

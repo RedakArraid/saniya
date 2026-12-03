@@ -43,6 +43,7 @@ export default async function RecherchePage({
             <input
               type="search"
               name="q"
+              aria-label="Rechercher un produit, un ingrédient ou un conseil"
               defaultValue={query}
               placeholder="Chantilly, mangue, karité, cheveux..."
               className="w-full rounded-full border border-border bg-white py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"

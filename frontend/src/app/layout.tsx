@@ -3,6 +3,13 @@ import { Cormorant_Garamond, DM_Sans, Fraunces } from 'next/font/google';
 import './globals.css';
 import { getServerPublicSettings } from '@/lib/api-server';
 import { AppProviders } from '@/components/providers/AppProviders';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  getSiteUrl,
+  SITE_NAME,
+  toAbsoluteUrl,
+} from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,9 +33,31 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Saniya Beauty — Soins naturels au karité de Côte d’Ivoire',
-  description:
-    'Chantillys de karité onctueuses pour nourrir, hydrater et sublimer votre peau et vos cheveux.',
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  openGraph: {
+    title: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+    description: DEFAULT_DESCRIPTION,
+    siteName: SITE_NAME,
+    locale: 'fr_FR',
+    type: 'website',
+    images: [
+      {
+        url: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+        alt: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+    description: DEFAULT_DESCRIPTION,
+    images: [toAbsoluteUrl(DEFAULT_OG_IMAGE)],
+  },
 };
 
 export default async function RootLayout({

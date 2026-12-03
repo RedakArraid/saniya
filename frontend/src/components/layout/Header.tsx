@@ -81,7 +81,9 @@ export function Header() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            aria-label="Menu"
+            aria-label={mobileOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
             onClick={() => setMobileOpen((v) => !v)}
             className="rounded-lg p-1.5 text-brown hover:bg-beige lg:hidden"
           >
@@ -112,6 +114,7 @@ export function Header() {
           >
             <Link
               href="/boutique"
+              aria-expanded={boutiqueOpen}
               className={cn(navLinkClass(pathname === '/boutique'), 'inline-flex items-center gap-1')}
             >
               Boutique
@@ -208,7 +211,8 @@ export function Header() {
 
           <button
             type="button"
-            aria-label="Rechercher"
+            aria-label="Rechercher un produit ou un conseil"
+            aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
             className="rounded-full p-2 text-brown transition hover:bg-beige"
           >
@@ -217,7 +221,7 @@ export function Header() {
 
           <Link
             href={user ? '/compte' : '/compte/connexion'}
-            aria-label={user ? 'Mon compte' : 'Connexion'}
+            aria-label={user ? 'Mon compte' : 'Se connecter à mon compte'}
             className="rounded-full p-2 text-brown transition hover:bg-beige"
           >
             <UserIcon className="h-5 w-5" strokeWidth={1.6} />
@@ -225,7 +229,11 @@ export function Header() {
 
           <Link
             href={user ? '/compte/favoris' : '/favoris'}
-            aria-label="Mes favoris"
+            aria-label={
+              favoriteIds.length > 0
+                ? `Mes favoris (${favoriteIds.length} produit${favoriteIds.length > 1 ? 's' : ''})`
+                : 'Mes favoris'
+            }
             className="relative rounded-full p-2 text-brown transition hover:bg-beige"
           >
             <Heart className="h-5 w-5" strokeWidth={1.6} />
@@ -238,7 +246,7 @@ export function Header() {
 
           <Link
             href="/panier"
-            aria-label="Mon panier"
+            aria-label={`Mon panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
             className="relative rounded-full p-2 text-brown transition hover:bg-beige"
           >
             <ShoppingCart className="h-5 w-5" strokeWidth={1.6} />
@@ -259,6 +267,7 @@ export function Header() {
                 <input
                   type="search"
                   autoFocus
+                  aria-label="Rechercher un soin, un ingrédient ou un conseil"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Rechercher un soin, un ingrédient, un conseil..."
@@ -351,8 +360,11 @@ export function Header() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-border bg-cream px-4 py-4 lg:hidden">
-          <nav className="flex flex-col gap-1.5">
+        <div
+          id="mobile-navigation"
+          className="border-t border-border bg-cream px-4 py-4 lg:hidden"
+        >
+          <nav aria-label="Navigation mobile" className="flex flex-col gap-1.5">
             {[
               { href: '/', label: 'Accueil' },
               { href: '/boutique', label: 'Toute la boutique' },

@@ -34,7 +34,7 @@ export function RangeCard({ range }: { range: Range }) {
           >
             <img
               src={p.imageUrl}
-              alt={p.name}
+              alt={`${p.name} — ${range.name}`}
               className="mx-auto h-24 w-full object-contain transition duration-300 group-hover:scale-105 sm:h-28"
             />
           </Link>

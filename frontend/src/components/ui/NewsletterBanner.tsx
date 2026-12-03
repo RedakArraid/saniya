@@ -49,6 +49,7 @@ export function NewsletterBanner() {
             <input
               type="email"
               required
+              aria-label="Adresse e-mail pour la newsletter"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Votre adresse e-mail"

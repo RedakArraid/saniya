@@ -144,6 +144,7 @@ export default function MesAdressesPage() {
               <input
                 type="text"
                 required
+                aria-label="Prénom"
                 placeholder="Prénom *"
                 value={form.firstName}
                 onChange={(e) => setForm({ ...form, firstName: e.target.value })}
@@ -152,6 +153,7 @@ export default function MesAdressesPage() {
               <input
                 type="text"
                 required
+                aria-label="Nom"
                 placeholder="Nom *"
                 value={form.lastName}
                 onChange={(e) => setForm({ ...form, lastName: e.target.value })}
@@ -160,6 +162,7 @@ export default function MesAdressesPage() {
               <input
                 type="text"
                 required
+                aria-label="Adresse"
                 placeholder="Adresse *"
                 value={form.line1}
                 onChange={(e) => setForm({ ...form, line1: e.target.value })}
@@ -167,6 +170,7 @@ export default function MesAdressesPage() {
               />
               <input
                 type="text"
+                aria-label="Complément d'adresse"
                 placeholder="Complément (facultatif)"
                 value={form.line2}
                 onChange={(e) => setForm({ ...form, line2: e.target.value })}
@@ -175,6 +179,7 @@ export default function MesAdressesPage() {
               <input
                 type="text"
                 required
+                aria-label="Code postal"
                 placeholder="Code postal *"
                 value={form.postalCode}
                 onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
@@ -183,12 +188,14 @@ export default function MesAdressesPage() {
               <input
                 type="text"
                 required
+                aria-label="Ville"
                 placeholder="Ville *"
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
                 className="rounded-xl border border-border px-3.5 py-2.5 text-sm text-brown"
               />
               <select
+                aria-label="Pays"
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
                 className="rounded-xl border border-border px-3.5 py-2.5 text-sm text-brown"
@@ -202,6 +209,7 @@ export default function MesAdressesPage() {
               <input
                 type="tel"
                 required
+                aria-label="Téléphone"
                 placeholder="Téléphone *"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}

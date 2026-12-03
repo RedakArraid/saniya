@@ -83,12 +83,14 @@ export function ContactClient({ faqs }: { faqs: FaqItem[] }) {
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-brown">
+              <label htmlFor="contact-name" className="block text-sm font-medium text-brown">
                 Nom <span className="text-red-600">*</span>
               </label>
               <input
+                id="contact-name"
                 type="text"
                 placeholder="Votre nom"
+                aria-invalid={Boolean(errors.name)}
                 {...register('name')}
                 className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
               />
@@ -98,12 +100,14 @@ export function ContactClient({ faqs }: { faqs: FaqItem[] }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-brown">
+              <label htmlFor="contact-email" className="block text-sm font-medium text-brown">
                 E-mail <span className="text-red-600">*</span>
               </label>
               <input
+                id="contact-email"
                 type="email"
                 placeholder="votre@email.com"
+                aria-invalid={Boolean(errors.email)}
                 {...register('email')}
                 className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
               />
@@ -113,10 +117,12 @@ export function ContactClient({ faqs }: { faqs: FaqItem[] }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-brown">
+              <label htmlFor="contact-subject" className="block text-sm font-medium text-brown">
                 Sujet <span className="text-red-600">*</span>
               </label>
               <select
+                id="contact-subject"
+                aria-invalid={Boolean(errors.subject)}
                 {...register('subject')}
                 defaultValue=""
                 className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
@@ -136,12 +142,14 @@ export function ContactClient({ faqs }: { faqs: FaqItem[] }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-brown">
+              <label htmlFor="contact-message" className="block text-sm font-medium text-brown">
                 Message <span className="text-red-600">*</span>
               </label>
               <textarea
+                id="contact-message"
                 rows={4}
                 placeholder="Votre message..."
+                aria-invalid={Boolean(errors.message)}
                 {...register('message')}
                 className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
               />

@@ -106,7 +106,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <p className="mt-1 text-xs text-white/70">Administration</p>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+        <nav aria-label="Menu administration" className="flex-1 space-y-1 overflow-y-auto p-3">
           {ADMIN_LINKS.map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -158,6 +158,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              aria-label={sidebarOpen ? 'Fermer le menu administration' : 'Ouvrir le menu administration'}
+              aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen((v) => !v)}
               className="rounded-lg p-1.5 text-brown hover:bg-beige lg:hidden"
             >

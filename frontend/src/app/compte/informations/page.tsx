@@ -74,8 +74,11 @@ export default function MesInformationsPage() {
           <form onSubmit={handleSave} className="mt-5 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-brown">Prénom *</label>
+                <label htmlFor="profile-firstName" className="block text-xs font-semibold text-brown">
+                  Prénom *
+                </label>
                 <input
+                  id="profile-firstName"
                   type="text"
                   required
                   value={firstName}
@@ -84,8 +87,11 @@ export default function MesInformationsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-brown">Nom *</label>
+                <label htmlFor="profile-lastName" className="block text-xs font-semibold text-brown">
+                  Nom *
+                </label>
                 <input
+                  id="profile-lastName"
                   type="text"
                   required
                   value={lastName}
@@ -97,8 +103,11 @@ export default function MesInformationsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-brown">E-mail</label>
+                <label htmlFor="profile-email" className="block text-xs font-semibold text-brown">
+                  E-mail
+                </label>
                 <input
+                  id="profile-email"
                   type="email"
                   disabled
                   value={user?.email || ''}
@@ -106,8 +115,11 @@ export default function MesInformationsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-brown">Téléphone</label>
+                <label htmlFor="profile-phone" className="block text-xs font-semibold text-brown">
+                  Téléphone
+                </label>
                 <input
+                  id="profile-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -183,6 +195,7 @@ export default function MesInformationsPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <input
                   type="password"
+                  aria-label="Votre mot de passe pour confirmer la suppression"
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
                   placeholder="Votre mot de passe"

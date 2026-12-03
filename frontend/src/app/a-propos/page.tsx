@@ -1,9 +1,20 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { Leaf, ShieldCheck, Sprout } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { PageHero } from '@/components/ui/PageHero';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { AfricaIcon } from '@/components/ui/AfricaIcon';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'À propos — Notre histoire & nos engagements',
+  description:
+    'Découvrez l’histoire de Saniya Beauty, notre karité de Côte d’Ivoire issu de coopératives locales de femmes et nos valeurs éthiques.',
+  path: '/a-propos',
+  image: '/images/shea-tree.png',
+  imageAlt: 'Arbre de karité en Côte d’Ivoire — Saniya Beauty',
+});
 
 export default function AProposPage() {
   return (

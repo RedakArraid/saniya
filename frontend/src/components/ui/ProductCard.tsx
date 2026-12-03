@@ -32,14 +32,19 @@ export function ProductCard({ product }: { product: ProductCardType }) {
         <Link href={`/produit/${product.slug}`} className="block h-full w-full">
           <img
             src={product.imageUrl}
-            alt={product.name}
+            alt={`${product.name} — ${product.range?.name || 'Saniya Beauty'} (${product.volumeMl} ml)`}
             className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
           />
         </Link>
 
         <button
           type="button"
-          aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          aria-label={
+            fav
+              ? `Retirer ${product.name} des favoris`
+              : `Ajouter ${product.name} aux favoris`
+          }
+          aria-pressed={fav}
           onClick={() => toggleFavorite(product.id, product.name)}
           className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 text-brown shadow-sm transition hover:scale-105 hover:bg-white"
         >
@@ -79,6 +84,9 @@ export function ProductCard({ product }: { product: ProductCardType }) {
       <button
         type="button"
         disabled={outOfStock || adding}
+        aria-label={
+          outOfStock ? `${product.name} indisponible` : `Ajouter ${product.name} au panier`
+        }
         onClick={handleAdd}
         className="mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center gap-2 rounded-full bg-green px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-[13px]"
       >

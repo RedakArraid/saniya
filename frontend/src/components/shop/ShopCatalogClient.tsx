@@ -195,6 +195,8 @@ export function ShopCatalogClient({
         <div className="flex items-center justify-between lg:hidden">
           <button
             type="button"
+            aria-expanded={mobileFiltersOpen}
+            aria-controls="catalog-filters"
             onClick={() => setMobileFiltersOpen((v) => !v)}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-brown shadow-sm"
           >
@@ -208,6 +210,8 @@ export function ShopCatalogClient({
 
         {/* Left Sidebar */}
         <aside
+          id="catalog-filters"
+          aria-label="Filtres du catalogue"
           className={`space-y-6 lg:col-span-3 ${
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
           }`}
@@ -286,6 +290,7 @@ export function ShopCatalogClient({
                   </div>
                   <input
                     type="range"
+                    aria-label="Prix minimum"
                     min={minFacetPrice}
                     max={maxFacetPrice}
                     step={50}
@@ -304,6 +309,7 @@ export function ShopCatalogClient({
                   </div>
                   <input
                     type="range"
+                    aria-label="Prix maximum"
                     min={minFacetPrice}
                     max={maxFacetPrice}
                     step={50}

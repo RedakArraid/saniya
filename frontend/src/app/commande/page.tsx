@@ -458,10 +458,11 @@ export default function CommandePage() {
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-firstName" className="block text-xs font-semibold text-brown">
                       Prénom <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="checkout-firstName"
                       type="text"
                       required
                       value={firstName}
@@ -471,10 +472,11 @@ export default function CommandePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-lastName" className="block text-xs font-semibold text-brown">
                       Nom <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="checkout-lastName"
                       type="text"
                       required
                       value={lastName}
@@ -484,10 +486,11 @@ export default function CommandePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-email" className="block text-xs font-semibold text-brown">
                       E-mail <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="checkout-email"
                       type="email"
                       required
                       value={email}
@@ -497,10 +500,11 @@ export default function CommandePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-phone" className="block text-xs font-semibold text-brown">
                       Téléphone <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="checkout-phone"
                       type="tel"
                       required
                       value={phone}
@@ -512,10 +516,11 @@ export default function CommandePage() {
                 </div>
 
                 <div className="mt-4">
-                  <label className="block text-xs font-semibold text-brown">
+                  <label htmlFor="checkout-line1" className="block text-xs font-semibold text-brown">
                     Adresse <span className="text-red-600">*</span>
                   </label>
                   <input
+                    id="checkout-line1"
                     type="text"
                     required
                     value={line1}
@@ -527,10 +532,11 @@ export default function CommandePage() {
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-12">
                   <div className="sm:col-span-6">
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-line2" className="block text-xs font-semibold text-brown">
                       Complément d’adresse (facultatif)
                     </label>
                     <input
+                      id="checkout-line2"
                       type="text"
                       value={line2}
                       onChange={(e) => setLine2(e.target.value)}
@@ -539,10 +545,11 @@ export default function CommandePage() {
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-postalCode" className="block text-xs font-semibold text-brown">
                       Code postal <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="checkout-postalCode"
                       type="text"
                       required
                       value={postalCode}
@@ -552,10 +559,11 @@ export default function CommandePage() {
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <label className="block text-xs font-semibold text-brown">
+                    <label htmlFor="checkout-city" className="block text-xs font-semibold text-brown">
                       Ville <span className="text-red-600">*</span>
                     </label>
                     <input
+                      id="checkout-city"
                       type="text"
                       required
                       value={city}
@@ -567,10 +575,11 @@ export default function CommandePage() {
                 </div>
 
                 <div className="mt-4">
-                  <label className="block text-xs font-semibold text-brown">
+                  <label htmlFor="checkout-country" className="block text-xs font-semibold text-brown">
                     Pays <span className="text-red-600">*</span>
                   </label>
                   <select
+                    id="checkout-country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
@@ -655,6 +664,7 @@ export default function CommandePage() {
                     <div className="mt-2 flex gap-2">
                       <input
                         type="text"
+                        aria-label="Code postal pour rechercher un point relais"
                         value={relaySearchCp}
                         onChange={(e) => setRelaySearchCp(e.target.value)}
                         placeholder="Code postal (ex: 75012)"
@@ -747,6 +757,7 @@ export default function CommandePage() {
                   <div className="mt-3 flex gap-2 border-t border-border/60 pt-3">
                     <input
                       type="text"
+                      aria-label="Code promo"
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
                       placeholder="Code promo"
@@ -837,10 +848,11 @@ export default function CommandePage() {
                     {paymentMethod === 'CARD' && settings.paymentMode === 'mock' && (
                       <div className="mt-4 space-y-3 border-t border-border/60 pt-3">
                         <div>
-                          <label className="block text-xs font-medium text-brown">
+                          <label htmlFor="card-holder" className="block text-xs font-medium text-brown">
                             Titulaire de la carte
                           </label>
                           <input
+                            id="card-holder"
                             type="text"
                             value={cardHolder}
                             onChange={(e) => setCardHolder(e.target.value)}
@@ -849,10 +861,11 @@ export default function CommandePage() {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-medium text-brown">
+                          <label htmlFor="card-number" className="block text-xs font-medium text-brown">
                             Numéro de carte
                           </label>
                           <input
+                            id="card-number"
                             type="text"
                             value={cardNumber}
                             onChange={(e) => setCardNumber(e.target.value)}
@@ -862,10 +875,11 @@ export default function CommandePage() {
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-medium text-brown">
+                            <label htmlFor="card-exp" className="block text-xs font-medium text-brown">
                               Expiration
                             </label>
                             <input
+                              id="card-exp"
                               type="text"
                               value={cardExp}
                               onChange={(e) => setCardExp(e.target.value)}
@@ -874,8 +888,11 @@ export default function CommandePage() {
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-brown">CVC</label>
+                            <label htmlFor="card-cvc" className="block text-xs font-medium text-brown">
+                              CVC
+                            </label>
                             <input
+                              id="card-cvc"
                               type="text"
                               value={cardCvc}
                               onChange={(e) => setCardCvc(e.target.value)}

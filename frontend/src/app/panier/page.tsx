@@ -247,6 +247,7 @@ export default function PanierPage() {
                       </div>
                       <button
                         type="button"
+                        aria-label={`Retirer le code promo ${cart.promo.code}`}
                         onClick={() => removePromo()}
                         className="inline-flex items-center gap-1 text-brown/70 hover:text-red-700"
                       >
@@ -258,6 +259,7 @@ export default function PanierPage() {
                     <form onSubmit={handlePromoSubmit} className="flex gap-2">
                       <input
                         type="text"
+                        aria-label="Code promo"
                         value={promoCodeInput}
                         onChange={(e) => setPromoCodeInput(e.target.value)}
                         placeholder="Code promo (ex: BIENVENUE10)"

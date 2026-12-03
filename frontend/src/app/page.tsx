@@ -1,6 +1,13 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { FlaskConical, HeartHandshake, Leaf, Sparkles } from 'lucide-react';
 import { apiServerGet } from '@/lib/api-server';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  toAbsoluteUrl,
+} from '@/lib/seo';
 import type { FeaturedReview, PaginatedResponse, ProductCard, Range } from '@/lib/types';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
@@ -9,6 +16,30 @@ import { RangeCard } from '@/components/ui/RangeCard';
 import { ProductCarousel } from '@/components/ui/ProductCarousel';
 import { StarRating } from '@/components/ui/StarRating';
 import { NewsletterBanner } from '@/components/ui/NewsletterBanner';
+
+export const metadata: Metadata = {
+  title: {
+    absolute: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  alternates: {
+    canonical: toAbsoluteUrl('/'),
+  },
+  openGraph: {
+    title: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+    description: DEFAULT_DESCRIPTION,
+    url: toAbsoluteUrl('/'),
+    siteName: SITE_NAME,
+    locale: 'fr_FR',
+    type: 'website',
+    images: [
+      {
+        url: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+        alt: `${SITE_NAME} — Chantillys de karité de Côte d’Ivoire`,
+      },
+    ],
+  },
+};
 
 export default async function HomePage() {
   const [rangesRes, bestSellersRes, featuredReviewsRes] = await Promise.all([

@@ -150,13 +150,18 @@ export function ProductDetailClient({
           <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
             <img
               src={currentImg.url}
-              alt={currentImg.alt || product.name}
+              alt={currentImg.alt || `${product.name} — vue ${activeImageIdx + 1}`}
               className="h-full w-full object-contain p-2"
             />
 
             <button
               type="button"
-              aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              aria-label={
+                fav
+                  ? `Retirer ${product.name} des favoris`
+                  : `Ajouter ${product.name} aux favoris`
+              }
+              aria-pressed={fav}
               onClick={() => toggleFavorite(product.id, product.name)}
               className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-cream/95 text-brown shadow-sm transition hover:scale-105"
             >
@@ -193,6 +198,8 @@ export function ProductDetailClient({
                 <button
                   key={img.id || idx}
                   type="button"
+                  aria-label={`Afficher la photo ${idx + 1} de ${product.name}`}
+                  aria-current={idx === activeImageIdx ? 'true' : undefined}
                   onClick={() => setActiveImageIdx(idx)}
                   className={cn(
                     'aspect-square overflow-hidden rounded-xl border bg-white p-1 transition',
@@ -203,7 +210,7 @@ export function ProductDetailClient({
                 >
                   <img
                     src={img.url}
-                    alt={img.alt || product.name}
+                    alt={img.alt || `${product.name} — miniature ${idx + 1}`}
                     className="h-full w-full rounded-lg object-cover"
                   />
                 </button>
@@ -279,6 +286,7 @@ export function ProductDetailClient({
 
             <button
               type="button"
+              aria-pressed={fav}
               onClick={() => toggleFavorite(product.id, product.name)}
               className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-2.5 text-sm font-medium text-brown transition hover:bg-beige"
             >
@@ -306,7 +314,11 @@ export function ProductDetailClient({
 
       {/* Tabs */}
       <div id="product-tabs" className="mt-12">
-        <div className="flex overflow-x-auto border-b border-border">
+        <div
+          role="tablist"
+          aria-label="Informations produit"
+          className="flex overflow-x-auto border-b border-border"
+        >
           {[
             { key: 'description' as TabKey, label: 'Description' },
             { key: 'benefits' as TabKey, label: 'Bienfaits' },
@@ -317,6 +329,8 @@ export function ProductDetailClient({
             <button
               key={tab.key}
               type="button"
+              role="tab"
+              aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
                 'relative whitespace-nowrap px-5 py-3 text-sm font-medium transition sm:px-7 sm:text-[15px]',
@@ -369,7 +383,7 @@ export function ProductDetailClient({
                         <div className="mx-auto mb-2.5 h-24 w-28 overflow-hidden rounded-2xl border border-border/50 bg-white p-1.5 shadow-sm">
                           <img
                             src={ing.imageUrl}
-                            alt={ing.name}
+                            alt={`${ing.name} — ingrédient naturel`}
                             className="h-full w-full rounded-xl object-cover"
                           />
                         </div>
@@ -422,7 +436,7 @@ export function ProductDetailClient({
                 >
                   <img
                     src={ing.imageUrl}
-                    alt={ing.name}
+                    alt={`${ing.name} — ingrédient naturel`}
                     className="mx-auto mb-3 h-28 w-32 rounded-xl object-cover"
                   />
                   <h3 className="font-serif text-lg font-semibold text-brown">{ing.name}</h3>
@@ -534,7 +548,8 @@ export function ProductDetailClient({
                               key={s}
                               type="button"
                               onClick={() => setRating(s)}
-                              aria-label={`${s} étoiles`}
+                              aria-label={`Noter ${s} sur 5 étoiles`}
+                              aria-pressed={rating === s}
                               className="p-0.5"
                             >
                               <Star

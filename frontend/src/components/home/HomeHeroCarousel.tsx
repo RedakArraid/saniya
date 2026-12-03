@@ -76,7 +76,11 @@ export function HomeHeroCarousel() {
   const slide = HERO_SLIDES[active];
 
   return (
-    <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-br from-[#F9EFE3] via-[#FBF6F0] to-[#EFE2D0]">
+    <section
+      aria-roledescription="carousel"
+      aria-label="Présentation Saniya Beauty"
+      className="relative overflow-hidden border-b border-border/60 bg-gradient-to-br from-[#F9EFE3] via-[#FBF6F0] to-[#EFE2D0]"
+    >
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-12">
         {/* Left copy */}
         <div className="lg:col-span-6">
@@ -147,6 +151,7 @@ export function HomeHeroCarousel() {
             key={s.id}
             type="button"
             aria-label={`Diapositive ${idx + 1}`}
+            aria-current={idx === active ? 'true' : undefined}
             onClick={() => setActive(idx)}
             className={`h-2.5 rounded-full transition-all ${
               idx === active ? 'w-6 bg-green' : 'w-2.5 bg-[#D4C2AE] hover:bg-brown/50'

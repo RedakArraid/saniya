@@ -1,12 +1,21 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { apiServerGet } from '@/lib/api-server';
+import { buildPageMetadata } from '@/lib/seo';
 import type { FaqItem } from '@/lib/types';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { PageHero } from '@/components/ui/PageHero';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Accordion } from '@/components/ui/Accordion';
 import { ReassuranceBar } from '@/components/ui/ReassuranceBar';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Foire aux questions (FAQ)',
+  description:
+    'Retrouvez toutes les réponses sur nos chantillys de karité naturelles, la livraison, les retours et le suivi de vos commandes.',
+  path: '/faq',
+});
 
 export default async function FaqPage() {
   const faqs = (await apiServerGet<FaqItem[]>('/api/faq')) ?? [];

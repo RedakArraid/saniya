@@ -54,7 +54,7 @@ export function ArticleRenderer({ article }: { article: ArticleDetail }) {
           <div className="md:col-span-5">
             <img
               src={blocks.intro.image || article.coverImage}
-              alt={blocks.intro.title}
+              alt={blocks.intro.title || article.title}
               className="aspect-[16/10] w-full rounded-2xl object-cover shadow-sm"
             />
           </div>
@@ -117,7 +117,7 @@ export function ArticleRenderer({ article }: { article: ArticleDetail }) {
                 {blocks.stepsImage && (
                   <img
                     src={blocks.stepsImage}
-                    alt="Application"
+                    alt={`Illustration d'application : ${article.title}`}
                     className="h-32 w-full shrink-0 rounded-xl object-cover shadow-sm sm:w-36"
                   />
                 )}

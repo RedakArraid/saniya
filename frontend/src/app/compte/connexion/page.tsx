@@ -66,12 +66,13 @@ export default function ConnexionPage() {
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-brown">
+                <label htmlFor="login-email" className="block text-sm font-medium text-brown">
                   E-mail <span className="text-red-600">*</span>
                 </label>
                 <div className="relative mt-1.5">
                   <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="login-email"
                     type="email"
                     required
                     value={email}
@@ -83,12 +84,13 @@ export default function ConnexionPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-brown">
+                <label htmlFor="login-password" className="block text-sm font-medium text-brown">
                   Mot de passe <span className="text-red-600">*</span>
                 </label>
                 <div className="relative mt-1.5">
                   <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
@@ -98,7 +100,8 @@ export default function ConnexionPage() {
                   />
                   <button
                     type="button"
-                    aria-label="Afficher le mot de passe"
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-brown/60 hover:text-brown"
                   >

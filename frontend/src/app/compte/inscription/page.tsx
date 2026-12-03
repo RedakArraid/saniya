@@ -75,10 +75,13 @@ export default function InscriptionPage() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-brown">Prénom *</label>
+                <label htmlFor="register-firstName" className="block text-sm font-medium text-brown">
+                  Prénom *
+                </label>
                 <div className="relative mt-1.5">
                   <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="register-firstName"
                     type="text"
                     required
                     value={firstName}
@@ -90,10 +93,13 @@ export default function InscriptionPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-brown">Nom *</label>
+                <label htmlFor="register-lastName" className="block text-sm font-medium text-brown">
+                  Nom *
+                </label>
                 <div className="relative mt-1.5">
                   <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="register-lastName"
                     type="text"
                     required
                     value={lastName}
@@ -107,10 +113,13 @@ export default function InscriptionPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-brown">E-mail *</label>
+                <label htmlFor="register-email" className="block text-sm font-medium text-brown">
+                  E-mail *
+                </label>
                 <div className="relative mt-1.5">
                   <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="register-email"
                     type="email"
                     required
                     value={email}
@@ -122,10 +131,13 @@ export default function InscriptionPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-brown">Téléphone</label>
+                <label htmlFor="register-phone" className="block text-sm font-medium text-brown">
+                  Téléphone
+                </label>
                 <div className="relative mt-1.5">
                   <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="register-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -138,12 +150,13 @@ export default function InscriptionPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-brown">
+                <label htmlFor="register-password" className="block text-sm font-medium text-brown">
                   Mot de passe * (8 car. min)
                 </label>
                 <div className="relative mt-1.5">
                   <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="register-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
@@ -152,6 +165,8 @@ export default function InscriptionPage() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-brown/60"
                   >
@@ -161,12 +176,16 @@ export default function InscriptionPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-brown">
+                <label
+                  htmlFor="register-confirmPassword"
+                  className="block text-sm font-medium text-brown"
+                >
                   Confirmer le mot de passe *
                 </label>
                 <div className="relative mt-1.5">
                   <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
                   <input
+                    id="register-confirmPassword"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={confirmPassword}

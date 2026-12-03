@@ -1,13 +1,34 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { apiServerGet } from '@/lib/api-server';
 import { formatDate } from '@/lib/format';
+import { buildPageMetadata } from '@/lib/seo';
 import type { ArticleCategory, ArticleSummary, PaginatedResponse } from '@/lib/types';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { PageHero } from '@/components/ui/PageHero';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { NewsletterBanner } from '@/components/ui/NewsletterBanner';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ categorie: string }>;
+}): Promise<Metadata> {
+  const { categorie } = await params;
+  const categories = (await apiServerGet<ArticleCategory[]>('/api/article-categories')) ?? [];
+  const currentCat = categories.find((c) => c.slug === categorie);
+  const title = currentCat ? `${currentCat.name} — Conseils beauté` : 'Conseils beauté';
+
+  return buildPageMetadata({
+    title,
+    description: `Découvrez nos guides, astuces et rituels beauté dans la catégorie ${currentCat?.name || categorie}.`,
+    path: `/conseils/${categorie}`,
+    image: '/images/karite-bowl-banner.png',
+    imageAlt: title,
+  });
+}
 
 export default async function ConseilsCategoryPage({
   params,

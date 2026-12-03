@@ -215,7 +215,12 @@ export default function AdminArticlesPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={editing ? 'Modifier l’article' : 'Nouvel article'}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <h2 className="font-serif text-2xl font-semibold text-brown">
@@ -223,6 +228,7 @@ export default function AdminArticlesPage() {
               </h2>
               <button
                 type="button"
+                aria-label="Fermer la fenêtre article"
                 onClick={() => setModalOpen(false)}
                 className="rounded-full p-1.5 text-brown/70 hover:bg-beige"
               >

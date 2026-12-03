@@ -9,17 +9,17 @@ export interface BreadcrumbItem {
 
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Fil d'Ariane" className="py-3 text-xs text-brown/75 sm:text-[13px]">
+    <nav aria-label="Fil d'Ariane" className="py-3 text-xs text-cocoa sm:text-[13px]">
       <ol className="flex flex-wrap items-center gap-1.5">
         <li>
           <Link href="/" className="inline-flex items-center gap-1 hover:text-brown">
-            <Home className="h-3.5 w-3.5" />
+            <Home className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Accueil</span>
           </Link>
         </li>
         {items.map((item, idx) => (
           <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5">
-            <ChevronRight className="h-3.5 w-3.5 text-brown/45" />
+            <ChevronRight className="h-3.5 w-3.5 text-cocoa/60" strokeWidth={1.5} />
             {item.href ? (
               <Link href={item.href} className="hover:text-brown">
                 {item.label}

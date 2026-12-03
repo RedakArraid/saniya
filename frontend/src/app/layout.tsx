@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, DM_Sans, Fraunces } from 'next/font/google';
+import { Cormorant_Garamond, Libre_Baskerville, Manrope } from 'next/font/google';
 import './globals.css';
 import { getServerPublicSettings } from '@/lib/api-server';
 import { AppProviders } from '@/components/providers/AppProviders';
@@ -13,23 +13,23 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-const fraunces = Fraunces({
+const libreBaskerville = Libre_Baskerville({
   subsets: ['latin'],
-  variable: '--font-fraunces',
-  weight: ['500', '600', '700'],
-  style: ['normal', 'italic'],
+  weight: ['400', '700'],
+  variable: '--font-libre-baskerville',
 });
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-cormorant',
-  weight: ['600', '700'],
 });
 
-const dmSans = DM_Sans({
+const manrope = Manrope({
   subsets: ['latin'],
-  variable: '--font-dm-sans',
   weight: ['400', '500', '600', '700'],
+  variable: '--font-manrope',
 });
 
 export const metadata: Metadata = {
@@ -70,9 +70,9 @@ export default async function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${fraunces.variable} ${cormorant.variable} ${dmSans.variable}`}
+      className={`${libreBaskerville.variable} ${cormorant.variable} ${manrope.variable}`}
     >
-      <body className="font-sans antialiased bg-cream text-[#3B2314] min-h-screen flex flex-col">
+      <body className="font-sans antialiased bg-cream text-brown min-h-screen flex flex-col">
         <AppProviders initialSettings={initialSettings}>{children}</AppProviders>
       </body>
     </html>

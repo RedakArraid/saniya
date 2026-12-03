@@ -50,9 +50,9 @@ describe('MailService', () => {
       },
     );
 
-    expect(html).toContain('#5A2D17');
-    expect(html).toContain('#5B7B2C');
-    expect(html).toContain('#FBF6F0');
+    expect(html).toContain('#493024');
+    expect(html).toContain('#626D48');
+    expect(html).toContain('#FAF7F0');
     expect(html).toContain('SB2026-00459');
     expect(html).toContain('Chantilly de Mangue');
     expect(html).toContain('23,80 €');

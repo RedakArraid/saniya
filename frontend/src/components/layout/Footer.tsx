@@ -11,14 +11,14 @@ export function Footer() {
   const socials = settings.socialLinks || {};
 
   return (
-    <footer className="bg-[#522713] text-white">
+    <footer className="bg-brown text-white">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-5 md:gap-0">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr] md:gap-0">
           {/* Col 1: Brand + Social */}
           <div className="md:pr-6">
             <Link
               href="/"
-              className="inline-block whitespace-nowrap font-logo text-base font-bold uppercase tracking-[0.22em] text-white xl:text-lg xl:tracking-[0.35em]"
+              className="inline-block whitespace-nowrap font-logo text-sm font-bold uppercase tracking-[0.22em] text-white xl:text-base xl:tracking-[0.26em]"
             >
               Saniya Beauty
             </Link>
@@ -33,7 +33,7 @@ export function Footer() {
                 aria-label="Instagram"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/40 text-white/90 transition hover:bg-white/10"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <rect x="3" y="3" width="18" height="18" rx="5" />
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
@@ -46,7 +46,7 @@ export function Footer() {
                 aria-label="TikTok"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/40 text-white/90 transition hover:bg-white/10"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
                 </svg>
               </a>
@@ -57,7 +57,7 @@ export function Footer() {
                 aria-label="Facebook"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/40 text-white/90 transition hover:bg-white/10"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>
               </a>
@@ -68,7 +68,7 @@ export function Footer() {
                 aria-label="YouTube"
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-white/40 text-white/90 transition hover:bg-white/10"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="2" y="5" width="20" height="14" rx="4" />
                   <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
                 </svg>
@@ -155,7 +155,7 @@ export function Footer() {
           {/* Col 5: Paiement sécurisé */}
           <div className="md:border-l md:border-white/15 md:pl-6">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">
-              <Lock className="h-3.5 w-3.5" />
+              <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Paiement sécurisé</span>
             </h3>
             <div className="mt-3">
@@ -170,7 +170,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/15 bg-[#46200E]">
+      <div className="border-t border-white/15 bg-brown-dark">
         <div className="mx-auto max-w-7xl px-4 py-3.5 text-center text-xs text-white/80 sm:px-6">
           © 2026 Saniya Beauty. Tous droits réservés.
         </div>

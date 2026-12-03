@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner';
 import { apiClient } from '@/lib/api-client';
 import { formatDate, formatPrice, cn } from '@/lib/format';
+import { getProductAccent } from '@/lib/product-colors';
 import { useStore } from '@/components/providers/StoreContext';
 import type {
   PaginatedResponse,
@@ -135,7 +136,8 @@ export function ProductDetailClient({
       ? 'bg-pink-range'
       : product.range.slug === 'cheveux'
         ? 'bg-yellow-range'
-        : 'bg-green-range';
+        : 'bg-green-pale';
+  const accent = getProductAccent(product.slug, product.range?.slug);
 
   const currentImg = galleryImages[activeImageIdx] ?? galleryImages[0];
   const reviewsData = reviewsQuery.data;
@@ -147,7 +149,7 @@ export function ProductDetailClient({
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Gallery */}
         <div className="lg:col-span-5">
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
+          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/80 bg-offwhite shadow-sm">
             <img
               src={currentImg.url}
               alt={currentImg.alt || `${product.name} — vue ${activeImageIdx + 1}`}
@@ -165,7 +167,7 @@ export function ProductDetailClient({
               onClick={() => toggleFavorite(product.id, product.name)}
               className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-cream/95 text-brown shadow-sm transition hover:scale-105"
             >
-              <Heart className={cn('h-5 w-5', fav ? 'fill-brown text-brown' : 'text-brown')} />
+              <Heart className={cn('h-5 w-5', fav ? 'fill-brown text-brown' : 'text-brown')} strokeWidth={1.5} />
             </button>
 
             {galleryImages.length > 1 && (
@@ -176,17 +178,17 @@ export function ProductDetailClient({
                   onClick={() =>
                     setActiveImageIdx((i) => (i - 1 + galleryImages.length) % galleryImages.length)
                   }
-                  className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 text-brown shadow-sm hover:bg-beige"
+                  className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-offwhite/95 text-brown shadow-sm hover:bg-beige"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
                   aria-label="Image suivante"
                   onClick={() => setActiveImageIdx((i) => (i + 1) % galleryImages.length)}
-                  className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 text-brown shadow-sm hover:bg-beige"
+                  className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-offwhite/95 text-brown shadow-sm hover:bg-beige"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </>
             )}
@@ -202,7 +204,7 @@ export function ProductDetailClient({
                   aria-current={idx === activeImageIdx ? 'true' : undefined}
                   onClick={() => setActiveImageIdx(idx)}
                   className={cn(
-                    'aspect-square overflow-hidden rounded-xl border bg-white p-1 transition',
+                    'aspect-square overflow-hidden rounded-xl border bg-offwhite p-1 transition',
                     idx === activeImageIdx
                       ? 'border-2 border-green shadow-sm'
                       : 'border-border/70 opacity-80 hover:opacity-100',
@@ -223,15 +225,20 @@ export function ProductDetailClient({
         <div className="lg:col-span-5">
           <Link
             href={`/boutique/${product.range.slug}`}
-            className={`inline-block rounded-full ${rangeBadgeBg} px-3.5 py-1 text-xs font-semibold text-brown`}
+            className={`inline-flex items-center gap-2 rounded-full ${rangeBadgeBg} border border-border/60 px-3.5 py-1 text-xs font-medium text-brown`}
           >
-            {product.range.name}
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full border border-brown/15"
+              style={{ backgroundColor: accent }}
+            />
+            <span>{product.range.name}</span>
           </Link>
 
           <h1 className="mt-3 font-serif text-3xl font-semibold text-brown sm:text-4xl">
             {product.name}
           </h1>
-          <p className="mt-1.5 text-sm text-[#3B2314]/85 sm:text-base">{product.subtitle}</p>
+          <p className="mt-1.5 text-sm font-normal text-cocoa sm:text-base">{product.subtitle}</p>
 
           <button
             type="button"
@@ -245,21 +252,21 @@ export function ProductDetailClient({
           </button>
 
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-brown">
+            <span className="text-3xl font-semibold text-brown">
               {formatPrice(product.priceCents)}
             </span>
             {outOfStock ? (
-              <span className="rounded-full bg-pink-range px-3 py-1 text-xs font-semibold text-red-800">
+              <span className="rounded-full bg-pink-range px-3 py-1 text-xs font-medium text-red-800">
                 Rupture de stock
               </span>
             ) : product.stock <= 5 ? (
-              <span className="rounded-full bg-yellow-range px-3 py-1 text-xs font-semibold text-brown">
+              <span className="rounded-full bg-yellow-range px-3 py-1 text-xs font-medium text-brown">
                 Plus que {product.stock} en stock
               </span>
             ) : null}
           </div>
 
-          <p className="mt-2 text-sm text-brown/80">Contenance : {product.volumeMl} ml</p>
+          <p className="mt-2 text-sm text-cocoa">Contenance : {product.volumeMl} ml</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <QuantityStepper
@@ -276,9 +283,9 @@ export function ProductDetailClient({
               type="button"
               disabled={outOfStock || adding}
               onClick={handleAdd}
-              className="flex w-full items-center justify-center gap-2.5 rounded-full bg-green px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
+              className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
             >
-              <ShoppingCart className="h-5 w-5" />
+              <ShoppingCart className="h-5 w-5" strokeWidth={1.5} />
               <span>
                 {outOfStock ? 'Rupture de stock' : adding ? 'Ajout en cours...' : 'Ajouter au panier'}
               </span>
@@ -288,9 +295,9 @@ export function ProductDetailClient({
               type="button"
               aria-pressed={fav}
               onClick={() => toggleFavorite(product.id, product.name)}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-2.5 text-sm font-medium text-brown transition hover:bg-beige"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-offwhite px-6 py-2.5 text-sm font-medium text-brown transition hover:bg-beige"
             >
-              <Heart className={cn('h-4 w-4', fav && 'fill-brown text-brown')} />
+              <Heart className={cn('h-4 w-4', fav && 'fill-brown text-brown')} strokeWidth={1.5} />
               <span>{fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}</span>
             </button>
           </div>
@@ -298,7 +305,7 @@ export function ProductDetailClient({
 
         {/* Right Highlights Column */}
         <div className="lg:col-span-2">
-          <div className="grid grid-cols-2 divide-y divide-border/70 rounded-2xl border border-border/70 bg-beige/60 p-4 lg:grid-cols-1">
+          <div className="grid grid-cols-2 divide-y divide-border/70 rounded-2xl border border-border/80 bg-beige/40 p-4 lg:grid-cols-1">
             {(product.highlights ?? []).slice(0, 4).map((hl, idx) => (
               <div
                 key={`${hl.label}-${idx}`}
@@ -355,7 +362,7 @@ export function ProductDetailClient({
                   <h2 className="font-serif text-xl font-semibold text-brown sm:text-2xl">
                     Description
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#3B2314]/90 sm:text-[15px]">
+                  <p className="mt-3 text-sm font-normal leading-relaxed text-brown/90 sm:text-[15px]">
                     {product.description}
                   </p>
                 </div>
@@ -363,8 +370,8 @@ export function ProductDetailClient({
                 <div className="md:col-span-5">
                   <ul className="space-y-3">
                     {product.benefits.map((b, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-sm text-[#3B2314]">
-                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green" />
+                      <li key={idx} className="flex items-start gap-2.5 text-sm text-brown">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green" strokeWidth={1.5} />
                         <span>{b}</span>
                       </li>
                     ))}
@@ -380,7 +387,7 @@ export function ProductDetailClient({
                   <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                     {product.ingredients.map((ing) => (
                       <div key={ing.slug} className="text-center">
-                        <div className="mx-auto mb-2.5 h-24 w-28 overflow-hidden rounded-2xl border border-border/50 bg-white p-1.5 shadow-sm">
+                        <div className="mx-auto mb-2.5 h-24 w-28 overflow-hidden rounded-2xl border border-border/80 bg-offwhite p-1.5 shadow-sm">
                           <img
                             src={ing.imageUrl}
                             alt={`${ing.name} — ingrédient naturel`}
@@ -388,21 +395,21 @@ export function ProductDetailClient({
                           />
                         </div>
                         <p className="text-sm font-semibold text-brown">{ing.name}</p>
-                        <p className="mt-0.5 text-xs text-brown/75">{ing.description}</p>
+                        <p className="mt-0.5 text-xs font-normal text-cocoa">{ing.description}</p>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <div className="md:col-span-5">
-                  <div className="rounded-2xl bg-green-pale p-6">
+                  <div className="rounded-2xl border border-sage/50 bg-green-pale p-6">
                     <div className="flex items-center gap-3">
-                      <CalendarCheck className="h-6 w-6 text-green-dark" strokeWidth={1.6} />
+                      <CalendarCheck className="h-6 w-6 text-green-dark" strokeWidth={1.5} />
                       <h3 className="font-serif text-xl font-semibold text-brown">
                         Mode d’emploi
                       </h3>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-[#3B2314]/90">
+                    <p className="mt-3 text-sm font-normal leading-relaxed text-brown/90">
                       {product.usage}
                     </p>
                   </div>
@@ -412,14 +419,14 @@ export function ProductDetailClient({
           )}
 
           {activeTab === 'benefits' && (
-            <div className="rounded-2xl border border-border bg-white p-6">
+            <div className="rounded-2xl border border-border/80 bg-offwhite p-6">
               <h2 className="font-serif text-xl font-semibold text-brown">
                 Les bienfaits de {product.name}
               </h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {product.benefits.map((b, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#3B2314]">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green" />
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-brown">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green" strokeWidth={1.5} />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -432,7 +439,7 @@ export function ProductDetailClient({
               {product.ingredients.map((ing) => (
                 <div
                   key={ing.slug}
-                  className="rounded-2xl border border-border bg-white p-5 text-center shadow-sm"
+                  className="rounded-2xl border border-border/80 bg-offwhite p-5 text-center shadow-sm"
                 >
                   <img
                     src={ing.imageUrl}
@@ -440,21 +447,21 @@ export function ProductDetailClient({
                     className="mx-auto mb-3 h-28 w-32 rounded-xl object-cover"
                   />
                   <h3 className="font-serif text-lg font-semibold text-brown">{ing.name}</h3>
-                  <p className="mt-1 text-sm text-brown/80">{ing.description}</p>
+                  <p className="mt-1 text-sm font-normal text-cocoa">{ing.description}</p>
                 </div>
               ))}
             </div>
           )}
 
           {activeTab === 'usage' && (
-            <div className="rounded-2xl bg-green-pale p-6 sm:p-8">
+            <div className="rounded-2xl border border-sage/50 bg-green-pale p-6 sm:p-8">
               <div className="flex items-center gap-3">
-                <CalendarCheck className="h-6 w-6 text-green-dark" />
+                <CalendarCheck className="h-6 w-6 text-green-dark" strokeWidth={1.5} />
                 <h2 className="font-serif text-xl font-semibold text-brown">
                   Conseils d’utilisation
                 </h2>
               </div>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#3B2314]/90 sm:text-base">
+              <p className="mt-3 max-w-3xl text-sm font-normal leading-relaxed text-brown/90 sm:text-base">
                 {product.usage}
               </p>
             </div>
@@ -464,9 +471,9 @@ export function ProductDetailClient({
             <div className="grid gap-8 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-7">
                 {reviewsQuery.isLoading ? (
-                  <p className="text-sm text-brown/70">Chargement des avis...</p>
+                  <p className="text-sm text-cocoa">Chargement des avis...</p>
                 ) : !reviewsData?.items.length ? (
-                  <p className="rounded-2xl border border-border bg-white p-6 text-sm text-brown/75">
+                  <p className="rounded-2xl border border-border/80 bg-offwhite p-6 text-sm text-cocoa">
                     Aucun avis pour le moment. Soyez la première personne à donner votre avis !
                   </p>
                 ) : (
@@ -474,7 +481,7 @@ export function ProductDetailClient({
                     {reviewsData.items.map((rev) => (
                       <div
                         key={rev.id}
-                        className="rounded-2xl border border-border/70 bg-white p-5 shadow-sm"
+                        className="rounded-2xl border border-border/80 bg-offwhite p-5 shadow-sm"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5">
@@ -485,12 +492,12 @@ export function ProductDetailClient({
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-brown/60">{formatDate(rev.createdAt)}</span>
+                          <span className="text-xs text-cocoa">{formatDate(rev.createdAt)}</span>
                         </div>
                         <div className="mt-1.5">
                           <StarRating rating={rev.rating} />
                         </div>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#3B2314]/90">
+                        <p className="mt-2.5 text-sm font-normal leading-relaxed text-brown/90">
                           {rev.comment}
                         </p>
                       </div>
@@ -502,18 +509,18 @@ export function ProductDetailClient({
                           type="button"
                           disabled={reviewPage <= 1}
                           onClick={() => setReviewPage((p) => p - 1)}
-                          className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
+                          className="rounded-lg border border-border bg-offwhite px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
                         >
                           Précédent
                         </button>
-                        <span className="text-xs text-brown/75">
+                        <span className="text-xs text-cocoa">
                           Page {reviewPage} / {totalReviewPages}
                         </span>
                         <button
                           type="button"
                           disabled={reviewPage >= totalReviewPages}
                           onClick={() => setReviewPage((p) => p + 1)}
-                          className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
+                          className="rounded-lg border border-border bg-offwhite px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
                         >
                           Suivant
                         </button>
@@ -524,16 +531,16 @@ export function ProductDetailClient({
               </div>
 
               <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-border bg-beige/60 p-6">
+                <div className="rounded-2xl border border-border/80 bg-beige/40 p-6">
                   <h3 className="font-serif text-xl font-semibold text-brown">
                     Laisser un avis
                   </h3>
                   {!user ? (
-                    <div className="mt-3 text-sm text-brown/80">
+                    <div className="mt-3 text-sm text-cocoa">
                       <p>Connectez-vous pour partager votre expérience avec ce soin.</p>
                       <Link
                         href={`/compte/connexion?next=/produit/${product.slug}`}
-                        className="mt-4 inline-flex rounded-full bg-green px-5 py-2 text-xs font-semibold text-white hover:bg-green-dark"
+                        className="mt-4 inline-flex rounded-lg bg-green px-5 py-2 text-xs font-medium text-white hover:bg-green-dark"
                       >
                         Se connecter
                       </Link>
@@ -553,11 +560,12 @@ export function ProductDetailClient({
                               className="p-0.5"
                             >
                               <Star
+                                strokeWidth={1.5}
                                 className={cn(
                                   'h-6 w-6',
                                   s <= rating
-                                    ? 'fill-amber-400 text-amber-400'
-                                    : 'fill-white text-border',
+                                    ? 'fill-caramel text-caramel'
+                                    : 'fill-offwhite text-border',
                                 )}
                               />
                             </button>
@@ -579,14 +587,14 @@ export function ProductDetailClient({
                           value={comment}
                           onChange={(e) => setComment(e.target.value)}
                           placeholder="Partagez votre ressenti sur la texture, le parfum et les résultats..."
-                          className="mt-1.5 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                          className="mt-1.5 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                         />
                       </div>
 
                       <button
                         type="submit"
                         disabled={submittingReview}
-                        className="w-full rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+                        className="w-full rounded-lg bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
                       >
                         {submittingReview ? 'Envoi...' : 'Publier mon avis'}
                       </button>

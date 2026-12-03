@@ -107,16 +107,16 @@ export default function AdminPromosPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+            className="inline-flex items-center gap-2 rounded-lg bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
             <span>Nouveau code promo</span>
           </button>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border/80 bg-offwhite shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-cream/60 text-xs uppercase text-brown/70">
+            <thead className="border-b border-border bg-cream/60 text-xs uppercase text-cocoa">
               <tr>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Type / Valeur</th>
@@ -163,14 +163,14 @@ export default function AdminPromosPage() {
                         onClick={() => openEdit(p)}
                         className="rounded-lg border border-border p-1.5 text-brown hover:bg-beige"
                       >
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-4 w-4" strokeWidth={1.5} />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(p.id)}
                         className="rounded-lg border border-border p-1.5 text-red-700 hover:bg-pink-range"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                       </button>
                     </div>
                   </td>
@@ -188,7 +188,7 @@ export default function AdminPromosPage() {
           aria-label={editing ? `Modifier ${editing.code}` : 'Nouveau code promo'}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-lg rounded-3xl border border-border bg-offwhite p-6 shadow-sm">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h2 className="font-serif text-xl font-semibold text-brown">
                 {editing ? `Modifier ${editing.code}` : 'Nouveau code promo'}
@@ -199,7 +199,7 @@ export default function AdminPromosPage() {
                 onClick={() => setModalOpen(false)}
                 className="rounded-full p-1 text-brown/70 hover:bg-beige"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </div>
 
@@ -288,14 +288,14 @@ export default function AdminPromosPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-full border border-border px-5 py-2 text-sm font-medium text-brown"
+                  className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-brown"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-full bg-green px-6 py-2 text-sm font-semibold text-white hover:bg-green-dark"
+                  className="rounded-lg bg-green px-6 py-2 text-sm font-medium text-white hover:bg-green-dark"
                 >
                   {saving ? '...' : 'Enregistrer'}
                 </button>

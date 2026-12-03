@@ -83,8 +83,8 @@ export default async function HomePage() {
 
       {/* Le Karité de Côte d'Ivoire + Nos Engagements */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="grid items-center gap-6 overflow-hidden rounded-2xl border border-border/60 bg-beige/75 p-6 shadow-sm lg:grid-cols-12 lg:p-8">
-          <div className="flex flex-col items-center gap-5 sm:flex-row lg:col-span-5 lg:border-r lg:border-border lg:pr-6">
+        <div className="grid items-center gap-6 overflow-hidden rounded-2xl border border-sage/50 bg-green-pale p-6 shadow-sm lg:grid-cols-12 lg:p-8">
+          <div className="flex flex-col items-center gap-5 sm:flex-row lg:col-span-5 lg:border-r lg:border-sage/50 lg:pr-6">
             <img
               src="/images/karite-bowl-banner.png"
               alt="Le Karité de Côte d'Ivoire"
@@ -94,7 +94,7 @@ export default async function HomePage() {
               <h2 className="font-serif text-xl font-semibold leading-snug text-brown sm:text-2xl">
                 Le Karité de Côte d’Ivoire
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#3B2314]/85 sm:text-sm">
+              <p className="mt-2 text-xs font-normal leading-relaxed text-brown/90 sm:text-sm">
                 Un ingrédient d’exception, riche et naturel, issu d’un savoir-faire traditionnel.
               </p>
             </div>
@@ -106,25 +106,25 @@ export default async function HomePage() {
             </h3>
             <div className="grid grid-cols-2 gap-4 text-center sm:grid-cols-4">
               <div className="flex flex-col items-center gap-2">
-                <Leaf className="h-7 w-7 text-brown/85" strokeWidth={1.4} />
+                <Leaf className="h-7 w-7 text-brown/85" strokeWidth={1.5} />
                 <span className="text-xs font-medium text-brown">
                   Origine naturelle et responsable
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <HeartHandshake className="h-7 w-7 text-brown/85" strokeWidth={1.4} />
+                <HeartHandshake className="h-7 w-7 text-brown/85" strokeWidth={1.5} />
                 <span className="text-xs font-medium text-brown">
                   Formules simples et efficaces
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.4} />
+                <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.5} />
                 <span className="text-xs font-medium text-brown">
                   Sans ingrédients controversés
                 </span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <Sparkles className="h-7 w-7 text-brown/85" strokeWidth={1.4} />
+                <Sparkles className="h-7 w-7 text-brown/85" strokeWidth={1.5} />
                 <span className="text-xs font-medium text-brown">
                   Respect de la peau et des cheveux
                 </span>
@@ -149,21 +149,21 @@ export default async function HomePage() {
               return (
                 <div
                   key={review.id}
-                  className="flex flex-col justify-between rounded-2xl border border-border/70 bg-white p-6 shadow-sm"
+                  className="flex flex-col justify-between rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm"
                 >
                   <div>
                     <StarRating rating={review.rating} size="md" />
-                    <p className="mt-3 text-sm leading-relaxed text-[#3B2314]/90">
+                    <p className="mt-3 text-sm font-normal leading-relaxed text-brown/90">
                       « {review.comment} »
                     </p>
                   </div>
                   <div className="mt-5 flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-green-pale text-xs font-bold text-green-dark">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-sage/50 bg-green-pale text-xs font-semibold text-green-dark">
                       {initials}
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-brown">{review.authorName}</p>
-                      <p className="text-xs text-brown/65">{review.productName}</p>
+                      <p className="text-xs text-cocoa">{review.productName}</p>
                     </div>
                   </div>
                 </div>

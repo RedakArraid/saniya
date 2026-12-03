@@ -30,7 +30,7 @@ export function Stepper({
                       : 'border border-border bg-beige text-brown/60',
                   )}
                 >
-                  {isCompleted ? <Check className="h-4 w-4" /> : step.num}
+                  {isCompleted ? <Check className="h-4 w-4" strokeWidth={1.5} /> : step.num}
                 </div>
                 <span
                   className={cn(

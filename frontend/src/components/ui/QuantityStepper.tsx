@@ -25,7 +25,7 @@ export function QuantityStepper({
     <div
       role="group"
       aria-label="Sélecteur de quantité"
-      className={`inline-flex items-center rounded-xl border border-border bg-white ${height}`}
+      className={`inline-flex items-center rounded-lg border border-border bg-offwhite ${height}`}
     >
       <button
         type="button"
@@ -34,7 +34,7 @@ export function QuantityStepper({
         onClick={() => onChange(Math.max(min, value - 1))}
         className={`${btnWidth} flex h-full items-center justify-center text-brown transition hover:bg-beige disabled:cursor-not-allowed disabled:opacity-40`}
       >
-        <Minus className="h-3.5 w-3.5" />
+        <Minus className="h-3.5 w-3.5" strokeWidth={1.5} />
       </button>
       <span
         aria-live="polite"
@@ -49,7 +49,7 @@ export function QuantityStepper({
         onClick={() => onChange(Math.min(max, value + 1))}
         className={`${btnWidth} flex h-full items-center justify-center text-brown transition hover:bg-beige disabled:cursor-not-allowed disabled:opacity-40`}
       >
-        <Plus className="h-3.5 w-3.5" />
+        <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
       </button>
     </div>
   );

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Heart, ShoppingCart } from 'lucide-react';
 import { useStore } from '@/components/providers/StoreContext';
 import { formatPrice, cn } from '@/lib/format';
+import { getProductAccent } from '@/lib/product-colors';
 import type { ProductCard as ProductCardType } from '@/lib/types';
 
 export function ProductCard({
@@ -20,6 +21,7 @@ export function ProductCard({
   const fav = isFavorite(product.id);
   const outOfStock = product.stock <= 0;
   const lowStock = product.stock > 0 && product.stock <= 5;
+  const accent = getProductAccent(product.slug, product.range?.slug);
 
   const handleAdd = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -34,12 +36,17 @@ export function ProductCard({
 
   return (
     <article className="group flex flex-col items-center text-center">
-      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl border border-border/60 bg-white p-3 shadow-sm transition group-hover:shadow-md">
+      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl border border-border/80 bg-offwhite p-3 shadow-[0_1px_2px_rgba(73,48,36,0.05)] transition group-hover:shadow-sm">
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1"
+          style={{ backgroundColor: accent }}
+        />
         <Link href={`/produit/${product.slug}`} className="block h-full w-full">
           <img
             src={product.imageUrl}
             alt={`${product.name} — ${product.range?.name || 'Saniya Beauty'} (${product.volumeMl} ml)`}
-            className="h-full w-full bg-white object-contain p-2 transition duration-300 group-hover:scale-105"
+            className="h-full w-full bg-offwhite object-contain p-2 transition duration-300 group-hover:scale-105"
           />
         </Link>
 
@@ -52,14 +59,14 @@ export function ProductCard({
           }
           aria-pressed={fav}
           onClick={() => toggleFavorite(product.id, product.name)}
-          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 text-brown shadow-sm transition hover:scale-105 hover:bg-white"
+          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 text-brown shadow-sm transition hover:scale-105 hover:bg-offwhite"
         >
           <Heart
             className={cn(
               'h-4 w-4 transition',
               fav ? 'fill-brown text-brown' : 'text-brown/80',
             )}
-            strokeWidth={1.7}
+            strokeWidth={1.5}
           />
         </button>
 
@@ -88,7 +95,7 @@ export function ProductCard({
         {product.name}
       </Link>
 
-      <p className="mt-0.5 text-base font-bold text-brown sm:text-lg">
+      <p className="mt-0.5 text-base font-semibold text-brown sm:text-lg">
         {formatPrice(product.priceCents)}
       </p>
 
@@ -100,11 +107,11 @@ export function ProductCard({
         }
         onClick={handleAdd}
         className={cn(
-          'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-full bg-green py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50',
+          'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg bg-green py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50',
           compact ? 'gap-1.5 px-3' : 'gap-2 px-4 sm:text-[13px]',
         )}
       >
-        <ShoppingCart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+        <ShoppingCart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         <span>{outOfStock ? 'Indisponible' : adding ? 'Ajout...' : 'Ajouter au panier'}</span>
       </button>
     </article>

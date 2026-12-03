@@ -44,22 +44,22 @@ export default function CompteDashboardPage() {
     <AccountShell>
       <div className="space-y-6">
         {/* Greeting Banner */}
-        <div className="flex items-center gap-4 rounded-2xl border border-border/60 bg-beige/65 px-6 py-5">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-green-pale text-green-dark">
-            <UserIcon className="h-7 w-7" strokeWidth={1.6} />
+        <div className="flex items-center gap-4 rounded-2xl border border-border/80 bg-beige/55 px-6 py-5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-sage/50 bg-green-pale text-green-dark">
+            <UserIcon className="h-7 w-7" strokeWidth={1.5} />
           </div>
           <div>
             <h2 className="font-serif text-2xl font-semibold text-brown">
               Bonjour {user?.firstName} !
             </h2>
-            <p className="text-sm text-brown/80">
+            <p className="text-sm text-cocoa">
               Contente de vous revoir sur Saniya Beauty.
             </p>
           </div>
         </div>
 
         {/* Mes dernières commandes */}
-        <section className="rounded-2xl border border-border/70 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-serif text-xl font-semibold text-brown">
               Mes dernières commandes
@@ -73,9 +73,9 @@ export default function CompteDashboardPage() {
           </div>
 
           {ordersQuery.isLoading ? (
-            <p className="mt-4 text-sm text-brown/70">Chargement...</p>
+            <p className="mt-4 text-sm text-cocoa">Chargement...</p>
           ) : recentOrders.length === 0 ? (
-            <div className="mt-4 rounded-xl bg-cream/60 p-5 text-center text-sm text-brown/75">
+            <div className="mt-4 rounded-xl bg-cream/60 p-5 text-center text-sm text-cocoa">
               Vous n’avez pas encore passé de commande.
             </div>
           ) : (
@@ -92,7 +92,7 @@ export default function CompteDashboardPage() {
                           key={idx}
                           src={it.imageUrl}
                           alt={it.productName}
-                          className="h-12 w-12 rounded-lg border border-border bg-white object-contain p-0.5"
+                          className="h-12 w-12 rounded-lg border border-border bg-offwhite object-contain p-0.5"
                         />
                       ))}
                     </div>
@@ -100,7 +100,7 @@ export default function CompteDashboardPage() {
                       <p className="text-sm font-semibold text-brown">
                         Commande n° {order.number}
                       </p>
-                      <p className="text-xs text-brown/70">
+                      <p className="text-xs text-cocoa">
                         Passée le {formatDate(order.createdAt)}
                       </p>
                     </div>
@@ -110,7 +110,7 @@ export default function CompteDashboardPage() {
                     <StatusBadge status={order.status} />
                     <Link
                       href={`/compte/commandes/${order.number}`}
-                      className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown transition hover:bg-beige"
+                      className="rounded-lg border border-border bg-offwhite px-4 py-1.5 text-xs font-medium text-brown transition hover:bg-beige"
                     >
                       Voir le détail
                     </Link>
@@ -123,25 +123,25 @@ export default function CompteDashboardPage() {
 
         {/* Infos & Adresses */}
         <div className="grid gap-6 md:grid-cols-2">
-          <section className="flex flex-col justify-between rounded-2xl border border-border/70 bg-white p-6 shadow-sm">
+          <section className="flex flex-col justify-between rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm">
             <div>
               <div className="flex items-center gap-2.5">
-                <UserIcon className="h-5 w-5 text-green" />
+                <UserIcon className="h-5 w-5 text-green" strokeWidth={1.5} />
                 <h3 className="font-serif text-xl font-semibold text-brown">
                   Mes informations
                 </h3>
               </div>
-              <div className="mt-4 space-y-2 text-sm text-[#3B2314]">
+              <div className="mt-4 space-y-2 text-sm text-brown">
                 <p className="font-semibold text-brown">
                   {user?.firstName} {user?.lastName}
                 </p>
-                <p className="flex items-center gap-2 text-brown/85">
-                  <Mail className="h-4 w-4 text-brown/60" />
+                <p className="flex items-center gap-2 text-cocoa">
+                  <Mail className="h-4 w-4 text-cocoa/70" strokeWidth={1.5} />
                   <span>{user?.email}</span>
                 </p>
                 {user?.phone && (
-                  <p className="flex items-center gap-2 text-brown/85">
-                    <Phone className="h-4 w-4 text-brown/60" />
+                  <p className="flex items-center gap-2 text-cocoa">
+                    <Phone className="h-4 w-4 text-cocoa/70" strokeWidth={1.5} />
                     <span>{user.phone}</span>
                   </p>
                 )}
@@ -150,26 +150,26 @@ export default function CompteDashboardPage() {
 
             <Link
               href="/compte/informations"
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-brown transition hover:bg-beige sm:text-sm"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-offwhite px-4 py-2 text-xs font-medium text-brown transition hover:bg-beige sm:text-sm"
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Modifier mes informations</span>
             </Link>
           </section>
 
-          <section className="flex flex-col justify-between rounded-2xl border border-border/70 bg-white p-6 shadow-sm">
+          <section className="flex flex-col justify-between rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm">
             <div>
               <div className="flex items-center gap-2.5">
-                <MapPin className="h-5 w-5 text-green" />
+                <MapPin className="h-5 w-5 text-green" strokeWidth={1.5} />
                 <h3 className="font-serif text-xl font-semibold text-brown">Mes adresses</h3>
               </div>
 
               {defaultAddress ? (
-                <div className="mt-4 text-sm leading-relaxed text-[#3B2314]">
+                <div className="mt-4 text-sm leading-relaxed text-brown">
                   <p className="font-semibold text-brown">
                     Adresse de livraison{' '}
                     {defaultAddress.isDefault && (
-                      <span className="font-normal text-brown/70">(par défaut)</span>
+                      <span className="font-normal text-cocoa">(par défaut)</span>
                     )}
                   </p>
                   <p className="mt-1">
@@ -183,7 +183,7 @@ export default function CompteDashboardPage() {
                   </p>
                 </div>
               ) : (
-                <p className="mt-4 text-sm text-brown/75">
+                <p className="mt-4 text-sm text-cocoa">
                   Aucune adresse enregistrée pour le moment.
                 </p>
               )}
@@ -191,9 +191,9 @@ export default function CompteDashboardPage() {
 
             <Link
               href="/compte/adresses"
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-brown transition hover:bg-beige sm:text-sm"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-offwhite px-4 py-2 text-xs font-medium text-brown transition hover:bg-beige sm:text-sm"
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Gérer mes adresses</span>
             </Link>
           </section>
@@ -201,10 +201,10 @@ export default function CompteDashboardPage() {
 
         {/* Favoris + Avantages */}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_216px] xl:grid-cols-12 xl:gap-6">
-          <section className="rounded-2xl border border-border/70 bg-white p-5 shadow-sm sm:p-6 xl:col-span-8">
+          <section className="rounded-2xl border border-border/80 bg-offwhite p-5 shadow-sm sm:p-6 xl:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Heart className="h-5 w-5 text-brown" />
+                <Heart className="h-5 w-5 text-brown" strokeWidth={1.5} />
                 <h3 className="font-serif text-xl font-semibold text-brown">
                   Mes favoris ({favorites.length})
                 </h3>
@@ -218,7 +218,7 @@ export default function CompteDashboardPage() {
             </div>
 
             {favorites.length === 0 ? (
-              <p className="mt-4 text-sm text-brown/75">
+              <p className="mt-4 text-sm text-cocoa">
                 Vous n’avez pas encore de produits en favoris.
               </p>
             ) : (
@@ -230,14 +230,14 @@ export default function CompteDashboardPage() {
             )}
           </section>
 
-          <section className="rounded-2xl bg-green-pale p-5 shadow-sm xl:col-span-4 xl:p-6">
+          <section className="rounded-2xl border border-sage/50 bg-green-pale p-5 shadow-sm xl:col-span-4 xl:p-6">
             <div className="flex items-start gap-3">
-              <Gift className="mt-0.5 h-6 w-6 shrink-0 text-green-dark" />
+              <Gift className="mt-0.5 h-6 w-6 shrink-0 text-green-dark" strokeWidth={1.5} />
               <h3 className="font-serif text-xl font-semibold leading-snug text-brown">
                 Mes avantages Saniya Beauty
               </h3>
             </div>
-            <ul className="mt-5 space-y-3.5 text-sm text-[#3B2314]">
+            <ul className="mt-5 space-y-3.5 text-sm text-brown">
               {[
                 'Offres exclusives membres',
                 'Suivi simplifié de vos commandes',
@@ -245,7 +245,7 @@ export default function CompteDashboardPage() {
                 'Conseils beauté personnalisés',
               ].map((adv) => (
                 <li key={adv} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-green-dark" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-green-dark" strokeWidth={1.5} />
                   <span>{adv}</span>
                 </li>
               ))}

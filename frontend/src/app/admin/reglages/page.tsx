@@ -90,7 +90,7 @@ export default function AdminReglagesPage() {
 
         <form
           onSubmit={handleSave}
-          className="space-y-5 rounded-2xl border border-border bg-white p-6 shadow-sm"
+          className="space-y-5 rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -223,9 +223,9 @@ export default function AdminReglagesPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
           >
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" strokeWidth={1.5} />
             <span>{saving ? 'Enregistrement...' : 'Enregistrer les réglages'}</span>
           </button>
         </form>

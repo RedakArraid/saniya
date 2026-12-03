@@ -37,13 +37,13 @@ export default function FavorisGuestPage() {
         <Breadcrumb items={[{ label: 'Mes Favoris' }]} />
 
         {!user && favoriteIds.length > 0 && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-green-pale px-5 py-3.5 text-sm text-green-dark">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage/50 bg-green-pale px-5 py-3.5 text-sm text-green-dark">
             <span>
               Connectez-vous pour enregistrer définitivement vos favoris sur votre compte.
             </span>
             <Link
               href="/compte/connexion?next=/compte/favoris"
-              className="rounded-full bg-green px-4 py-1.5 text-xs font-semibold text-white hover:bg-green-dark"
+              className="rounded-lg bg-green px-4 py-1.5 text-xs font-medium text-white hover:bg-green-dark"
             >
               Me connecter
             </Link>
@@ -51,17 +51,17 @@ export default function FavorisGuestPage() {
         )}
 
         {displayedProducts.length === 0 ? (
-          <div className="my-8 rounded-2xl border border-border bg-white p-10 text-center">
-            <Heart className="mx-auto h-10 w-10 text-brown/40" />
+          <div className="my-8 rounded-2xl border border-border/80 bg-offwhite p-10 text-center">
+            <Heart className="mx-auto h-10 w-10 text-cocoa/50" strokeWidth={1.5} />
             <h2 className="mt-3 font-serif text-xl font-semibold text-brown">
               Votre liste de favoris est vide
             </h2>
-            <p className="mt-1.5 text-sm text-brown/75">
+            <p className="mt-1.5 text-sm text-cocoa">
               Cliquez sur le cœur d’un produit pour le retrouver facilement ici.
             </p>
             <Link
               href="/boutique"
-              className="mt-5 inline-flex rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+              className="mt-5 inline-flex rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
             >
               Découvrir la boutique
             </Link>

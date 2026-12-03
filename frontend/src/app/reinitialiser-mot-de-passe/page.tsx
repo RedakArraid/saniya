@@ -51,20 +51,20 @@ export default function ReinitialiserMotDePassePage() {
         subtitle="Choisissez un nouveau mot de passe sécurisé pour votre compte."
       />
       <div className="mx-auto max-w-md px-4 py-10 sm:px-6">
-        <div className="rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-3xl border border-border/80 bg-offwhite p-6 shadow-sm sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-brown">
                 Nouveau mot de passe *
               </label>
               <div className="relative mt-1.5">
-                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                 />
               </div>
             </div>
@@ -73,13 +73,13 @@ export default function ReinitialiserMotDePassePage() {
                 Confirmer le mot de passe *
               </label>
               <div className="relative mt-1.5">
-                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                 <input
                   type="password"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                 />
               </div>
             </div>
@@ -87,7 +87,7 @@ export default function ReinitialiserMotDePassePage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-green px-6 py-3 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+              className="w-full rounded-lg bg-green px-6 py-3 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
             >
               {loading ? 'Enregistrement...' : 'Enregistrer le mot de passe'}
             </button>

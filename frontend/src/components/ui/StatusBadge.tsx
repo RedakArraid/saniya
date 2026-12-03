@@ -11,32 +11,32 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
     PENDING_PAYMENT: {
       bg: 'bg-yellow-range',
       text: 'text-brown',
-      icon: <Clock className="h-3.5 w-3.5" />,
+      icon: <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />,
     },
     CONFIRMED: {
       bg: 'bg-green-pale',
       text: 'text-green-dark',
-      icon: <Check className="h-3.5 w-3.5" />,
+      icon: <Check className="h-3.5 w-3.5" strokeWidth={1.5} />,
     },
     PREPARING: {
       bg: 'bg-beige',
       text: 'text-brown',
-      icon: <Package className="h-3.5 w-3.5" />,
+      icon: <Package className="h-3.5 w-3.5" strokeWidth={1.5} />,
     },
     SHIPPED: {
       bg: 'bg-green-pale',
       text: 'text-green-dark',
-      icon: <Truck className="h-3.5 w-3.5" />,
+      icon: <Truck className="h-3.5 w-3.5" strokeWidth={1.5} />,
     },
     DELIVERED: {
-      bg: 'bg-green-range',
+      bg: 'bg-green-pale border border-sage/50',
       text: 'text-green-dark',
-      icon: <Check className="h-3.5 w-3.5" />,
+      icon: <Check className="h-3.5 w-3.5" strokeWidth={1.5} />,
     },
     CANCELLED: {
       bg: 'bg-pink-range',
       text: 'text-red-800',
-      icon: <XCircle className="h-3.5 w-3.5" />,
+      icon: <XCircle className="h-3.5 w-3.5" strokeWidth={1.5} />,
     },
   };
 

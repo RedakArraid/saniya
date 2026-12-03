@@ -21,11 +21,11 @@ export function AfricaIcon({ className = 'w-7 h-7' }: { className?: string }) {
 export function PaymentBadges({ includeCB = false }: { includeCB?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="inline-flex h-7 min-w-[44px] items-center justify-center rounded bg-white px-2 text-[11px] font-extrabold tracking-tight text-[#1A1F71] shadow-sm border border-border/50">
+      <span className="inline-flex h-7 min-w-[44px] items-center justify-center rounded bg-offwhite px-2 text-[11px] font-extrabold tracking-tight text-[#1A1F71] shadow-sm border border-border/60">
         VISA
       </span>
       <span
-        className="inline-flex h-7 min-w-[44px] items-center justify-center rounded bg-white px-2 shadow-sm border border-border/50"
+        className="inline-flex h-7 min-w-[44px] items-center justify-center rounded bg-offwhite px-2 shadow-sm border border-border/60"
         aria-label="Mastercard"
       >
         <span className="flex items-center">
@@ -38,7 +38,7 @@ export function PaymentBadges({ includeCB = false }: { includeCB?: boolean }) {
           CB
         </span>
       ) : (
-        <span className="inline-flex h-7 min-w-[54px] items-center justify-center rounded bg-white px-2 text-[11px] font-bold italic text-[#003087] shadow-sm border border-border/50">
+        <span className="inline-flex h-7 min-w-[54px] items-center justify-center rounded bg-offwhite px-2 text-[11px] font-bold italic text-[#003087] shadow-sm border border-border/60">
           PayPal
         </span>
       )}

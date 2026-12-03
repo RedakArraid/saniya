@@ -19,9 +19,9 @@ export class InvoiceService {
       doc.on('error', reject);
 
       // Header Banner
-      doc.rect(0, 0, doc.page.width, 95).fill('#5A2D17');
+      doc.rect(0, 0, doc.page.width, 95).fill('#493024');
       doc
-        .fillColor('#FBF6F0')
+        .fillColor('#FAF7F0')
         .fontSize(22)
         .font('Helvetica-Bold')
         .text('SANIYA BEAUTY', 50, 28);
@@ -40,7 +40,7 @@ export class InvoiceService {
         .text(`N° FAC-${order.number}`, 400, 52, { align: 'right', width: 145 });
 
       // Reset position and color
-      doc.fillColor('#3B2314');
+      doc.fillColor('#493024');
       let y = 120;
 
       // Left column: Order info
@@ -82,8 +82,8 @@ export class InvoiceService {
       y = 245;
 
       // Table Header
-      doc.rect(50, y, 495, 24).fill('#FBF6F0');
-      doc.fillColor('#5A2D17').font('Helvetica-Bold').fontSize(9.5);
+      doc.rect(50, y, 495, 24).fill('#FAF7F0');
+      doc.fillColor('#493024').font('Helvetica-Bold').fontSize(9.5);
       doc.text('PRODUIT', 60, y + 7, { width: 220 });
       doc.text('FORMAT', 285, y + 7, { width: 60, align: 'center' });
       doc.text('QTÉ', 350, y + 7, { width: 40, align: 'center' });
@@ -91,7 +91,7 @@ export class InvoiceService {
       doc.text('TOTAL TTC', 470, y + 7, { width: 70, align: 'right' });
 
       y += 30;
-      doc.fillColor('#3B2314').font('Helvetica').fontSize(10);
+      doc.fillColor('#493024').font('Helvetica').fontSize(10);
 
       for (const item of order.items ?? []) {
         const lineTotal = item.unitPriceCents * item.quantity;
@@ -111,7 +111,7 @@ export class InvoiceService {
         doc
           .moveTo(50, y - 5)
           .lineTo(545, y - 5)
-          .strokeColor('#EADFD3')
+          .strokeColor('#E9DDCE')
           .lineWidth(0.5)
           .stroke();
       }
@@ -123,7 +123,7 @@ export class InvoiceService {
       const valX = 460;
       const valW = 80;
 
-      doc.font('Helvetica').fontSize(10).fillColor('#3B2314');
+      doc.font('Helvetica').fontSize(10).fillColor('#493024');
       doc.text('Sous-total TTC :', labelX, y);
       doc.text(formatPriceCents(order.subtotalCents), valX, y, {
         width: valW,
@@ -132,7 +132,7 @@ export class InvoiceService {
       y += 18;
 
       if (order.discountCents > 0) {
-        doc.fillColor('#5B7B2C');
+        doc.fillColor('#626D48');
         doc.text(
           `Remise ${order.promoCode ? `(${order.promoCode})` : ''} :`,
           labelX,
@@ -145,7 +145,7 @@ export class InvoiceService {
         y += 18;
       }
 
-      doc.fillColor('#3B2314');
+      doc.fillColor('#493024');
       doc.text('Frais de livraison :', labelX, y);
       doc.text(
         order.shippingCents === 0
@@ -169,12 +169,12 @@ export class InvoiceService {
       doc
         .moveTo(labelX, y)
         .lineTo(545, y)
-        .strokeColor('#5A2D17')
+        .strokeColor('#493024')
         .lineWidth(1.5)
         .stroke();
       y += 8;
 
-      doc.font('Helvetica-Bold').fontSize(12).fillColor('#5A2D17');
+      doc.font('Helvetica-Bold').fontSize(12).fillColor('#493024');
       doc.text('TOTAL TTC :', labelX, y);
       doc.text(formatPriceCents(order.totalCents), valX, y, {
         width: valW,
@@ -185,7 +185,7 @@ export class InvoiceService {
       doc
         .font('Helvetica')
         .fontSize(8.5)
-        .fillColor('#7A5C48')
+        .fillColor('#795039')
         .text(
           'Saniya Beauty — Abidjan, Côte d\'Ivoire — contact@saniyabeauty.com — Merci pour votre confiance.',
           50,

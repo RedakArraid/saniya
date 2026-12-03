@@ -198,12 +198,12 @@ export function ShopCatalogClient({
             aria-expanded={mobileFiltersOpen}
             aria-controls="catalog-filters"
             onClick={() => setMobileFiltersOpen((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-brown shadow-sm"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-offwhite px-4 py-2 text-sm font-medium text-brown shadow-sm"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
             <span>Filtres</span>
           </button>
-          <span className="text-sm font-medium text-brown/80">
+          <span className="text-sm font-medium text-cocoa">
             {displayedProducts.length} produit{displayedProducts.length > 1 ? 's' : ''}
           </span>
         </div>
@@ -216,7 +216,7 @@ export function ShopCatalogClient({
             mobileFiltersOpen ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="rounded-2xl border border-border/70 bg-beige/60 p-5">
+          <div className="rounded-2xl border border-border/80 bg-beige/55 p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl font-semibold text-brown">Filtres</h2>
               {hasActiveFilters && (
@@ -225,7 +225,7 @@ export function ShopCatalogClient({
                   onClick={resetFilters}
                   className="inline-flex items-center gap-1 text-xs font-medium text-green hover:underline"
                 >
-                  <RotateCcw className="h-3 w-3" />
+                  <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
                   Réinitialiser
                 </button>
               )}
@@ -239,7 +239,7 @@ export function ShopCatalogClient({
                   {initialFacets.ranges.map((r) => (
                     <label
                       key={r.slug}
-                      className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3B2314]"
+                      className="flex cursor-pointer items-center gap-2.5 text-sm text-brown"
                     >
                       <input
                         type="checkbox"
@@ -248,7 +248,7 @@ export function ShopCatalogClient({
                         className="h-4 w-4 rounded border-border text-green accent-green focus:ring-green"
                       />
                       <span className="flex-1">{r.name}</span>
-                      <span className="text-xs text-brown/60">({r.count})</span>
+                      <span className="text-xs text-cocoa">({r.count})</span>
                     </label>
                   ))}
                 </div>
@@ -263,7 +263,7 @@ export function ShopCatalogClient({
                   {initialFacets.needs.map((n) => (
                     <label
                       key={n.slug}
-                      className="flex cursor-pointer items-center gap-2.5 text-sm text-[#3B2314]"
+                      className="flex cursor-pointer items-center gap-2.5 text-sm text-brown"
                     >
                       <input
                         type="checkbox"
@@ -272,7 +272,7 @@ export function ShopCatalogClient({
                         className="h-4 w-4 rounded border-border text-green accent-green focus:ring-green"
                       />
                       <span className="flex-1">{n.name}</span>
-                      <span className="text-xs text-brown/60">({n.count})</span>
+                      <span className="text-xs text-cocoa">({n.count})</span>
                     </label>
                   ))}
                 </div>
@@ -329,7 +329,7 @@ export function ShopCatalogClient({
           </div>
 
           {/* Encart latéral Karité */}
-          <div className="overflow-hidden rounded-2xl border border-border/70 bg-beige/60 p-5 text-center">
+          <div className="overflow-hidden rounded-2xl border border-border/80 bg-beige/55 p-5 text-center">
             <img
               src="/images/karite-bowl-banner.png"
               alt="Le Karité de Côte d'Ivoire"
@@ -338,15 +338,15 @@ export function ShopCatalogClient({
             <h3 className="font-serif text-lg font-semibold leading-snug text-brown">
               Le Karité de Côte d’Ivoire
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#3B2314]/85">
+            <p className="mt-2 text-xs font-normal leading-relaxed text-cocoa">
               Un ingrédient naturel et riche, au cœur de nos soins.
             </p>
             <Link
               href="/a-propos"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-brown px-5 py-2 text-xs font-semibold text-white transition hover:bg-brown-dark"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brown px-5 py-2 text-xs font-medium text-white transition hover:bg-brown-dark"
             >
               <span>En savoir plus</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
           </div>
         </aside>
@@ -354,20 +354,20 @@ export function ShopCatalogClient({
         {/* Main Products Area */}
         <div className="lg:col-span-9">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <p className="hidden text-sm font-medium text-brown/80 lg:block">
+            <p className="hidden text-sm font-medium text-cocoa lg:block">
               {displayedProducts.length} produit{displayedProducts.length > 1 ? 's' : ''}
-              {isFetching && <span className="ml-2 text-xs text-brown/50">Mise à jour...</span>}
+              {isFetching && <span className="ml-2 text-xs text-cocoa/70">Mise à jour...</span>}
             </p>
 
             <div className="ml-auto flex items-center gap-2">
-              <label htmlFor="catalog-sort" className="text-xs font-medium text-brown/75 sm:text-sm">
+              <label htmlFor="catalog-sort" className="text-xs font-medium text-cocoa sm:text-sm">
                 Trier par :
               </label>
               <select
                 id="catalog-sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="rounded-xl border border-border bg-white px-3.5 py-2 text-xs font-medium text-brown shadow-sm focus:border-green focus:outline-none sm:text-sm"
+                className="rounded-lg border border-border bg-offwhite px-3.5 py-2 text-xs font-medium text-brown shadow-sm focus:border-green focus:outline-none sm:text-sm"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -379,17 +379,17 @@ export function ShopCatalogClient({
           </div>
 
           {displayedProducts.length === 0 ? (
-            <div className="rounded-2xl border border-border bg-white p-10 text-center">
+            <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center">
               <p className="font-serif text-xl text-brown">
                 Aucun soin ne correspond à vos critères.
               </p>
-              <p className="mt-2 text-sm text-brown/75">
+              <p className="mt-2 text-sm text-cocoa">
                 Essayez d’élargir votre recherche ou de réinitialiser les filtres.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 rounded-full bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
+                className="mt-5 rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
               >
                 Réinitialiser les filtres
               </button>

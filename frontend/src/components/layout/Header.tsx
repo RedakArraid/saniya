@@ -70,8 +70,8 @@ export function Header() {
 
   const navLinkClass = (active: boolean) =>
     cn(
-      'relative py-1 text-[14px] font-medium transition-colors whitespace-nowrap',
-      active ? 'text-brown font-semibold' : 'text-[#3B2314]/85 hover:text-brown',
+      'relative py-1 text-[14px] font-semibold transition-colors whitespace-nowrap',
+      active ? 'text-brown' : 'text-brown/80 hover:text-brown',
     );
 
   return (
@@ -87,12 +87,12 @@ export function Header() {
             onClick={() => setMobileOpen((v) => !v)}
             className="rounded-lg p-1.5 text-brown hover:bg-beige lg:hidden"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
           </button>
 
           <Link
             href="/"
-            className="font-logo text-lg font-bold uppercase tracking-[0.28em] text-brown sm:text-xl sm:tracking-[0.34em]"
+            className="whitespace-nowrap font-logo text-lg font-bold uppercase tracking-[0.22em] text-brown sm:text-xl sm:tracking-[0.26em]"
           >
             Saniya Beauty
           </Link>
@@ -118,7 +118,7 @@ export function Header() {
               className={cn(navLinkClass(pathname === '/boutique'), 'inline-flex items-center gap-1')}
             >
               Boutique
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
               {pathname === '/boutique' && (
                 <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-green" />
               )}
@@ -126,7 +126,7 @@ export function Header() {
 
             {boutiqueOpen && (
               <div className="absolute left-0 top-full pt-2">
-                <div className="w-64 rounded-2xl border border-border bg-white p-3 shadow-lg">
+                <div className="w-64 rounded-2xl border border-border/80 bg-offwhite p-3 shadow-sm">
                   <Link
                     href="/boutique"
                     className="block rounded-xl px-3 py-2 text-sm font-semibold text-brown hover:bg-beige"
@@ -139,21 +139,21 @@ export function Header() {
                     className="block rounded-xl px-3 py-2 text-sm hover:bg-pink-range/60"
                   >
                     <span className="font-medium text-brown">Gamme Corps</span>
-                    <span className="block text-xs text-brown/70">Soin corporel nourrissant</span>
+                    <span className="block text-xs text-cocoa">Soin corporel nourrissant</span>
                   </Link>
                   <Link
                     href="/boutique/cheveux"
                     className="block rounded-xl px-3 py-2 text-sm hover:bg-yellow-range/60"
                   >
                     <span className="font-medium text-brown">Gamme Cheveux</span>
-                    <span className="block text-xs text-brown/70">Enrichis à l’huile de ricin</span>
+                    <span className="block text-xs text-cocoa">Enrichis à l’huile de ricin</span>
                   </Link>
                   <Link
                     href="/boutique/pure"
                     className="block rounded-xl px-3 py-2 text-sm hover:bg-green-range/60"
                   >
                     <span className="font-medium text-brown">Gamme Pure</span>
-                    <span className="block text-xs text-brown/70">Beurres 100 % naturels</span>
+                    <span className="block text-xs text-cocoa">Beurres 100 % naturels</span>
                   </Link>
                 </div>
               </div>
@@ -202,9 +202,9 @@ export function Header() {
             <Link
               href="/admin"
               title="Administration"
-              className="hidden items-center gap-1 rounded-full bg-green-pale px-2.5 py-1 text-xs font-medium text-green hover:bg-green-range sm:inline-flex"
+              className="hidden items-center gap-1 rounded-lg border border-sage/50 bg-green-pale px-2.5 py-1 text-xs font-medium text-green-dark hover:bg-sage/40 sm:inline-flex"
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Admin</span>
             </Link>
           )}
@@ -216,7 +216,7 @@ export function Header() {
             onClick={() => setSearchOpen((v) => !v)}
             className="rounded-full p-2 text-brown transition hover:bg-beige"
           >
-            <Search className="h-5 w-5" strokeWidth={1.6} />
+            <Search className="h-5 w-5" strokeWidth={1.5} />
           </button>
 
           <Link
@@ -224,7 +224,7 @@ export function Header() {
             aria-label={user ? 'Mon compte' : 'Se connecter à mon compte'}
             className="rounded-full p-2 text-brown transition hover:bg-beige"
           >
-            <UserIcon className="h-5 w-5" strokeWidth={1.6} />
+            <UserIcon className="h-5 w-5" strokeWidth={1.5} />
           </Link>
 
           <Link
@@ -236,7 +236,7 @@ export function Header() {
             }
             className="relative rounded-full p-2 text-brown transition hover:bg-beige"
           >
-            <Heart className="h-5 w-5" strokeWidth={1.6} />
+            <Heart className="h-5 w-5" strokeWidth={1.5} />
             {favoriteIds.length > 0 && (
               <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brown px-1 text-[10px] font-bold text-white">
                 {favoriteIds.length}
@@ -249,7 +249,7 @@ export function Header() {
             aria-label={`Mon panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
             className="relative rounded-full p-2 text-brown transition hover:bg-beige"
           >
-            <ShoppingCart className="h-5 w-5" strokeWidth={1.6} />
+            <ShoppingCart className="h-5 w-5" strokeWidth={1.5} />
             <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-green px-1 text-[11px] font-bold text-white">
               {itemCount}
             </span>
@@ -259,11 +259,11 @@ export function Header() {
 
       {/* Instant Search Overlay */}
       {searchOpen && (
-        <div className="border-t border-border bg-white/95 px-4 py-4 shadow-lg backdrop-blur-md">
+        <div className="border-t border-border bg-offwhite/95 px-4 py-4 shadow-sm backdrop-blur-md">
           <div className="mx-auto max-w-3xl">
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                 <input
                   type="search"
                   autoFocus
@@ -271,12 +271,12 @@ export function Header() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Rechercher un soin, un ingrédient, un conseil..."
-                  className="w-full rounded-full border border-border bg-cream/60 py-2.5 pl-10 pr-4 text-sm text-brown placeholder:text-brown/50 focus:border-green focus:outline-none"
+                  className="w-full rounded-lg border border-border bg-cream/60 py-2.5 pl-10 pr-4 text-sm text-brown placeholder:text-cocoa/60 focus:border-green focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="rounded-full bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
+                className="rounded-lg bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
               >
                 Rechercher
               </button>
@@ -286,22 +286,22 @@ export function Header() {
                 onClick={() => setSearchOpen(false)}
                 className="rounded-full p-2 text-brown/70 hover:bg-beige"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </form>
 
             {isSearching && (
-              <p className="mt-3 text-xs text-brown/60">Recherche en cours...</p>
+              <p className="mt-3 text-xs text-cocoa">Recherche en cours...</p>
             )}
 
             {searchResults && (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brown/60">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-cocoa">
                     Produits ({searchResults.products.length})
                   </p>
                   {searchResults.products.length === 0 ? (
-                    <p className="text-xs text-brown/60">Aucun produit trouvé.</p>
+                    <p className="text-xs text-cocoa">Aucun produit trouvé.</p>
                   ) : (
                     <ul className="space-y-2">
                       {searchResults.products.slice(0, 4).map((p) => (
@@ -314,7 +314,7 @@ export function Header() {
                             <img
                               src={p.imageUrl}
                               alt={p.name}
-                              className="h-10 w-10 rounded-lg border border-border/60 bg-white object-cover"
+                              className="h-10 w-10 rounded-lg border border-border/60 bg-offwhite object-cover"
                             />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium text-brown">{p.name}</p>
@@ -330,11 +330,11 @@ export function Header() {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brown/60">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-cocoa">
                     Conseils beauté ({searchResults.articles.length})
                   </p>
                   {searchResults.articles.length === 0 ? (
-                    <p className="text-xs text-brown/60">Aucun article trouvé.</p>
+                    <p className="text-xs text-cocoa">Aucun article trouvé.</p>
                   ) : (
                     <ul className="space-y-2">
                       {searchResults.articles.slice(0, 4).map((a) => (
@@ -345,7 +345,7 @@ export function Header() {
                             className="block rounded-xl p-2 hover:bg-cream"
                           >
                             <p className="truncate text-sm font-medium text-brown">{a.title}</p>
-                            <p className="text-xs text-brown/60">{a.category.name}</p>
+                            <p className="text-xs text-cocoa">{a.category.name}</p>
                           </Link>
                         </li>
                       ))}

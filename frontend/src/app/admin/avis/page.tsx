@@ -68,10 +68,10 @@ export default function AdminAvisPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setFilter(tab.key)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
+                className={`rounded-lg px-4 py-1.5 text-xs font-medium ${
                   filter === tab.key
                     ? 'bg-green text-white'
-                    : 'border border-border bg-white text-brown'
+                    : 'border border-border bg-offwhite text-brown'
                 }`}
               >
                 {tab.label}
@@ -84,43 +84,43 @@ export default function AdminAvisPage() {
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-white p-5 shadow-sm"
+              className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border/80 bg-offwhite p-5 shadow-sm"
             >
               <div className="max-w-2xl space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="font-semibold text-brown">{rev.authorName}</span>
                   <StarRating rating={rev.rating} />
-                  <span className="text-xs text-brown/60">
+                  <span className="text-xs text-cocoa">
                     {rev.product?.name || rev.productName} · {formatDate(rev.createdAt)}
                   </span>
                 </div>
-                <p className="text-sm text-[#3B2314]/90">{rev.comment}</p>
+                <p className="text-sm text-brown/90">{rev.comment}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleToggle(rev.id, { isApproved: !rev.isApproved })}
-                  className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-3.5 py-1.5 text-xs font-medium ${
                     rev.isApproved
                       ? 'bg-green-pale text-green-dark'
                       : 'bg-yellow-range text-brown'
                   }`}
                 >
-                  {rev.isApproved ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                  {rev.isApproved ? <Check className="h-3.5 w-3.5" strokeWidth={1.5} /> : <X className="h-3.5 w-3.5" strokeWidth={1.5} />}
                   <span>{rev.isApproved ? 'Approuvé' : 'En attente'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleToggle(rev.id, { isFeatured: !rev.isFeatured })}
-                  className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-3.5 py-1.5 text-xs font-medium ${
                     rev.isFeatured
                       ? 'border-green bg-green text-white'
-                      : 'border-border bg-white text-brown hover:bg-beige'
+                      : 'border-border bg-offwhite text-brown hover:bg-beige'
                   }`}
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>{rev.isFeatured ? 'Mis en avant' : 'Mettre en avant'}</span>
                 </button>
 
@@ -130,7 +130,7 @@ export default function AdminAvisPage() {
                   className="rounded-full p-2 text-red-700 hover:bg-pink-range"
                   title="Supprimer"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
             </div>

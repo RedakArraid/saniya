@@ -5,7 +5,7 @@ import { AfricaIcon } from './AfricaIcon';
 export function ReassuranceBar({ variant = 5 }: { variant?: 4 | 5 }) {
   const items4 = [
     {
-      icon: <Leaf className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <Leaf className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Ingrédients naturels',
     },
     {
@@ -13,18 +13,18 @@ export function ReassuranceBar({ variant = 5 }: { variant?: 4 | 5 }) {
       label: "Karité de Côte d'Ivoire",
     },
     {
-      icon: <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Sans ingrédients controversés',
     },
     {
-      icon: <Heart className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <Heart className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Convient à tous (hommes et femmes)',
     },
   ];
 
   const items5 = [
     {
-      icon: <Leaf className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <Leaf className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Produits naturels et efficaces',
     },
     {
@@ -32,15 +32,15 @@ export function ReassuranceBar({ variant = 5 }: { variant?: 4 | 5 }) {
       label: "Karité de Côte d'Ivoire",
     },
     {
-      icon: <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Sans ingrédients controversés',
     },
     {
-      icon: <ShieldCheck className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <ShieldCheck className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Paiement sécurisé',
     },
     {
-      icon: <Truck className="h-7 w-7 text-brown/85" strokeWidth={1.4} />,
+      icon: <Truck className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
       label: 'Livraison rapide (2 à 5 jours)',
     },
   ];
@@ -50,7 +50,7 @@ export function ReassuranceBar({ variant = 5 }: { variant?: 4 | 5 }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div
-        className={`grid gap-6 rounded-2xl bg-beige/75 px-6 py-6 border border-border/50 ${
+        className={`grid gap-6 rounded-2xl bg-beige/65 px-6 py-6 border border-border/80 ${
           variant === 4
             ? 'grid-cols-2 md:grid-cols-4 md:divide-x md:divide-border'
             : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-border'

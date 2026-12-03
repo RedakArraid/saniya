@@ -19,8 +19,9 @@ export function StarRating({
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
+            strokeWidth={1.5}
             className={`${iconSize} ${
-              star <= rounded ? 'fill-amber-400 text-amber-400' : 'fill-border/40 text-border'
+              star <= rounded ? 'fill-caramel text-caramel' : 'fill-border/40 text-border'
             }`}
           />
         ))}

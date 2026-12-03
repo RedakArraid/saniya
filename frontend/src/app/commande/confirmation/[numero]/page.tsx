@@ -69,10 +69,10 @@ export default function ConfirmationCommandePage() {
   return (
     <SiteShell>
       {/* Hero Banner */}
-      <section className="border-b border-border/60 bg-gradient-to-r from-[#F9EFE3] via-[#FBF6F0] to-[#F3E5D4] px-4 py-10 text-center sm:px-6">
+      <section className="border-b border-border bg-beige/45 px-4 py-10 text-center sm:px-6">
         <div className="mx-auto max-w-2xl">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green text-white shadow-sm">
-            <Check className="h-7 w-7" strokeWidth={2.5} />
+            <Check className="h-7 w-7" strokeWidth={1.5} />
           </div>
           <h1 className="mt-4 font-serif text-3xl font-semibold text-brown sm:text-4xl">
             Commande confirmée !
@@ -80,20 +80,20 @@ export default function ConfirmationCommandePage() {
           <p className="mt-1.5 text-lg font-medium text-brown">
             Merci pour votre confiance !
           </p>
-          <p className="mt-2 text-sm text-[#3B2314]/85">
+          <p className="mt-2 text-sm font-normal text-cocoa">
             Votre commande a été bien enregistrée et sera préparée avec soin par notre équipe.
           </p>
 
-          <div className="mx-auto mt-5 flex max-w-lg items-center gap-3 rounded-2xl bg-green-pale px-5 py-3 text-left text-xs text-brown sm:text-sm">
-            <Mail className="h-5 w-5 shrink-0 text-green-dark" />
+          <div className="mx-auto mt-5 flex max-w-lg items-center gap-3 rounded-2xl border border-sage/50 bg-green-pale px-5 py-3 text-left text-xs text-brown sm:text-sm">
+            <Mail className="h-5 w-5 shrink-0 text-green-dark" strokeWidth={1.5} />
             <span>
               Un e-mail de confirmation vient de vous être envoyé avec tous les détails de votre
               commande.
             </span>
           </div>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-white px-5 py-2 text-sm text-brown shadow-sm">
-            <ShoppingBag className="h-4 w-4 text-brown/75" />
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-offwhite px-5 py-2 text-sm text-brown shadow-sm">
+            <ShoppingBag className="h-4 w-4 text-brown/75" strokeWidth={1.5} />
             <span>
               Numéro de commande : <strong>{numero}</strong>
             </span>
@@ -103,18 +103,18 @@ export default function ConfirmationCommandePage() {
 
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
         {orderQuery.isLoading ? (
-          <div className="rounded-2xl border border-border bg-white p-10 text-center text-sm text-brown/75">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center text-sm text-cocoa">
             Chargement des détails de votre commande...
           </div>
         ) : !order ? (
-          <div className="rounded-2xl border border-border bg-white p-10 text-center">
-            <p className="text-sm text-brown/80">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center">
+            <p className="text-sm text-cocoa">
               Impossible de charger les détails complets de cette commande. Vous pouvez la
               consulter via la page de suivi.
             </p>
             <Link
               href={`/suivi-commande?numero=${encodeURIComponent(numero)}`}
-              className="mt-4 inline-flex rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white"
+              className="mt-4 inline-flex rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
             >
               Suivre ma commande →
             </Link>
@@ -122,10 +122,10 @@ export default function ConfirmationCommandePage() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left: Détails */}
-            <div className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm lg:col-span-6">
+            <div className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm lg:col-span-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <ShoppingBag className="h-5 w-5 text-green" />
+                  <ShoppingBag className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-xl font-semibold text-brown">
                     Détails de la commande
                   </h2>
@@ -134,9 +134,9 @@ export default function ConfirmationCommandePage() {
                   href={invoiceHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-medium text-brown hover:bg-beige"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-offwhite px-3.5 py-1.5 text-xs font-medium text-brown hover:bg-beige"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Facture (PDF)</span>
                 </a>
               </div>
@@ -147,15 +147,15 @@ export default function ConfirmationCommandePage() {
                     <img
                       src={item.imageUrl}
                       alt={item.productName}
-                      className="h-14 w-14 rounded-lg border border-border/50 bg-white object-contain p-0.5"
+                      className="h-14 w-14 rounded-lg border border-border/60 bg-offwhite object-contain p-0.5"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-brown">
                         {item.productName}
                       </p>
-                      <p className="text-xs text-brown/70">{item.volumeMl} ml</p>
+                      <p className="text-xs text-cocoa">{item.volumeMl} ml</p>
                     </div>
-                    <span className="text-xs text-brown/75">x{item.quantity}</span>
+                    <span className="text-xs text-cocoa">x{item.quantity}</span>
                     <span className="text-sm font-semibold text-brown">
                       {formatPrice(item.unitPriceCents * item.quantity)}
                     </span>
@@ -192,9 +192,9 @@ export default function ConfirmationCommandePage() {
                 )}
               </div>
 
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-green-pale px-4 py-3">
+              <div className="mt-4 flex items-center justify-between rounded-xl border border-sage/50 bg-green-pale px-4 py-3">
                 <span className="font-serif text-lg font-semibold text-brown">Total payé</span>
-                <span className="text-xl font-bold text-brown">
+                <span className="text-xl font-semibold text-brown">
                   {formatPrice(order.totalCents)}
                 </span>
               </div>
@@ -202,9 +202,9 @@ export default function ConfirmationCommandePage() {
 
             {/* Right: Delivery + Payment */}
             <div className="space-y-6 lg:col-span-6">
-              <div className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm">
+              <div className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
                 <div className="flex items-center gap-2.5">
-                  <MapPin className="h-5 w-5 text-green" />
+                  <MapPin className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-xl font-semibold text-brown">
                     Informations de livraison
                   </h2>
@@ -212,8 +212,8 @@ export default function ConfirmationCommandePage() {
 
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                   <div className="flex items-start gap-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brown/70" />
-                    <div className="text-sm leading-relaxed text-[#3B2314]">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brown/70" strokeWidth={1.5} />
+                    <div className="text-sm leading-relaxed text-brown">
                       <p className="font-semibold text-brown">Adresse de livraison</p>
                       <p>
                         {order.shippingAddress.firstName} {order.shippingAddress.lastName}
@@ -228,8 +228,8 @@ export default function ConfirmationCommandePage() {
                   </div>
 
                   <div className="flex items-start gap-2.5">
-                    <Truck className="mt-0.5 h-4 w-4 shrink-0 text-brown/70" />
-                    <div className="text-sm leading-relaxed text-[#3B2314]">
+                    <Truck className="mt-0.5 h-4 w-4 shrink-0 text-brown/70" strokeWidth={1.5} />
+                    <div className="text-sm leading-relaxed text-brown">
                       <p className="font-semibold text-brown">Mode de livraison</p>
                       <p>
                         {order.shippingMethodName ||
@@ -238,7 +238,7 @@ export default function ConfirmationCommandePage() {
                             : 'Livraison à domicile (2 à 5 jours ouvrés)')}
                       </p>
                       {order.relayPoint && (
-                        <p className="mt-1 text-xs text-brown/80">
+                        <p className="mt-1 text-xs text-cocoa">
                           {order.relayPoint.name} — {order.relayPoint.address}
                         </p>
                       )}
@@ -247,9 +247,9 @@ export default function ConfirmationCommandePage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm">
+              <div className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
                 <div className="flex items-center gap-2.5">
-                  <CreditCard className="h-5 w-5 text-green" />
+                  <CreditCard className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-xl font-semibold text-brown">Paiement</h2>
                 </div>
 
@@ -257,8 +257,8 @@ export default function ConfirmationCommandePage() {
                   <span className="text-sm font-semibold text-brown">
                     {PAYMENT_METHOD_LABELS[order.paymentMethod]}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-green-pale px-3.5 py-1 text-xs font-medium text-green-dark">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/50 bg-green-pale px-3.5 py-1 text-xs font-medium text-green-dark">
+                    <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>{PAYMENT_STATUS_LABELS[order.paymentStatus]}</span>
                   </span>
                 </div>
@@ -274,22 +274,22 @@ export default function ConfirmationCommandePage() {
             {[
               {
                 num: 1,
-                icon: <Package className="h-6 w-6 text-brown/85" />,
+                icon: <Package className="h-6 w-6 text-brown/85" strokeWidth={1.5} />,
                 text: 'Préparation de votre commande (sous 24 h)',
               },
               {
                 num: 2,
-                icon: <Truck className="h-6 w-6 text-brown/85" />,
+                icon: <Truck className="h-6 w-6 text-brown/85" strokeWidth={1.5} />,
                 text: 'Expédition de votre colis',
               },
               {
                 num: 3,
-                icon: <Mail className="h-6 w-6 text-brown/85" />,
+                icon: <Mail className="h-6 w-6 text-brown/85" strokeWidth={1.5} />,
                 text: 'Suivi de livraison (par e-mail)',
               },
               {
                 num: 4,
-                icon: <CheckCircle2 className="h-6 w-6 text-brown/85" />,
+                icon: <CheckCircle2 className="h-6 w-6 text-brown/85" strokeWidth={1.5} />,
                 text: 'Réception et profitez de vos soins !',
               },
             ].map((step) => (
@@ -310,7 +310,7 @@ export default function ConfirmationCommandePage() {
           <div className="mt-7">
             <Link
               href={`/suivi-commande?numero=${encodeURIComponent(numero)}`}
-              className="inline-flex items-center gap-2 rounded-full bg-green px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark"
+              className="inline-flex items-center gap-2 rounded-lg bg-green px-7 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark"
             >
               <span>Suivre ma commande →</span>
             </Link>

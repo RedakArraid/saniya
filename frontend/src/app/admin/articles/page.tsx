@@ -161,9 +161,9 @@ export default function AdminArticlesPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+            className="inline-flex items-center gap-2 rounded-lg bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" strokeWidth={1.5} />
             <span>Nouvel article</span>
           </button>
         </div>
@@ -172,7 +172,7 @@ export default function AdminArticlesPage() {
           {articles.map((art) => (
             <div
               key={art.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-white p-5 shadow-sm"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/80 bg-offwhite p-5 shadow-sm"
             >
               <div className="flex items-center gap-4">
                 <img
@@ -181,13 +181,13 @@ export default function AdminArticlesPage() {
                   className="h-14 w-20 rounded-xl object-cover"
                 />
                 <div>
-                  <span className="rounded-full bg-green-pale px-2.5 py-0.5 text-[11px] font-semibold text-green-dark">
+                  <span className="rounded-full border border-sage/50 bg-green-pale px-2.5 py-0.5 text-[11px] font-medium text-green-dark">
                     {art.category?.name}
                   </span>
                   <h2 className="mt-1 font-serif text-lg font-semibold text-brown">
                     {art.title}
                   </h2>
-                  <p className="text-xs text-brown/65">
+                  <p className="text-xs text-cocoa">
                     Publié le {formatDate(art.publishedAt)}
                   </p>
                 </div>
@@ -199,14 +199,14 @@ export default function AdminArticlesPage() {
                   onClick={() => openEdit(art)}
                   className="rounded-lg border border-border p-2 text-brown hover:bg-beige"
                 >
-                  <Pencil className="h-4 w-4" />
+                  <Pencil className="h-4 w-4" strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(art.id)}
                   className="rounded-lg border border-border p-2 text-red-700 hover:bg-pink-range"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -221,7 +221,7 @@ export default function AdminArticlesPage() {
           aria-label={editing ? 'Modifier l’article' : 'Nouvel article'}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border bg-offwhite p-6 shadow-sm">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <h2 className="font-serif text-2xl font-semibold text-brown">
                 {editing ? 'Modifier l’article' : 'Nouvel article'}
@@ -232,7 +232,7 @@ export default function AdminArticlesPage() {
                 onClick={() => setModalOpen(false)}
                 className="rounded-full p-1.5 text-brown/70 hover:bg-beige"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </div>
 
@@ -340,14 +340,14 @@ export default function AdminArticlesPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-full border border-border px-5 py-2 text-sm font-medium text-brown"
+                  className="rounded-lg border border-border px-5 py-2 text-sm font-medium text-brown"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-full bg-green px-6 py-2 text-sm font-semibold text-white hover:bg-green-dark"
+                  className="rounded-lg bg-green px-6 py-2 text-sm font-medium text-white hover:bg-green-dark"
                 >
                   {saving ? 'Enregistrement...' : 'Enregistrer'}
                 </button>

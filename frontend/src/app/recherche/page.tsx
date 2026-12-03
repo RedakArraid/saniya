@@ -39,19 +39,19 @@ export default async function RecherchePage({
 
         <form action="/recherche" method="GET" className="mx-auto my-6 flex max-w-xl gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
             <input
               type="search"
               name="q"
               aria-label="Rechercher un produit, un ingrédient ou un conseil"
               defaultValue={query}
               placeholder="Chantilly, mangue, karité, cheveux..."
-              className="w-full rounded-full border border-border bg-white py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+              className="w-full rounded-lg border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+            className="rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
           >
             Rechercher
           </button>
@@ -62,7 +62,7 @@ export default async function RecherchePage({
             <section>
               <SectionTitle className="mb-6">Produits ({products.length})</SectionTitle>
               {products.length === 0 ? (
-                <p className="text-center text-sm text-brown/75">
+                <p className="text-center text-sm text-cocoa">
                   Aucun produit trouvé pour cette recherche.
                 </p>
               ) : (
@@ -77,7 +77,7 @@ export default async function RecherchePage({
             <section>
               <SectionTitle className="mb-6">Conseils beauté ({articles.length})</SectionTitle>
               {articles.length === 0 ? (
-                <p className="text-center text-sm text-brown/75">
+                <p className="text-center text-sm text-cocoa">
                   Aucun article trouvé pour cette recherche.
                 </p>
               ) : (
@@ -86,17 +86,17 @@ export default async function RecherchePage({
                     <Link
                       key={article.id}
                       href={`/conseils/${article.category.slug}/${article.slug}`}
-                      className="group rounded-2xl border border-border bg-white p-5 shadow-sm transition hover:shadow-md"
+                      className="group rounded-2xl border border-border/80 bg-offwhite p-5 shadow-sm transition"
                     >
-                      <span className="rounded-full bg-green-pale px-3 py-0.5 text-[11px] font-semibold text-green-dark">
+                      <span className="rounded-full border border-sage/50 bg-green-pale px-3 py-0.5 text-[11px] font-medium text-green-dark">
                         {article.category.name}
                       </span>
                       <h3 className="mt-3 font-serif text-lg font-semibold text-brown group-hover:text-green">
                         {article.title}
                       </h3>
-                      <p className="mt-2 line-clamp-2 text-xs text-brown/75">{article.excerpt}</p>
-                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-green">
-                        Lire <ArrowRight className="h-3.5 w-3.5" />
+                      <p className="mt-2 line-clamp-2 text-xs font-normal text-cocoa">{article.excerpt}</p>
+                      <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-green">
+                        Lire <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                       </span>
                     </Link>
                   ))}

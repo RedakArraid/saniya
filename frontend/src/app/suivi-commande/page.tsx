@@ -50,10 +50,10 @@ export default function SuiviCommandePage() {
 
         <form
           onSubmit={handleTrack}
-          className="mt-4 rounded-2xl border border-border/70 bg-beige/55 p-6 shadow-sm sm:p-8"
+          className="mt-4 rounded-2xl border border-border/80 bg-beige/55 p-6 shadow-sm sm:p-8"
         >
           <div className="flex items-center gap-2.5">
-            <PackageSearch className="h-5 w-5 text-green" />
+            <PackageSearch className="h-5 w-5 text-green" strokeWidth={1.5} />
             <h2 className="font-serif text-2xl font-semibold text-brown">
               Retrouver ma commande
             </h2>
@@ -70,7 +70,7 @@ export default function SuiviCommandePage() {
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="Ex : SB2026-00458"
-                className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-border bg-offwhite px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
               />
             </div>
             <div>
@@ -83,7 +83,7 @@ export default function SuiviCommandePage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="votre@email.com"
-                className="mt-1.5 w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-border bg-offwhite px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
               />
             </div>
           </div>
@@ -91,21 +91,21 @@ export default function SuiviCommandePage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-green px-7 py-2.5 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-green px-7 py-2.5 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
           >
-            <Truck className="h-4 w-4" />
+            <Truck className="h-4 w-4" strokeWidth={1.5} />
             <span>{loading ? 'Recherche...' : 'Suivre ma commande'}</span>
           </button>
         </form>
 
         {order && (
-          <div className="mt-8 space-y-6 rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
+          <div className="mt-8 space-y-6 rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
               <div>
                 <h3 className="font-serif text-xl font-semibold text-brown">
                   Commande n° {order.number}
                 </h3>
-                <p className="text-xs text-brown/70">
+                <p className="text-xs text-cocoa">
                   Passée le {formatDate(order.createdAt, true)}
                 </p>
               </div>
@@ -119,16 +119,16 @@ export default function SuiviCommandePage() {
                   }`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-brown hover:bg-beige"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-offwhite px-3.5 py-1.5 text-xs font-medium text-brown hover:bg-beige"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Facture</span>
                 </a>
               </div>
             </div>
 
             {order.trackingNumber && (
-              <div className="rounded-xl bg-green-pale px-4 py-3 text-sm text-green-dark">
+              <div className="rounded-xl border border-sage/50 bg-green-pale px-4 py-3 text-sm text-green-dark">
                 Numéro de suivi transporteur : <strong>{order.trackingNumber}</strong>
               </div>
             )}

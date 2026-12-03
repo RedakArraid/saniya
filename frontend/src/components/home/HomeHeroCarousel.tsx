@@ -22,7 +22,7 @@ const HERO_SLIDES: HeroSlide[] = [
     titlePrefix: 'La nature au cœur de ',
     titleEmphasis: 'votre beauté.',
     subtitle:
-      'Des chantillys de karité onctueuses pour nourrir, hydrater et sublimer votre peau et vos cheveux.',
+      'Des soins onctueux pour prendre soin de votre peau et de vos cheveux, naturellement.',
     ctaLabel: 'Découvrir la collection',
     ctaHref: '/boutique',
     image: '/images/hero-vanille.png',
@@ -79,7 +79,7 @@ export function HomeHeroCarousel() {
     <section
       aria-roledescription="carousel"
       aria-label="Présentation Saniya Beauty"
-      className="relative overflow-hidden border-b border-border/60 bg-gradient-to-br from-[#F9EFE3] via-[#FBF6F0] to-[#EFE2D0]"
+      className="relative overflow-hidden border-b border-border bg-beige/55"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-12">
         {/* Left copy */}
@@ -89,17 +89,17 @@ export function HomeHeroCarousel() {
             <span className="italic text-green">{slide.titleEmphasis}</span>
           </h1>
 
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#3B2314]/90 sm:text-base">
+          <p className="mt-4 max-w-xl text-sm font-normal leading-relaxed text-brown/90 sm:text-base">
             {slide.subtitle}
           </p>
 
           <div className="mt-6">
             <Link
               href={slide.ctaHref}
-              className="inline-flex items-center gap-2 rounded-full bg-green px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark"
+              className="inline-flex items-center gap-2 rounded-lg bg-green px-7 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark"
             >
               <span>{slide.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </Link>
           </div>
 
@@ -134,7 +134,7 @@ export function HomeHeroCarousel() {
 
         {/* Right visual */}
         <div className="lg:col-span-6">
-          <div className="relative mx-auto aspect-[16/10] max-w-xl overflow-hidden rounded-3xl border border-white/70 bg-white/40 shadow-md">
+          <div className="relative mx-auto aspect-[16/10] max-w-xl overflow-hidden rounded-3xl border border-border/80 bg-offwhite/60 shadow-sm">
             <img
               src={slide.image}
               alt={slide.imageAlt}
@@ -154,7 +154,7 @@ export function HomeHeroCarousel() {
             aria-current={idx === active ? 'true' : undefined}
             onClick={() => setActive(idx)}
             className={`h-2.5 rounded-full transition-all ${
-              idx === active ? 'w-6 bg-green' : 'w-2.5 bg-[#D4C2AE] hover:bg-brown/50'
+              idx === active ? 'w-6 bg-green' : 'w-2.5 bg-border hover:bg-brown/50'
             }`}
           />
         ))}

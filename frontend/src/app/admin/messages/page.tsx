@@ -40,22 +40,22 @@ export default function AdminMessagesPage() {
 
         <div className="space-y-3">
           {messages.length === 0 ? (
-            <div className="rounded-2xl border border-border bg-white p-8 text-center text-sm text-brown/75">
+            <div className="rounded-2xl border border-border/80 bg-offwhite p-8 text-center text-sm text-cocoa">
               Aucun message pour le moment.
             </div>
           ) : (
             messages.map((msg) => (
               <div
                 key={msg.id}
-                className="rounded-2xl border border-border bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-border/80 bg-offwhite p-5 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
                   <div>
                     <p className="font-semibold text-brown">
                       {msg.name}{' '}
-                      <span className="font-normal text-brown/70">({msg.email})</span>
+                      <span className="font-normal text-cocoa">({msg.email})</span>
                     </p>
-                    <p className="text-xs text-brown/65">
+                    <p className="text-xs text-cocoa">
                       {CONTACT_SUBJECT_LABELS[msg.subject] || msg.subject} ·{' '}
                       {formatDate(msg.createdAt, true)}
                     </p>
@@ -64,14 +64,14 @@ export default function AdminMessagesPage() {
                   <select
                     value={msg.status}
                     onChange={(e) => handleStatus(msg.id, e.target.value as ContactStatus)}
-                    className="rounded-full border border-border bg-cream px-3.5 py-1 text-xs font-semibold text-brown"
+                    className="rounded-lg border border-border bg-cream px-3.5 py-1 text-xs font-medium text-brown"
                   >
                     <option value="NEW">Nouveau</option>
                     <option value="READ">Lu</option>
                     <option value="ARCHIVED">Archivé</option>
                   </select>
                 </div>
-                <p className="mt-3 whitespace-pre-line text-sm text-[#3B2314]/90">
+                <p className="mt-3 whitespace-pre-line text-sm text-brown/90">
                   {msg.message}
                 </p>
               </div>

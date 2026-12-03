@@ -39,17 +39,17 @@ export function ProductCarousel({ products }: { products: ProductCardType[] }) {
             type="button"
             aria-label="Produits précédents"
             onClick={scrollPrev}
-            className="absolute -left-2 top-1/3 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white text-brown shadow-md transition hover:bg-beige md:flex lg:-left-4"
+            className="absolute -left-2 top-1/3 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-offwhite text-brown shadow-sm transition hover:bg-beige md:flex lg:-left-4"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
           </button>
           <button
             type="button"
             aria-label="Produits suivants"
             onClick={scrollNext}
-            className="absolute -right-2 top-1/3 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white text-brown shadow-md transition hover:bg-beige md:flex lg:-right-4"
+            className="absolute -right-2 top-1/3 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-offwhite text-brown shadow-sm transition hover:bg-beige md:flex lg:-right-4"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </>
       )}

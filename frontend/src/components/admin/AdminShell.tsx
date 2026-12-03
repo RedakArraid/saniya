@@ -65,24 +65,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (user.role !== 'ADMIN') {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 text-center">
-        <div className="max-w-md rounded-3xl border border-border bg-white p-8 shadow-sm">
-          <ShieldAlert className="mx-auto h-12 w-12 text-red-700" />
+        <div className="max-w-md rounded-3xl border border-border/80 bg-offwhite p-8 shadow-sm">
+          <ShieldAlert className="mx-auto h-12 w-12 text-red-700" strokeWidth={1.5} />
           <h1 className="mt-4 font-serif text-2xl font-semibold text-brown">
             Accès refusé (403)
           </h1>
-          <p className="mt-2 text-sm text-brown/80">
+          <p className="mt-2 text-sm text-cocoa">
             Cet espace est réservé aux administrateurs de Saniya Beauty.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/"
-              className="rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+              className="rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
             >
               Retour au site
             </Link>
             <Link
               href="/compte"
-              className="rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-brown hover:bg-beige"
+              className="rounded-lg border border-border px-6 py-2.5 text-sm font-medium text-brown hover:bg-beige"
             >
               Mon espace client
             </Link>
@@ -123,7 +123,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     : 'text-white/80 hover:bg-white/10 hover:text-white',
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -135,7 +135,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             href="/"
             className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/85 hover:bg-white/10"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
             <span>Retour au site</span>
           </Link>
           <button
@@ -146,7 +146,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             }}
             className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-white/85 hover:bg-white/10"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4" strokeWidth={1.5} />
             <span>Se déconnecter</span>
           </button>
         </div>
@@ -154,7 +154,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Header + Main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border bg-white px-4 lg:px-8">
+        <header className="flex h-14 items-center justify-between border-b border-border bg-offwhite px-4 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -163,19 +163,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               onClick={() => setSidebarOpen((v) => !v)}
               className="rounded-lg p-1.5 text-brown hover:bg-beige lg:hidden"
             >
-              {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {sidebarOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
             </button>
             <span className="font-serif text-lg font-semibold text-brown">
               Back-office Saniya Beauty
             </span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-brown/80">
+          <div className="flex items-center gap-3 text-xs text-cocoa">
             <span className="hidden sm:inline">
               {user.firstName} {user.lastName}
             </span>
             <Link
               href="/"
-              className="rounded-full border border-border px-3 py-1 font-medium text-brown hover:bg-beige"
+              className="rounded-lg border border-border px-3 py-1 font-medium text-brown hover:bg-beige"
             >
               Voir la boutique
             </Link>

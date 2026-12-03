@@ -128,7 +128,7 @@ export default function AdminCommandesPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
               <input
                 type="search"
                 value={q}
@@ -137,7 +137,7 @@ export default function AdminCommandesPage() {
                   setPage(1);
                 }}
                 placeholder="Rechercher n° ou e-mail..."
-                className="rounded-xl border border-border bg-white py-2 pl-9 pr-3 text-sm text-brown"
+                className="rounded-xl border border-border bg-offwhite py-2 pl-9 pr-3 text-sm text-brown"
               />
             </div>
 
@@ -147,7 +147,7 @@ export default function AdminCommandesPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-border bg-white px-3 py-2 text-sm text-brown"
+              className="rounded-xl border border-border bg-offwhite px-3 py-2 text-sm text-brown"
             >
               <option value="">Tous les statuts</option>
               {ALL_STATUSES.map((st) => (
@@ -159,9 +159,9 @@ export default function AdminCommandesPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-border bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-border/80 bg-offwhite shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-cream/60 text-xs uppercase text-brown/70">
+            <thead className="border-b border-border bg-cream/60 text-xs uppercase text-cocoa">
               <tr>
                 <th className="px-4 py-3">Commande</th>
                 <th className="px-4 py-3">Date</th>
@@ -189,9 +189,9 @@ export default function AdminCommandesPage() {
                     <button
                       type="button"
                       onClick={() => openOrder(o.number)}
-                      className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs font-medium text-brown hover:bg-beige"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-offwhite px-3 py-1 text-xs font-medium text-brown hover:bg-beige"
                     >
-                      <Eye className="h-3.5 w-3.5" />
+                      <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
                       Gérer
                     </button>
                   </td>
@@ -207,18 +207,18 @@ export default function AdminCommandesPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
+              className="rounded-lg border border-border bg-offwhite px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
             >
               Précédent
             </button>
-            <span className="text-xs text-brown/75">
+            <span className="text-xs text-cocoa">
               Page {page} / {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
+              className="rounded-lg border border-border bg-offwhite px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
             >
               Suivant
             </button>
@@ -234,7 +234,7 @@ export default function AdminCommandesPage() {
           aria-label={`Détails de la commande ${selectedOrderNumber}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-offwhite p-6 shadow-sm">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <h2 className="font-serif text-2xl font-semibold text-brown">
                 Commande {selectedOrderNumber}
@@ -245,7 +245,7 @@ export default function AdminCommandesPage() {
                 onClick={() => setSelectedOrderNumber(null)}
                 className="rounded-full p-1.5 text-brown/70 hover:bg-beige"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </div>
 
@@ -338,9 +338,9 @@ export default function AdminCommandesPage() {
                       <button
                         type="button"
                         onClick={handleRefund}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-pink-range px-4 py-2 text-xs font-semibold text-red-800 hover:bg-red-100"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-pink-range px-4 py-2 text-xs font-medium text-red-800 hover:bg-red-100"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>Rembourser</span>
                       </button>
                     )}
@@ -348,7 +348,7 @@ export default function AdminCommandesPage() {
                     <button
                       type="submit"
                       disabled={updating}
-                      className="ml-auto rounded-full bg-green px-6 py-2 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+                      className="ml-auto rounded-lg bg-green px-6 py-2 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
                     >
                       {updating ? 'Mise à jour...' : 'Enregistrer'}
                     </button>

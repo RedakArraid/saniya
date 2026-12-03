@@ -58,11 +58,11 @@ export default function ConnexionPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="grid overflow-hidden rounded-3xl border border-border/70 bg-beige/45 shadow-sm lg:grid-cols-12">
+        <div className="grid overflow-hidden rounded-3xl border border-border/80 bg-beige/45 shadow-sm lg:grid-cols-12">
           {/* Left: Login Form */}
-          <div className="bg-white p-6 sm:p-10 lg:col-span-6">
+          <div className="bg-offwhite p-6 sm:p-10 lg:col-span-6">
             <h2 className="font-serif text-3xl font-semibold text-brown">Connexion</h2>
-            <p className="mt-1 text-sm text-brown/75">Accédez à votre espace client.</p>
+            <p className="mt-1 text-sm text-cocoa">Accédez à votre espace client.</p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
@@ -70,7 +70,7 @@ export default function ConnexionPage() {
                   E-mail <span className="text-red-600">*</span>
                 </label>
                 <div className="relative mt-1.5">
-                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="login-email"
                     type="email"
@@ -78,7 +78,7 @@ export default function ConnexionPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="votre@email.com"
-                    className="w-full rounded-xl border border-border bg-white py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
               </div>
@@ -88,7 +88,7 @@ export default function ConnexionPage() {
                   Mot de passe <span className="text-red-600">*</span>
                 </label>
                 <div className="relative mt-1.5">
-                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
@@ -96,7 +96,7 @@ export default function ConnexionPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Votre mot de passe"
-                    className="w-full rounded-xl border border-border bg-white py-2.5 pl-10 pr-10 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-10 text-sm text-brown focus:border-green focus:outline-none"
                   />
                   <button
                     type="button"
@@ -105,7 +105,7 @@ export default function ConnexionPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-brown/60 hover:text-brown"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
                   </button>
                 </div>
               </div>
@@ -132,9 +132,9 @@ export default function ConnexionPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-green px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:opacity-60"
               >
-                <User className="h-4 w-4" />
+                <User className="h-4 w-4" strokeWidth={1.5} />
                 <span>{loading ? 'Connexion...' : 'Se connecter'}</span>
               </button>
             </form>
@@ -143,7 +143,7 @@ export default function ConnexionPage() {
               <div className="mt-6">
                 <div className="relative flex items-center justify-center">
                   <span className="h-px flex-1 bg-border" />
-                  <span className="px-3 text-xs text-brown/70">Ou se connecter avec</span>
+                  <span className="px-3 text-xs text-cocoa">Ou se connecter avec</span>
                   <span className="h-px flex-1 bg-border" />
                 </div>
 
@@ -151,7 +151,7 @@ export default function ConnexionPage() {
                   {settings.googleEnabled && (
                     <a
                       href="/api/auth/google"
-                      className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-brown hover:bg-cream"
+                      className="flex items-center justify-center gap-2 rounded-lg border border-border bg-offwhite px-4 py-2.5 text-sm font-medium text-brown hover:bg-cream"
                     >
                       <span>Google</span>
                     </a>
@@ -159,7 +159,7 @@ export default function ConnexionPage() {
                   {settings.facebookEnabled && (
                     <a
                       href="/api/auth/facebook"
-                      className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-brown hover:bg-cream"
+                      className="flex items-center justify-center gap-2 rounded-lg border border-border bg-offwhite px-4 py-2.5 text-sm font-medium text-brown hover:bg-cream"
                     >
                       <span>Facebook</span>
                     </a>
@@ -173,19 +173,19 @@ export default function ConnexionPage() {
           <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6">
             <div>
               <h2 className="font-serif text-3xl font-semibold text-brown">Créer un compte</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#3B2314]/85">
+              <p className="mt-1.5 text-sm font-normal leading-relaxed text-brown/90">
                 Rejoignez la communauté Saniya Beauty et profitez d’une expérience personnalisée.
               </p>
 
               <ul className="mt-6 space-y-4">
                 {[
-                  { icon: <Gift className="h-5 w-5" />, text: 'Suivez vos commandes en temps réel' },
-                  { icon: <Heart className="h-5 w-5" />, text: 'Enregistrez vos produits favoris' },
-                  { icon: <Tag className="h-5 w-5" />, text: 'Profitez d’offres exclusives' },
-                  { icon: <User className="h-5 w-5" />, text: 'Recevez des conseils personnalisés' },
+                  { icon: <Gift className="h-5 w-5" strokeWidth={1.5} />, text: 'Suivez vos commandes en temps réel' },
+                  { icon: <Heart className="h-5 w-5" strokeWidth={1.5} />, text: 'Enregistrez vos produits favoris' },
+                  { icon: <Tag className="h-5 w-5" strokeWidth={1.5} />, text: 'Profitez d’offres exclusives' },
+                  { icon: <User className="h-5 w-5" strokeWidth={1.5} />, text: 'Recevez des conseils personnalisés' },
                 ].map((item) => (
                   <li key={item.text} className="flex items-center gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-pale text-green-dark">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sage/50 bg-green-pale text-green-dark">
                       {item.icon}
                     </span>
                     <span className="text-sm font-medium text-brown">{item.text}</span>
@@ -196,9 +196,9 @@ export default function ConnexionPage() {
 
             <Link
               href={`/compte/inscription${nextUrl !== '/compte' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`}
-              className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-green px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark"
+              className="mt-8 flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark"
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="h-4 w-4" strokeWidth={1.5} />
               <span>Créer mon compte</span>
             </Link>
           </div>

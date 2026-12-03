@@ -67,7 +67,7 @@ export default function InscriptionPage() {
       />
 
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <div className="rounded-3xl border border-border/70 bg-white p-6 shadow-sm sm:p-10">
+        <div className="rounded-3xl border border-border/80 bg-offwhite p-6 shadow-sm sm:p-10">
           <h2 className="font-serif text-2xl font-semibold text-brown sm:text-3xl">
             Informations personnelles
           </h2>
@@ -79,7 +79,7 @@ export default function InscriptionPage() {
                   Prénom *
                 </label>
                 <div className="relative mt-1.5">
-                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="register-firstName"
                     type="text"
@@ -87,7 +87,7 @@ export default function InscriptionPage() {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Marie"
-                    className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
               </div>
@@ -97,7 +97,7 @@ export default function InscriptionPage() {
                   Nom *
                 </label>
                 <div className="relative mt-1.5">
-                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="register-lastName"
                     type="text"
@@ -105,7 +105,7 @@ export default function InscriptionPage() {
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Kouadio"
-                    className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
               </div>
@@ -117,7 +117,7 @@ export default function InscriptionPage() {
                   E-mail *
                 </label>
                 <div className="relative mt-1.5">
-                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="register-email"
                     type="email"
@@ -125,7 +125,7 @@ export default function InscriptionPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="votre@email.com"
-                    className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
               </div>
@@ -135,14 +135,14 @@ export default function InscriptionPage() {
                   Téléphone
                 </label>
                 <div className="relative mt-1.5">
-                  <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="register-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="06 00 00 00 00"
-                    className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
               </div>
@@ -154,14 +154,14 @@ export default function InscriptionPage() {
                   Mot de passe * (8 car. min)
                 </label>
                 <div className="relative mt-1.5">
-                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="register-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-border py-2.5 pl-10 pr-10 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-10 text-sm text-brown focus:border-green focus:outline-none"
                   />
                   <button
                     type="button"
@@ -170,7 +170,7 @@ export default function InscriptionPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-brown/60"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
                   </button>
                 </div>
               </div>
@@ -183,14 +183,14 @@ export default function InscriptionPage() {
                   Confirmer le mot de passe *
                 </label>
                 <div className="relative mt-1.5">
-                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/50" />
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
                   <input
                     id="register-confirmPassword"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-xl border border-border py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-offwhite py-2.5 pl-10 pr-4 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
               </div>
@@ -211,14 +211,14 @@ export default function InscriptionPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-green px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-green-dark disabled:opacity-60"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-green-dark disabled:opacity-60"
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="h-4 w-4" strokeWidth={1.5} />
               <span>{loading ? 'Création en cours...' : 'Créer mon compte'}</span>
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-brown/80">
+          <p className="mt-6 text-center text-sm text-cocoa">
             Vous avez déjà un compte ?{' '}
             <Link href="/compte/connexion" className="font-semibold text-green hover:underline">
               Se connecter

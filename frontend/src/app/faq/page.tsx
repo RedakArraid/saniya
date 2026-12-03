@@ -37,8 +37,8 @@ export default async function FaqPage() {
         <Breadcrumb items={[{ label: 'FAQ' }]} />
 
         {faqs.length === 0 ? (
-          <div className="my-6 rounded-2xl border border-border bg-white p-8 text-center">
-            <p className="text-sm text-brown/75">Aucune question disponible pour le moment.</p>
+          <div className="my-6 rounded-2xl border border-border/80 bg-offwhite p-8 text-center">
+            <p className="text-sm text-cocoa">Aucune question disponible pour le moment.</p>
           </div>
         ) : (
           <div className="mt-4 space-y-8">
@@ -53,16 +53,16 @@ export default async function FaqPage() {
           </div>
         )}
 
-        <div className="mt-10 rounded-2xl bg-green-pale p-6 text-center">
+        <div className="mt-10 rounded-2xl border border-sage/50 bg-green-pale p-6 text-center">
           <p className="font-serif text-lg font-semibold text-brown">
             Vous n’avez pas trouvé votre réponse ?
           </p>
-          <p className="mt-1 text-sm text-brown/80">
+          <p className="mt-1 text-sm text-cocoa">
             Notre équipe vous répond avec plaisir du lundi au vendredi.
           </p>
           <Link
             href="/contact"
-            className="mt-4 inline-flex rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+            className="mt-4 inline-flex rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
           >
             Nous contacter
           </Link>

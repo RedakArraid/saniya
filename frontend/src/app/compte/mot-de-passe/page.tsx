@@ -42,9 +42,9 @@ export default function ModifierMotDePassePage() {
 
   return (
     <AccountShell>
-      <div className="max-w-xl rounded-2xl border border-border/70 bg-white p-6 shadow-sm">
+      <div className="max-w-xl rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <Lock className="h-5 w-5 text-green" />
+          <Lock className="h-5 w-5 text-green" strokeWidth={1.5} />
           <h2 className="font-serif text-2xl font-semibold text-brown">
             Modifier mon mot de passe
           </h2>
@@ -61,7 +61,7 @@ export default function ModifierMotDePassePage() {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-border px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-border bg-offwhite px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
             />
           </div>
 
@@ -75,7 +75,7 @@ export default function ModifierMotDePassePage() {
               required
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-border px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-border bg-offwhite px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
             />
           </div>
 
@@ -89,14 +89,14 @@ export default function ModifierMotDePassePage() {
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-border px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-border bg-offwhite px-4 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+            className="rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
           >
             {loading ? 'Modification...' : 'Mettre à jour le mot de passe'}
           </button>

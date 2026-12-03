@@ -66,21 +66,21 @@ export default function PanierPage() {
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {isCartLoading ? (
-          <div className="rounded-2xl border border-border bg-white p-10 text-center text-sm text-brown/70">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center text-sm text-cocoa">
             Chargement de votre panier...
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-white p-12 text-center shadow-sm">
-            <ShoppingBag className="mx-auto h-12 w-12 text-brown/40" strokeWidth={1.5} />
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-12 text-center shadow-sm">
+            <ShoppingBag className="mx-auto h-12 w-12 text-cocoa/60" strokeWidth={1.5} />
             <h2 className="mt-4 font-serif text-2xl font-semibold text-brown">
               Votre panier est vide
             </h2>
-            <p className="mt-2 text-sm text-brown/75">
+            <p className="mt-2 text-sm text-cocoa">
               Découvrez nos chantillys de karité naturelles pour la peau et les cheveux.
             </p>
             <Link
               href="/boutique"
-              className="mt-6 inline-flex rounded-full bg-green px-7 py-3 text-sm font-semibold text-white hover:bg-green-dark"
+              className="mt-6 inline-flex rounded-lg bg-green px-7 py-3 text-sm font-medium text-white hover:bg-green-dark"
             >
               Découvrir la boutique
             </Link>
@@ -89,8 +89,8 @@ export default function PanierPage() {
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             {/* Cart Table */}
             <div className="min-w-0">
-              <div className="overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
-                <div className="hidden grid-cols-12 border-b border-border/70 bg-cream/60 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-brown/75 sm:grid">
+              <div className="overflow-hidden rounded-2xl border border-border/80 bg-offwhite shadow-sm">
+                <div className="hidden grid-cols-12 border-b border-border/70 bg-cream/60 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-cocoa sm:grid">
                   <div className="col-span-5">Produit</div>
                   <div className="col-span-2 text-center">Prix</div>
                   <div className="col-span-3 text-center">Quantité</div>
@@ -121,14 +121,14 @@ export default function PanierPage() {
                           >
                             {item.name}
                           </Link>
-                          <p className="mt-0.5 text-xs text-brown/70">{item.volumeMl} ml</p>
+                          <p className="mt-0.5 text-xs text-cocoa">{item.volumeMl} ml</p>
                           <p className="mt-1 text-xs font-semibold text-brown sm:hidden">
                             {formatPrice(item.unitPriceCents)}
                           </p>
                         </div>
                       </div>
 
-                      <div className="hidden whitespace-nowrap text-center text-sm font-medium text-brown sm:col-span-2 sm:block">
+                      <div className="hidden whitespace-nowrap text-center text-sm font-semibold text-brown sm:col-span-2 sm:block">
                         {formatPrice(item.unitPriceCents)}
                       </div>
 
@@ -146,12 +146,12 @@ export default function PanierPage() {
                           onClick={() => removeCartItem(item.productId)}
                           className="rounded-lg p-1.5 text-brown/60 hover:bg-pink-range hover:text-red-700 sm:hidden"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                       </div>
 
                       <div className="hidden items-center justify-end gap-1.5 sm:col-span-2 sm:flex">
-                        <span className="whitespace-nowrap text-sm font-bold text-brown">
+                        <span className="whitespace-nowrap text-sm font-semibold text-brown">
                           {formatPrice(item.lineTotalCents)}
                         </span>
                         <button
@@ -160,7 +160,7 @@ export default function PanierPage() {
                           onClick={() => removeCartItem(item.productId)}
                           className="rounded-lg p-1.5 text-brown/60 transition hover:bg-pink-range hover:text-red-700"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                       </div>
                     </div>
@@ -173,16 +173,16 @@ export default function PanierPage() {
                   href="/boutique"
                   className="inline-flex items-center gap-2 text-sm font-medium text-brown hover:text-green"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
                   <span>Continuer mes achats</span>
                 </Link>
 
                 <button
                   type="button"
                   onClick={() => clearCart()}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-4 py-2 text-xs font-medium text-brown shadow-sm transition hover:bg-beige sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-offwhite px-4 py-2 text-xs font-medium text-brown shadow-sm transition hover:bg-beige sm:text-sm"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                   <span>Vider le panier</span>
                 </button>
               </div>
@@ -190,11 +190,11 @@ export default function PanierPage() {
 
             {/* Summary */}
             <div>
-              <div className="rounded-2xl border border-border/70 bg-beige/55 p-6 shadow-sm">
+              <div className="rounded-2xl border border-border/80 bg-beige/55 p-6 shadow-sm">
                 <h2 className="font-serif text-2xl font-semibold text-brown">Récapitulatif</h2>
 
                 <div className="mt-5 space-y-2.5 text-sm">
-                  <div className="flex justify-between text-[#3B2314]">
+                  <div className="flex justify-between text-brown">
                     <span>
                       Sous-total ({cart?.itemCount ?? 0} article{(cart?.itemCount ?? 0) > 1 ? 's' : ''})
                     </span>
@@ -208,7 +208,7 @@ export default function PanierPage() {
                     </div>
                   )}
 
-                  <div className="flex justify-between text-[#3B2314]">
+                  <div className="flex justify-between text-brown">
                     <span>Livraison</span>
                     <span className="font-semibold text-brown">
                       {cart?.shippingEstimateCents === 0
@@ -219,18 +219,18 @@ export default function PanierPage() {
                 </div>
 
                 {/* Free shipping progress */}
-                <div className="mt-5 rounded-xl bg-green-pale p-4 text-center">
+                <div className="mt-5 rounded-xl border border-sage/50 bg-green-pale p-4 text-center">
                   <div className="flex items-center justify-center gap-2 text-xs font-semibold text-brown sm:text-sm">
-                    <Truck className="h-4 w-4 text-green-dark" />
+                    <Truck className="h-4 w-4 text-green-dark" strokeWidth={1.5} />
                     <span>Livraison offerte dès {formatPrice(threshold)}</span>
                   </div>
-                  <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-white">
+                  <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-offwhite">
                     <div
                       className="h-full rounded-full bg-green transition-all duration-300"
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
-                  <p className="mt-2 text-xs text-brown/85">
+                  <p className="mt-2 text-xs text-cocoa">
                     {remaining === 0
                       ? 'Livraison offerte débloquée !'
                       : `Plus que ${formatPrice(remaining)} pour bénéficier de la livraison offerte !`}
@@ -240,9 +240,9 @@ export default function PanierPage() {
                 {/* Promo code */}
                 <div className="mt-5 border-t border-border/70 pt-4">
                   {cart?.promo ? (
-                    <div className="flex items-center justify-between rounded-xl bg-white px-3.5 py-2.5 text-xs border border-green/40">
+                    <div className="flex items-center justify-between rounded-xl border border-green/40 bg-offwhite px-3.5 py-2.5 text-xs">
                       <div className="flex items-center gap-2 font-semibold text-green-dark">
-                        <Tag className="h-3.5 w-3.5" />
+                        <Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>Code {cart.promo.code} appliqué</span>
                       </div>
                       <button
@@ -251,7 +251,7 @@ export default function PanierPage() {
                         onClick={() => removePromo()}
                         className="inline-flex items-center gap-1 text-brown/70 hover:text-red-700"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                         <span>Retirer</span>
                       </button>
                     </div>
@@ -263,12 +263,12 @@ export default function PanierPage() {
                         value={promoCodeInput}
                         onChange={(e) => setPromoCodeInput(e.target.value)}
                         placeholder="Code promo (ex: BIENVENUE10)"
-                        className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-xs text-brown placeholder:text-brown/50 focus:border-green focus:outline-none"
+                        className="min-w-0 flex-1 rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown placeholder:text-cocoa/60 focus:border-green focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={applyingPromo || !promoCodeInput.trim()}
-                        className="shrink-0 rounded-xl bg-brown px-3 py-2 text-xs font-semibold text-white hover:bg-brown-dark disabled:opacity-50"
+                        className="shrink-0 rounded-lg bg-brown px-3 py-2 text-xs font-medium text-white hover:bg-brown-dark disabled:opacity-50"
                       >
                         {applyingPromo ? '...' : 'Appliquer'}
                       </button>
@@ -278,16 +278,16 @@ export default function PanierPage() {
 
                 <div className="mt-5 flex items-baseline justify-between border-t border-border/70 pt-4">
                   <span className="font-serif text-xl font-semibold text-brown">Total</span>
-                  <span className="text-2xl font-bold text-brown">
+                  <span className="text-2xl font-semibold text-brown">
                     {formatPrice(cart?.totalCents ?? subtotal)}
                   </span>
                 </div>
 
                 <Link
                   href="/commande"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-green px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark"
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark"
                 >
-                  <Lock className="h-4 w-4" />
+                  <Lock className="h-4 w-4" strokeWidth={1.5} />
                   <span>Passer à la commande →</span>
                 </Link>
               </div>

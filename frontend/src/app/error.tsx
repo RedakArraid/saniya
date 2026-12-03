@@ -23,13 +23,13 @@ export default function GlobalErrorPage({
           <button
             type="button"
             onClick={reset}
-            className="rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+            className="rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
           >
             Réessayer
           </button>
           <Link
             href="/"
-            className="rounded-full border border-border bg-white px-6 py-2.5 text-sm font-semibold text-brown hover:bg-beige"
+            className="rounded-lg border border-border bg-offwhite px-6 py-2.5 text-sm font-medium text-brown hover:bg-beige"
           >
             Accueil
           </Link>

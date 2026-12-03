@@ -54,7 +54,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {isAuthLoading || !user ? (
-          <div className="rounded-2xl border border-border bg-white p-10 text-center text-sm text-brown/75">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center text-sm text-cocoa">
             Chargement de votre espace client...
           </div>
         ) : (
@@ -63,7 +63,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             <aside className="lg:col-span-3">
               <nav
                 aria-label="Menu espace client"
-                className="overflow-hidden rounded-2xl border border-border/70 bg-beige/55 p-3 shadow-sm"
+                className="overflow-hidden rounded-2xl border border-border/80 bg-beige/55 p-3 shadow-sm"
               >
                 <ul className="space-y-1">
                   {ACCOUNT_LINKS.map((item) => {
@@ -76,13 +76,13 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                         <Link
                           href={item.href}
                           className={cn(
-                            'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition',
+                            'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition',
                             active
-                              ? 'bg-green-pale font-semibold text-green-dark shadow-sm'
-                              : 'text-brown hover:bg-white/70',
+                              ? 'border border-sage/50 bg-green-pale font-semibold text-green-dark shadow-sm'
+                              : 'text-brown hover:bg-offwhite/80',
                           )}
                         >
-                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.7} />
+                          <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                           <span>{item.label}</span>
                         </Link>
                       </li>
@@ -92,9 +92,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-brown transition hover:bg-pink-range/60 hover:text-red-800"
+                      className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-brown transition hover:bg-pink-range/60 hover:text-red-800"
                     >
-                      <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.7} />
+                      <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                       <span>Se déconnecter</span>
                     </button>
                   </li>

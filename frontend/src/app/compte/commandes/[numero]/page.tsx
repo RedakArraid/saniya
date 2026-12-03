@@ -63,26 +63,26 @@ export default function DetailCommandeClientPage() {
           href="/compte/commandes"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-brown hover:text-green"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           <span>Retour à mes commandes</span>
         </Link>
 
         {orderQuery.isLoading ? (
-          <div className="rounded-2xl border border-border bg-white p-8 text-sm text-brown/75">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-8 text-sm text-cocoa">
             Chargement de la commande...
           </div>
         ) : !order ? (
-          <div className="rounded-2xl border border-border bg-white p-8 text-sm text-brown/75">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-8 text-sm text-cocoa">
             Commande introuvable.
           </div>
         ) : (
-          <div className="space-y-6 rounded-2xl border border-border/70 bg-white p-6 shadow-sm">
+          <div className="space-y-6 rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
               <div>
                 <h2 className="font-serif text-2xl font-semibold text-brown">
                   Commande n° {order.number}
                 </h2>
-                <p className="text-xs text-brown/70">
+                <p className="text-xs text-cocoa">
                   Passée le {formatDate(order.createdAt, true)}
                 </p>
               </div>
@@ -92,9 +92,9 @@ export default function DetailCommandeClientPage() {
                   href={`/api/me/orders/${encodeURIComponent(order.number)}/invoice`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-1.5 text-xs font-medium text-brown hover:bg-beige"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-offwhite px-4 py-1.5 text-xs font-medium text-brown hover:bg-beige"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Télécharger la facture</span>
                 </a>
                 {canCancel && (
@@ -102,9 +102,9 @@ export default function DetailCommandeClientPage() {
                     type="button"
                     disabled={cancelling}
                     onClick={handleCancel}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-pink-range px-4 py-1.5 text-xs font-medium text-red-800 hover:bg-red-100 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-pink-range px-4 py-1.5 text-xs font-medium text-red-800 hover:bg-red-100 disabled:opacity-50"
                   >
-                    <XCircle className="h-3.5 w-3.5" />
+                    <XCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>{cancelling ? 'Annulation...' : 'Annuler'}</span>
                   </button>
                 )}
@@ -112,7 +112,7 @@ export default function DetailCommandeClientPage() {
             </div>
 
             {order.trackingNumber && (
-              <div className="rounded-xl bg-green-pale px-4 py-3 text-sm text-green-dark">
+              <div className="rounded-xl border border-sage/50 bg-green-pale px-4 py-3 text-sm text-green-dark">
                 Numéro de suivi : <strong>{order.trackingNumber}</strong>
               </div>
             )}

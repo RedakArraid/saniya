@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 body {
-  background-color: #FBF6F0;
-  color: #3B2314;
+  background-color: #FAF7F0;
+  color: #493024;
 }
 
 a:focus-visible,
@@ -15,7 +15,7 @@ textarea:focus-visible,
 summary:focus-visible,
 [role='button']:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #5B7B2C !important;
+  outline: 2px solid #626D48 !important;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(90, 45, 23, 0.16);
+  box-shadow: 0 0 0 4px rgba(73, 48, 36, 0.14);
 }

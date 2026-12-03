@@ -74,7 +74,7 @@ function StripePaymentForm({
   };
 
   return (
-    <form onSubmit={handleConfirm} className="space-y-4 rounded-2xl border border-green/40 bg-white p-5">
+    <form onSubmit={handleConfirm} className="space-y-4 rounded-2xl border border-green/40 bg-offwhite p-5">
       <h3 className="font-serif text-lg font-semibold text-brown">
         Finaliser le paiement par carte bancaire
       </h3>
@@ -82,9 +82,9 @@ function StripePaymentForm({
       <button
         type="submit"
         disabled={!stripe || submitting}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-green px-6 py-3.5 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
       >
-        <Lock className="h-4 w-4" />
+        <Lock className="h-4 w-4" strokeWidth={1.5} />
         <span>{submitting ? 'Validation...' : `Payer ${formatPrice(totalCents)}`}</span>
       </button>
     </form>
@@ -396,20 +396,20 @@ export default function CommandePage() {
         <Stepper currentStep={stripePending ? 2 : 1} />
 
         {isCartLoading ? (
-          <div className="rounded-2xl border border-border bg-white p-10 text-center text-sm text-brown/75">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center text-sm text-cocoa">
             Chargement de votre commande...
           </div>
         ) : !cart || cart.items.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-white p-10 text-center">
+          <div className="rounded-2xl border border-border/80 bg-offwhite p-10 text-center">
             <h2 className="font-serif text-2xl font-semibold text-brown">
               Votre panier est actuellement vide
             </h2>
-            <p className="mt-2 text-sm text-brown/75">
+            <p className="mt-2 text-sm text-cocoa">
               Ajoutez des soins à votre panier avant de passer commande.
             </p>
             <Link
               href="/boutique"
-              className="mt-5 inline-flex rounded-full bg-green px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-dark"
+              className="mt-5 inline-flex rounded-lg bg-green px-6 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
             >
               Aller à la boutique
             </Link>
@@ -432,9 +432,9 @@ export default function CommandePage() {
             {/* Left Column: Address + Shipping */}
             <div className="space-y-6 lg:col-span-7">
               {/* 1. Adresse de livraison */}
-              <section className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
                 <div className="flex items-center gap-2.5">
-                  <MapPin className="h-5 w-5 text-green" />
+                  <MapPin className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-2xl font-semibold text-brown">
                     1. Adresse de livraison
                   </h2>
@@ -447,7 +447,7 @@ export default function CommandePage() {
                         key={addr.id}
                         type="button"
                         onClick={() => selectSavedAddress(addr)}
-                        className="rounded-full border border-border bg-white px-3.5 py-1.5 text-xs font-medium text-brown hover:border-green hover:bg-green-pale"
+                        className="rounded-lg border border-border bg-offwhite px-3.5 py-1.5 text-xs font-medium text-brown hover:border-green hover:bg-green-pale"
                       >
                         {addr.line1}, {addr.city}
                         {addr.isDefault ? ' (par défaut)' : ''}
@@ -468,7 +468,7 @@ export default function CommandePage() {
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       placeholder="Votre prénom"
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                   <div>
@@ -482,7 +482,7 @@ export default function CommandePage() {
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       placeholder="Votre nom"
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                   <div>
@@ -496,7 +496,7 @@ export default function CommandePage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="votre@email.com"
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                   <div>
@@ -510,7 +510,7 @@ export default function CommandePage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="06 00 00 00 00"
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                 </div>
@@ -526,7 +526,7 @@ export default function CommandePage() {
                     value={line1}
                     onChange={(e) => setLine1(e.target.value)}
                     placeholder="Numéro et nom de rue"
-                    className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                   />
                 </div>
 
@@ -541,7 +541,7 @@ export default function CommandePage() {
                       value={line2}
                       onChange={(e) => setLine2(e.target.value)}
                       placeholder="Bâtiment, étage, etc."
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -555,7 +555,7 @@ export default function CommandePage() {
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
                       placeholder="75012"
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -569,7 +569,7 @@ export default function CommandePage() {
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder="Votre ville"
-                      className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                     />
                   </div>
                 </div>
@@ -582,7 +582,7 @@ export default function CommandePage() {
                     id="checkout-country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -606,9 +606,9 @@ export default function CommandePage() {
               </section>
 
               {/* 2. Mode de livraison */}
-              <section className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
                 <div className="flex items-center gap-2.5">
-                  <Truck className="h-5 w-5 text-green" />
+                  <Truck className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-2xl font-semibold text-brown">
                     2. Mode de livraison
                   </h2>
@@ -626,7 +626,7 @@ export default function CommandePage() {
                           'flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3.5 transition',
                           selected
                             ? 'border-green bg-green-pale/80 shadow-sm'
-                            : 'border-border bg-white hover:bg-cream/60',
+                            : 'border-border bg-offwhite hover:bg-cream/60',
                         )}
                       >
                         <div className="flex items-center gap-3">
@@ -639,16 +639,16 @@ export default function CommandePage() {
                             className="h-4 w-4 accent-green"
                           />
                           {method.code === 'RELAY' ? (
-                            <Store className="h-5 w-5 text-brown/80" />
+                            <Store className="h-5 w-5 text-brown/80" strokeWidth={1.5} />
                           ) : (
-                            <Truck className="h-5 w-5 text-brown/80" />
+                            <Truck className="h-5 w-5 text-brown/80" strokeWidth={1.5} />
                           )}
                           <div>
                             <p className="text-sm font-semibold text-brown">{method.name}</p>
-                            <p className="text-xs text-brown/75">{method.delay}</p>
+                            <p className="text-xs text-cocoa">{method.delay}</p>
                           </div>
                         </div>
-                        <span className="text-sm font-bold text-brown">
+                        <span className="text-sm font-semibold text-brown">
                           {isFree ? 'Offerte' : formatPrice(method.priceCents)}
                         </span>
                       </label>
@@ -657,7 +657,7 @@ export default function CommandePage() {
                 </div>
 
                 {shippingMethodCode === 'RELAY' && (
-                  <div className="mt-4 rounded-xl border border-border bg-white p-4">
+                  <div className="mt-4 rounded-xl border border-border bg-offwhite p-4">
                     <p className="text-xs font-semibold text-brown">
                       Choisir votre point relais
                     </p>
@@ -668,13 +668,13 @@ export default function CommandePage() {
                         value={relaySearchCp}
                         onChange={(e) => setRelaySearchCp(e.target.value)}
                         placeholder="Code postal (ex: 75012)"
-                        className="flex-1 rounded-xl border border-border px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
+                        className="flex-1 rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleFetchRelays}
                         disabled={loadingRelays}
-                        className="rounded-xl bg-brown px-4 py-2 text-xs font-semibold text-white hover:bg-brown-dark"
+                        className="rounded-lg bg-brown px-4 py-2 text-xs font-medium text-white hover:bg-brown-dark"
                       >
                         {loadingRelays ? 'Recherche...' : 'Rechercher'}
                       </button>
@@ -700,10 +700,10 @@ export default function CommandePage() {
                             />
                             <div>
                               <p className="font-semibold text-brown">{pt.name}</p>
-                              <p className="text-brown/75">
+                              <p className="text-cocoa">
                                 {pt.address}, {pt.postalCode} {pt.city}
                               </p>
-                              {pt.hours && <p className="text-brown/60">{pt.hours}</p>}
+                              {pt.hours && <p className="text-cocoa/80">{pt.hours}</p>}
                             </div>
                           </label>
                         ))}
@@ -717,7 +717,7 @@ export default function CommandePage() {
                 href="/panier"
                 className="inline-flex items-center gap-2 text-sm font-medium text-brown hover:text-green"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
                 <span>Retour au panier</span>
               </Link>
             </div>
@@ -725,10 +725,10 @@ export default function CommandePage() {
             {/* Right Column: Order Summary + Payment */}
             <div className="space-y-6 lg:col-span-5">
               {/* Votre commande */}
-              <section className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
                 <h2 className="font-serif text-xl font-semibold text-brown">
                   Votre commande{' '}
-                  <span className="font-sans text-sm font-normal text-brown/75">
+                  <span className="font-sans text-sm font-normal text-cocoa">
                     ({cart.itemCount} article{cart.itemCount > 1 ? 's' : ''})
                   </span>
                 </h2>
@@ -739,13 +739,13 @@ export default function CommandePage() {
                       <img
                         src={item.imageUrl}
                         alt={item.name}
-                        className="h-14 w-14 rounded-lg border border-border/50 bg-white object-contain p-0.5"
+                        className="h-14 w-14 rounded-lg border border-border/60 bg-offwhite object-contain p-0.5"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-brown">{item.name}</p>
-                        <p className="text-xs text-brown/70">{item.volumeMl} ml</p>
+                        <p className="text-xs text-cocoa">{item.volumeMl} ml</p>
                       </div>
-                      <span className="text-xs text-brown/75">x{item.quantity}</span>
+                      <span className="text-xs text-cocoa">x{item.quantity}</span>
                       <span className="text-sm font-semibold text-brown">
                         {formatPrice(item.lineTotalCents)}
                       </span>
@@ -761,7 +761,7 @@ export default function CommandePage() {
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
                       placeholder="Code promo"
-                      className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-1.5 text-xs text-brown focus:border-green focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-offwhite px-3 py-1.5 text-xs text-brown focus:border-green focus:outline-none"
                     />
                     <button
                       type="button"
@@ -770,7 +770,7 @@ export default function CommandePage() {
                         await applyPromo(promoInput.trim().toUpperCase());
                         setPromoInput('');
                       }}
-                      className="rounded-xl bg-brown px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brown-dark"
+                      className="rounded-lg bg-brown px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brown-dark"
                     >
                       OK
                     </button>
@@ -802,20 +802,20 @@ export default function CommandePage() {
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between rounded-xl bg-green-pale px-4 py-3">
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-sage/50 bg-green-pale px-4 py-3">
                   <span className="font-serif text-lg font-semibold text-brown">
                     Total à payer
                   </span>
-                  <span className="text-xl font-bold text-brown">
+                  <span className="text-xl font-semibold text-brown">
                     {formatPrice(totalToPay)}
                   </span>
                 </div>
               </section>
 
               {/* 3. Mode de paiement */}
-              <section className="rounded-2xl border border-border/70 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
                 <div className="flex items-center gap-2.5">
-                  <CreditCard className="h-5 w-5 text-green" />
+                  <CreditCard className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-xl font-semibold text-brown">
                     3. Mode de paiement
                   </h2>
@@ -827,8 +827,8 @@ export default function CommandePage() {
                     className={cn(
                       'rounded-xl border p-4 transition',
                       paymentMethod === 'CARD'
-                        ? 'border-green bg-white shadow-sm'
-                        : 'border-border bg-white/70',
+                        ? 'border-green bg-offwhite shadow-sm'
+                        : 'border-border bg-offwhite/70',
                     )}
                   >
                     <label className="flex cursor-pointer items-center justify-between gap-2">
@@ -857,7 +857,7 @@ export default function CommandePage() {
                             value={cardHolder}
                             onChange={(e) => setCardHolder(e.target.value)}
                             placeholder="Marie Kouadio"
-                            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
+                            className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
                           />
                         </div>
                         <div>
@@ -870,7 +870,7 @@ export default function CommandePage() {
                             value={cardNumber}
                             onChange={(e) => setCardNumber(e.target.value)}
                             placeholder="4242 4242 4242 4242"
-                            className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
+                            className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-3">
@@ -884,7 +884,7 @@ export default function CommandePage() {
                               value={cardExp}
                               onChange={(e) => setCardExp(e.target.value)}
                               placeholder="12/28"
-                              className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
+                              className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
                             />
                           </div>
                           <div>
@@ -897,11 +897,11 @@ export default function CommandePage() {
                               value={cardCvc}
                               onChange={(e) => setCardCvc(e.target.value)}
                               placeholder="123"
-                              className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
+                              className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown focus:border-green focus:outline-none"
                             />
                           </div>
                         </div>
-                        <p className="text-[11px] text-brown/65">
+                        <p className="text-[11px] text-cocoa">
                           Mode test : utilisez 4242 4242 4242 4242 (acceptée) ou 4000 0000 0000 0002 (refusée).
                         </p>
                       </div>
@@ -914,8 +914,8 @@ export default function CommandePage() {
                       className={cn(
                         'flex cursor-pointer items-center justify-between rounded-xl border p-4 transition',
                         paymentMethod === 'PAYPAL'
-                          ? 'border-green bg-white shadow-sm'
-                          : 'border-border bg-white/70',
+                          ? 'border-green bg-offwhite shadow-sm'
+                          : 'border-border bg-offwhite/70',
                       )}
                     >
                       <div className="flex items-center gap-2.5">
@@ -937,8 +937,8 @@ export default function CommandePage() {
                     className={cn(
                       'flex cursor-pointer items-start gap-2.5 rounded-xl border p-4 transition',
                       paymentMethod === 'CASH_ON_DELIVERY'
-                        ? 'border-green bg-white shadow-sm'
-                        : 'border-border bg-white/70',
+                        ? 'border-green bg-offwhite shadow-sm'
+                        : 'border-border bg-offwhite/70',
                     )}
                   >
                     <input
@@ -950,7 +950,7 @@ export default function CommandePage() {
                     />
                     <div>
                       <p className="text-sm font-semibold text-brown">Paiement à la livraison</p>
-                      <p className="text-xs text-brown/75">
+                      <p className="text-xs text-cocoa">
                         (frais supplémentaires : {formatPrice(settings.codFeeCents)})
                       </p>
                     </div>
@@ -960,9 +960,9 @@ export default function CommandePage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-green px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark disabled:opacity-60 sm:text-base"
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:opacity-60 sm:text-base"
                 >
-                  <Lock className="h-4 w-4" />
+                  <Lock className="h-4 w-4" strokeWidth={1.5} />
                   <span>
                     {submitting
                       ? 'Traitement en cours...'
@@ -972,8 +972,8 @@ export default function CommandePage() {
                   </span>
                 </button>
 
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-brown/75">
-                  <ShieldCheck className="h-4 w-4 text-green" />
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-cocoa">
+                  <ShieldCheck className="h-4 w-4 text-green" strokeWidth={1.5} />
                   <span>Paiement 100 % sécurisé</span>
                 </p>
               </section>

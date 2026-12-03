@@ -167,3 +167,19 @@ Spécification détaillée dans [api-contract.md](file:///Users/kader/Desktop/pr
 - **Hot reload macOS** : `WATCHPACK_POLLING=true` et `CHOKIDAR_USEPOLLING=true` dans `docker-compose.dev.yml`.
 - **Seed idempotent** : upserts + copie non destructrice dans `uploads/`.
 - **Sous-agents sans commit** : pour éviter les conflits `.git/index.lock` entre sous-agents parallèles, seul l'agent coordinateur commite.
+
+---
+
+## 11. Répartition des modèles
+
+> Règle : **ne jamais utiliser `inherit`** pour les nouveaux sous-agents ; passer explicitement `Model: "pro"` ou `Model: "flash"`. L'agent principal doit être sélectionné sur **Gemini Pro (réflexion élevée)** dans Settings → Model Selection.
+
+| Tâche | Type | Modèle |
+|---|---|---|
+| Intégration backend ↔ frontend, vérifications API, débogage Docker, corrections transverses | `self` | **pro** |
+| Suite Playwright e2e (écriture et exécution ; remonte tout bug applicatif au coordinateur) | `self` | **flash** |
+| Contrôle visuel page par page vs maquettes | `browser` | **flash** |
+| Corrections visuelles ciblées dans `frontend/` à partir du rapport visuel | `self` | **flash** |
+| SEO (`metadata`, `sitemap.ts`, `robots.ts`, JSON-LD), accessibilité, `README.md` final | `self` | **flash** |
+| Régénération des 7 visuels recadrés | `image-generator` | **flash** |
+

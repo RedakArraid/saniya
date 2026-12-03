@@ -137,7 +137,7 @@ export class MailService {
       quantity: it.quantity,
       lineTotalFormatted: formatPriceCents(it.unitPriceCents * it.quantity),
     }));
-    const trackUrl = `${this.appUrl}/commande/${encodeURIComponent(order.number)}?token=${encodeURIComponent(order.guestAccessToken)}`;
+    const trackUrl = `${this.appUrl}/commande/confirmation/${encodeURIComponent(order.number)}?token=${encodeURIComponent(order.guestAccessToken)}`;
 
     await this.sendTemplate(
       order.email,
@@ -171,7 +171,7 @@ export class MailService {
   }
 
   async sendOrderShipped(order: any, note?: string) {
-    const trackUrl = `${this.appUrl}/commande/${encodeURIComponent(order.number)}?token=${encodeURIComponent(order.guestAccessToken)}`;
+    const trackUrl = `${this.appUrl}/commande/confirmation/${encodeURIComponent(order.number)}?token=${encodeURIComponent(order.guestAccessToken)}`;
     await this.sendTemplate(
       order.email,
       `Votre commande ${order.number} a été expédiée — Saniya Beauty`,

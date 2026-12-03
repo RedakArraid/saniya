@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -30,14 +30,16 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthLoading, logout } = useStore();
+  const isLoggingOutRef = useRef(false);
 
   useEffect(() => {
-    if (!isAuthLoading && !user) {
+    if (!isAuthLoading && !user && !isLoggingOutRef.current) {
       router.replace(`/compte/connexion?next=${encodeURIComponent(pathname)}`);
     }
   }, [isAuthLoading, user, pathname, router]);
 
   const handleLogout = async () => {
+    isLoggingOutRef.current = true;
     await logout();
     router.push('/');
   };

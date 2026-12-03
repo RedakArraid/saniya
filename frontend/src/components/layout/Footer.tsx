@@ -18,7 +18,7 @@ export function Footer() {
           <div className="md:pr-6">
             <Link
               href="/"
-              className="font-logo text-lg font-bold uppercase tracking-[0.28em] text-white"
+              className="inline-block whitespace-nowrap font-logo text-base font-bold uppercase tracking-[0.22em] text-white xl:text-lg xl:tracking-[0.35em]"
             >
               Saniya Beauty
             </Link>

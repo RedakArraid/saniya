@@ -86,9 +86,9 @@ export default function PanierPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-12">
+          <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             {/* Cart Table */}
-            <div className="lg:col-span-8">
+            <div className="min-w-0">
               <div className="overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
                 <div className="hidden grid-cols-12 border-b border-border/70 bg-cream/60 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-brown/75 sm:grid">
                   <div className="col-span-5">Produit</div>
@@ -128,7 +128,7 @@ export default function PanierPage() {
                         </div>
                       </div>
 
-                      <div className="hidden text-center text-sm font-medium text-brown sm:col-span-2 sm:block">
+                      <div className="hidden whitespace-nowrap text-center text-sm font-medium text-brown sm:col-span-2 sm:block">
                         {formatPrice(item.unitPriceCents)}
                       </div>
 
@@ -150,8 +150,8 @@ export default function PanierPage() {
                         </button>
                       </div>
 
-                      <div className="hidden items-center justify-end gap-3 sm:col-span-2 sm:flex">
-                        <span className="text-sm font-bold text-brown">
+                      <div className="hidden items-center justify-end gap-1.5 sm:col-span-2 sm:flex">
+                        <span className="whitespace-nowrap text-sm font-bold text-brown">
                           {formatPrice(item.lineTotalCents)}
                         </span>
                         <button
@@ -189,7 +189,7 @@ export default function PanierPage() {
             </div>
 
             {/* Summary */}
-            <div className="lg:col-span-4">
+            <div>
               <div className="rounded-2xl border border-border/70 bg-beige/55 p-6 shadow-sm">
                 <h2 className="font-serif text-2xl font-semibold text-brown">Récapitulatif</h2>
 
@@ -263,12 +263,12 @@ export default function PanierPage() {
                         value={promoCodeInput}
                         onChange={(e) => setPromoCodeInput(e.target.value)}
                         placeholder="Code promo (ex: BIENVENUE10)"
-                        className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-xs text-brown placeholder:text-brown/50 focus:border-green focus:outline-none sm:text-sm"
+                        className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-xs text-brown placeholder:text-brown/50 focus:border-green focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={applyingPromo || !promoCodeInput.trim()}
-                        className="shrink-0 rounded-xl bg-brown px-4 py-2 text-xs font-semibold text-white hover:bg-brown-dark disabled:opacity-50"
+                        className="shrink-0 rounded-xl bg-brown px-3 py-2 text-xs font-semibold text-white hover:bg-brown-dark disabled:opacity-50"
                       >
                         {applyingPromo ? '...' : 'Appliquer'}
                       </button>

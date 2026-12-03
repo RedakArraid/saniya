@@ -7,7 +7,13 @@ import { useStore } from '@/components/providers/StoreContext';
 import { formatPrice, cn } from '@/lib/format';
 import type { ProductCard as ProductCardType } from '@/lib/types';
 
-export function ProductCard({ product }: { product: ProductCardType }) {
+export function ProductCard({
+  product,
+  compact = false,
+}: {
+  product: ProductCardType;
+  compact?: boolean;
+}) {
   const { addToCart, isFavorite, toggleFavorite } = useStore();
   const [adding, setAdding] = useState(false);
 
@@ -33,7 +39,7 @@ export function ProductCard({ product }: { product: ProductCardType }) {
           <img
             src={product.imageUrl}
             alt={`${product.name} — ${product.range?.name || 'Saniya Beauty'} (${product.volumeMl} ml)`}
-            className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+            className="h-full w-full bg-white object-contain p-2 transition duration-300 group-hover:scale-105"
           />
         </Link>
 
@@ -72,7 +78,12 @@ export function ProductCard({ product }: { product: ProductCardType }) {
 
       <Link
         href={`/produit/${product.slug}`}
-        className="line-clamp-1 text-sm font-semibold text-brown hover:text-green sm:text-[15px]"
+        className={cn(
+          'font-semibold text-brown hover:text-green',
+          compact
+            ? 'line-clamp-2 min-h-[2.5rem] text-sm leading-snug'
+            : 'line-clamp-1 text-sm sm:text-[15px]',
+        )}
       >
         {product.name}
       </Link>
@@ -88,9 +99,12 @@ export function ProductCard({ product }: { product: ProductCardType }) {
           outOfStock ? `${product.name} indisponible` : `Ajouter ${product.name} au panier`
         }
         onClick={handleAdd}
-        className="mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center gap-2 rounded-full bg-green px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-[13px]"
+        className={cn(
+          'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-full bg-green py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50',
+          compact ? 'gap-1.5 px-3' : 'gap-2 px-4 sm:text-[13px]',
+        )}
       >
-        <ShoppingCart className="h-3.5 w-3.5" strokeWidth={1.8} />
+        <ShoppingCart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
         <span>{outOfStock ? 'Indisponible' : adding ? 'Ajout...' : 'Ajouter au panier'}</span>
       </button>
     </article>

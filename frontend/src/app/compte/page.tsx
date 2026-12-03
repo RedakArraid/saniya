@@ -200,8 +200,8 @@ export default function CompteDashboardPage() {
         </div>
 
         {/* Favoris + Avantages */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          <section className="rounded-2xl border border-border/70 bg-white p-6 shadow-sm lg:col-span-8">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_216px] xl:grid-cols-12 xl:gap-6">
+          <section className="rounded-2xl border border-border/70 bg-white p-5 shadow-sm sm:p-6 xl:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Heart className="h-5 w-5 text-brown" />
@@ -222,15 +222,15 @@ export default function CompteDashboardPage() {
                 Vous n’avez pas encore de produits en favoris.
               </p>
             ) : (
-              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {favorites.slice(0, 3).map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product.id} product={product} compact />
                 ))}
               </div>
             )}
           </section>
 
-          <section className="rounded-2xl bg-green-pale p-6 shadow-sm lg:col-span-4">
+          <section className="rounded-2xl bg-green-pale p-5 shadow-sm xl:col-span-4 xl:p-6">
             <div className="flex items-start gap-3">
               <Gift className="mt-0.5 h-6 w-6 shrink-0 text-green-dark" />
               <h3 className="font-serif text-xl font-semibold leading-snug text-brown">

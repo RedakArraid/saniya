@@ -126,14 +126,14 @@ Spécification détaillée dans [api-contract.md](file:///Users/kader/Desktop/pr
 - [x] **Phase 0** : Socle Docker (`db`, `backend`, `frontend`, `nginx`, `mailpit`), Makefile, `.env` (`9610df7`)
 - [x] **Phase 1** : Schéma Prisma, migration `0001_init`, seed complet idempotent, 20 visuels produits/éditoriaux (`3bcba71`)
 - [x] **Contrat d'API** : `docs/api-contract.md` (`59d93c9`)
-- [ ] **Phase 2** : API catalogue, avis, recherche, contenus *(en cours — sous-agent Backend `39d0604b-8854-422b-970f-64aaac106a83`)*
-- [ ] **Phase 3** : API auth, comptes, adresses, favoris, RGPD *(en cours — sous-agent Backend `39d0604b-8854-422b-970f-64aaac106a83`)*
-- [ ] **Phase 4** : API panier, promo, commandes, paiements mock/Stripe, cron, factures PDF, e-mails, tests *(en cours — sous-agent Backend `39d0604b-8854-422b-970f-64aaac106a83`)*
-- [ ] **Phase 5** : Design system Tailwind & composants partagés *(en cours — sous-agent Frontend `6e251b8f-8cff-484b-a1cc-74f5a5460daf`)*
-- [ ] **Phase 6** : Pages vitrine, boutique, fiche produit, conseils, contact, à propos *(en cours — sous-agent Frontend `6e251b8f-8cff-484b-a1cc-74f5a5460daf`)*
-- [ ] **Phase 7** : Tunnel d'achat (panier, checkout mock/Stripe, confirmation, suivi) *(en cours — sous-agent Frontend `6e251b8f-8cff-484b-a1cc-74f5a5460daf`)*
-- [ ] **Phase 8** : Espace client complet *(en cours — sous-agent Frontend `6e251b8f-8cff-484b-a1cc-74f5a5460daf`)*
-- [ ] **Phase 9** : Back-office admin (API + UI) *(en cours via les deux sous-agents)*
+- [x] **Phase 2** : API catalogue, avis, recherche, contenus (`5123e32`)
+- [x] **Phase 3** : API auth, comptes, adresses, favoris, RGPD (`5123e32`)
+- [x] **Phase 4** : API panier, promo, commandes, paiements mock/Stripe, cron, factures PDF, e-mails, tests — 9/9 unit + 4/4 e2e, vérifs curl OK (`5123e32`)
+- [x] **Phase 5** : Design system Tailwind & composants partagés
+- [x] **Phase 6** : Pages vitrine, boutique, fiche produit, conseils, contact, à propos
+- [x] **Phase 7** : Tunnel d'achat (panier, checkout mock/Stripe, confirmation, suivi)
+- [x] **Phase 8** : Espace client complet
+- [x] **Phase 9** : Back-office admin (API + UI)
 - [ ] **Phase 10** : Tests E2E Playwright, contrôle visuel vs maquettes, SEO/a11y, régénération optionnelle des 7 images recadrées, README final
 
 ---
@@ -147,7 +147,7 @@ Spécification détaillée dans [api-contract.md](file:///Users/kader/Desktop/pr
    - Suite Playwright dans `e2e/` (`baseURL: http://localhost:8088`) : les 8 scénarios principaux (achat mock 4242 + Mailpit, carte refusée 0002, COD +1,90 €, filtres boutique, inscription + favoris + fusion panier, mot de passe oublié via Mailpit, contact + newsletter, admin prix & statut commande) + code promo `BIENVENUE10`.
    - Contrôle visuel à 1024 px via sous-agent browser face à `docs/maquette/*.png`.
    - SEO (`metadata`, `sitemap.ts`, `robots.ts`, JSON-LD Product) et accessibilité.
-   - Optionnel (quota réinitialisé) : régénérer via `image-generator` les 7 visuels actuellement issus de recadrages (`cacao.png`, `hero-vanille.png`, `karite-bowl-banner.png`, `whipped-cream-texture.png`, `ingredients/karite.png`, `ingredients/vanille.png`, `ingredients/cacao.png`).
+   - Régénération des 7 visuels recadrés : tentée en Flash (`5a2e80fa-29b4-4b79-91f4-b515170f86e5`), mais échouée sur capacité serveur (`HTTP 503`). On conserve les 7 recadrages existants.
    - Mettre à jour `README.md` final (port `8088`, comptes démo, cartes test, activation Stripe, Makefile).
 
 ---

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Cormorant_Garamond, DM_Sans, Fraunces } from 'next/font/google';
 import './globals.css';
+import { getServerPublicSettings } from '@/lib/api-server';
+import { AppProviders } from '@/components/providers/AppProviders';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,18 +31,20 @@ export const metadata: Metadata = {
     'Chantillys de karité onctueuses pour nourrir, hydrater et sublimer votre peau et vos cheveux.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialSettings = await getServerPublicSettings();
+
   return (
     <html
       lang="fr"
       className={`${fraunces.variable} ${cormorant.variable} ${dmSans.variable}`}
     >
       <body className="font-sans antialiased bg-cream text-[#3B2314] min-h-screen flex flex-col">
-        {children}
+        <AppProviders initialSettings={initialSettings}>{children}</AppProviders>
       </body>
     </html>
   );

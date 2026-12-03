@@ -1,0 +1,90 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { Heart, ShoppingCart } from 'lucide-react';
+import { useStore } from '@/components/providers/StoreContext';
+import { formatPrice, cn } from '@/lib/format';
+import type { ProductCard as ProductCardType } from '@/lib/types';
+
+export function ProductCard({ product }: { product: ProductCardType }) {
+  const { addToCart, isFavorite, toggleFavorite } = useStore();
+  const [adding, setAdding] = useState(false);
+
+  const fav = isFavorite(product.id);
+  const outOfStock = product.stock <= 0;
+  const lowStock = product.stock > 0 && product.stock <= 5;
+
+  const handleAdd = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (outOfStock || adding) return;
+    setAdding(true);
+    try {
+      await addToCart(product.id, 1);
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  return (
+    <article className="group flex flex-col items-center text-center">
+      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl border border-border/60 bg-white p-3 shadow-sm transition group-hover:shadow-md">
+        <Link href={`/produit/${product.slug}`} className="block h-full w-full">
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+          />
+        </Link>
+
+        <button
+          type="button"
+          aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          onClick={() => toggleFavorite(product.id, product.name)}
+          className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 text-brown shadow-sm transition hover:scale-105 hover:bg-white"
+        >
+          <Heart
+            className={cn(
+              'h-4 w-4 transition',
+              fav ? 'fill-brown text-brown' : 'text-brown/80',
+            )}
+            strokeWidth={1.7}
+          />
+        </button>
+
+        {outOfStock && (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-brown px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            Rupture de stock
+          </span>
+        )}
+
+        {lowStock && (
+          <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-yellow-range px-2.5 py-0.5 text-[11px] font-medium text-brown shadow-sm">
+            Plus que {product.stock} en stock
+          </span>
+        )}
+      </div>
+
+      <Link
+        href={`/produit/${product.slug}`}
+        className="line-clamp-1 text-sm font-semibold text-brown hover:text-green sm:text-[15px]"
+      >
+        {product.name}
+      </Link>
+
+      <p className="mt-0.5 text-base font-bold text-brown sm:text-lg">
+        {formatPrice(product.priceCents)}
+      </p>
+
+      <button
+        type="button"
+        disabled={outOfStock || adding}
+        onClick={handleAdd}
+        className="mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center gap-2 rounded-full bg-green px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-[13px]"
+      >
+        <ShoppingCart className="h-3.5 w-3.5" strokeWidth={1.8} />
+        <span>{outOfStock ? 'Indisponible' : adding ? 'Ajout...' : 'Ajouter au panier'}</span>
+      </button>
+    </article>
+  );
+}

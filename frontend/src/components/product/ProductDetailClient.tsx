@@ -1,0 +1,596 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  CalendarCheck,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Droplet,
+  Heart,
+  Leaf,
+  Shield,
+  ShoppingCart,
+  Sparkles,
+  Star,
+  Waves,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { apiClient } from '@/lib/api-client';
+import { formatDate, formatPrice, cn } from '@/lib/format';
+import { useStore } from '@/components/providers/StoreContext';
+import type {
+  PaginatedResponse,
+  ProductCard as ProductCardType,
+  ProductDetail,
+  Review,
+} from '@/lib/types';
+import { QuantityStepper } from '@/components/ui/QuantityStepper';
+import { StarRating } from '@/components/ui/StarRating';
+import { SectionTitle } from '@/components/ui/SectionTitle';
+import { ProductCarousel } from '@/components/ui/ProductCarousel';
+
+function HighlightIcon({ name }: { name: string }) {
+  const cls = 'h-6 w-6 text-brown/85';
+  switch (name) {
+    case 'droplet':
+      return <Droplet className={cls} strokeWidth={1.5} />;
+    case 'leaf':
+      return <Leaf className={cls} strokeWidth={1.5} />;
+    case 'sparkles':
+      return <Sparkles className={cls} strokeWidth={1.5} />;
+    case 'shield':
+      return <Shield className={cls} strokeWidth={1.5} />;
+    case 'heart':
+      return <Heart className={cls} strokeWidth={1.5} />;
+    case 'waves':
+      return <Waves className={cls} strokeWidth={1.5} />;
+    default:
+      return <Sparkles className={cls} strokeWidth={1.5} />;
+  }
+}
+
+type TabKey = 'description' | 'benefits' | 'ingredients' | 'usage' | 'reviews';
+
+export function ProductDetailClient({
+  product,
+  relatedProducts,
+  initialReviews,
+}: {
+  product: ProductDetail;
+  relatedProducts: ProductCardType[];
+  initialReviews: PaginatedResponse<Review> | null;
+}) {
+  const { user, addToCart, isFavorite, toggleFavorite } = useStore();
+  const queryClient = useQueryClient();
+
+  const galleryImages = useMemo(() => {
+    const imgs = product.images?.length
+      ? [...product.images].sort((a, b) => a.position - b.position)
+      : [{ id: 'main', url: product.imageUrl, alt: product.name, position: 0 }];
+    return imgs;
+  }, [product]);
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabKey>('description');
+  const [reviewPage, setReviewPage] = useState(1);
+
+  // Review submission state
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  const fav = isFavorite(product.id);
+  const outOfStock = product.stock <= 0;
+
+  const reviewsQuery = useQuery({
+    queryKey: ['product-reviews', product.slug, reviewPage],
+    queryFn: () =>
+      apiClient.get<PaginatedResponse<Review>>(
+        `/api/products/${product.slug}/reviews?page=${reviewPage}&limit=5`,
+      ),
+    initialData: reviewPage === 1 && initialReviews ? initialReviews : undefined,
+    staleTime: 20_000,
+  });
+
+  const handleAdd = async () => {
+    if (outOfStock || adding) return;
+    setAdding(true);
+    try {
+      await addToCart(product.id, quantity);
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!comment.trim()) {
+      toast.error('Veuillez saisir votre avis.');
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      await apiClient.post(`/api/products/${product.slug}/reviews`, {
+        rating,
+        comment: comment.trim(),
+      });
+      toast.success('Merci pour votre avis !');
+      setComment('');
+      setRating(5);
+      await queryClient.invalidateQueries({ queryKey: ['product-reviews', product.slug] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Impossible de publier votre avis.');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const rangeBadgeBg =
+    product.range.slug === 'corps'
+      ? 'bg-pink-range'
+      : product.range.slug === 'cheveux'
+        ? 'bg-yellow-range'
+        : 'bg-green-range';
+
+  const currentImg = galleryImages[activeImageIdx] ?? galleryImages[0];
+  const reviewsData = reviewsQuery.data;
+  const totalReviewPages = reviewsData ? Math.max(1, Math.ceil(reviewsData.total / reviewsData.limit)) : 1;
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6">
+      {/* Main Product Grid */}
+      <div className="grid gap-8 lg:grid-cols-12">
+        {/* Gallery */}
+        <div className="lg:col-span-5">
+          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/70 bg-white shadow-sm">
+            <img
+              src={currentImg.url}
+              alt={currentImg.alt || product.name}
+              className="h-full w-full object-contain p-2"
+            />
+
+            <button
+              type="button"
+              aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              onClick={() => toggleFavorite(product.id, product.name)}
+              className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-cream/95 text-brown shadow-sm transition hover:scale-105"
+            >
+              <Heart className={cn('h-5 w-5', fav ? 'fill-brown text-brown' : 'text-brown')} />
+            </button>
+
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Image précédente"
+                  onClick={() =>
+                    setActiveImageIdx((i) => (i - 1 + galleryImages.length) % galleryImages.length)
+                  }
+                  className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 text-brown shadow-sm hover:bg-beige"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Image suivante"
+                  onClick={() => setActiveImageIdx((i) => (i + 1) % galleryImages.length)}
+                  className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 text-brown shadow-sm hover:bg-beige"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {galleryImages.length > 1 && (
+            <div className="mt-3 grid grid-cols-5 gap-2.5">
+              {galleryImages.slice(0, 5).map((img, idx) => (
+                <button
+                  key={img.id || idx}
+                  type="button"
+                  onClick={() => setActiveImageIdx(idx)}
+                  className={cn(
+                    'aspect-square overflow-hidden rounded-xl border bg-white p-1 transition',
+                    idx === activeImageIdx
+                      ? 'border-2 border-green shadow-sm'
+                      : 'border-border/70 opacity-80 hover:opacity-100',
+                  )}
+                >
+                  <img
+                    src={img.url}
+                    alt={img.alt || product.name}
+                    className="h-full w-full rounded-lg object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Product Info */}
+        <div className="lg:col-span-5">
+          <Link
+            href={`/boutique/${product.range.slug}`}
+            className={`inline-block rounded-full ${rangeBadgeBg} px-3.5 py-1 text-xs font-semibold text-brown`}
+          >
+            {product.range.name}
+          </Link>
+
+          <h1 className="mt-3 font-serif text-3xl font-semibold text-brown sm:text-4xl">
+            {product.name}
+          </h1>
+          <p className="mt-1.5 text-sm text-[#3B2314]/85 sm:text-base">{product.subtitle}</p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('reviews');
+              document.getElementById('product-tabs')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="mt-3 inline-flex items-center hover:opacity-80"
+          >
+            <StarRating rating={product.ratingAvg} count={product.ratingCount} size="md" />
+          </button>
+
+          <div className="mt-4 flex items-baseline gap-3">
+            <span className="text-3xl font-bold text-brown">
+              {formatPrice(product.priceCents)}
+            </span>
+            {outOfStock ? (
+              <span className="rounded-full bg-pink-range px-3 py-1 text-xs font-semibold text-red-800">
+                Rupture de stock
+              </span>
+            ) : product.stock <= 5 ? (
+              <span className="rounded-full bg-yellow-range px-3 py-1 text-xs font-semibold text-brown">
+                Plus que {product.stock} en stock
+              </span>
+            ) : null}
+          </div>
+
+          <p className="mt-2 text-sm text-brown/80">Contenance : {product.volumeMl} ml</p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <QuantityStepper
+              value={quantity}
+              min={1}
+              max={Math.max(1, product.stock)}
+              disabled={outOfStock}
+              onChange={setQuantity}
+            />
+          </div>
+
+          <div className="mt-5 space-y-3">
+            <button
+              type="button"
+              disabled={outOfStock || adding}
+              onClick={handleAdd}
+              className="flex w-full items-center justify-center gap-2.5 rounded-full bg-green px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              <span>
+                {outOfStock ? 'Rupture de stock' : adding ? 'Ajout en cours...' : 'Ajouter au panier'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleFavorite(product.id, product.name)}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-white px-6 py-2.5 text-sm font-medium text-brown transition hover:bg-beige"
+            >
+              <Heart className={cn('h-4 w-4', fav && 'fill-brown text-brown')} />
+              <span>{fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right Highlights Column */}
+        <div className="lg:col-span-2">
+          <div className="grid grid-cols-2 divide-y divide-border/70 rounded-2xl border border-border/70 bg-beige/60 p-4 lg:grid-cols-1">
+            {(product.highlights ?? []).slice(0, 4).map((hl, idx) => (
+              <div
+                key={`${hl.label}-${idx}`}
+                className="flex flex-col items-center gap-2 py-4 text-center first:pt-2 last:pb-2"
+              >
+                <HighlightIcon name={hl.icon} />
+                <span className="text-xs font-medium leading-snug text-brown">{hl.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div id="product-tabs" className="mt-12">
+        <div className="flex overflow-x-auto border-b border-border">
+          {[
+            { key: 'description' as TabKey, label: 'Description' },
+            { key: 'benefits' as TabKey, label: 'Bienfaits' },
+            { key: 'ingredients' as TabKey, label: 'Ingrédients' },
+            { key: 'usage' as TabKey, label: "Mode d'emploi" },
+            { key: 'reviews' as TabKey, label: `Avis (${reviewsData?.total ?? product.ratingCount})` },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                'relative whitespace-nowrap px-5 py-3 text-sm font-medium transition sm:px-7 sm:text-[15px]',
+                activeTab === tab.key
+                  ? 'font-semibold text-brown'
+                  : 'text-brown/65 hover:text-brown',
+              )}
+            >
+              {tab.label}
+              {activeTab === tab.key && (
+                <span className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-green" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div className="pt-7">
+          {activeTab === 'description' && (
+            <div className="space-y-8">
+              <div className="grid gap-8 md:grid-cols-12">
+                <div className="md:col-span-7">
+                  <h2 className="font-serif text-xl font-semibold text-brown sm:text-2xl">
+                    Description
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[#3B2314]/90 sm:text-[15px]">
+                    {product.description}
+                  </p>
+                </div>
+
+                <div className="md:col-span-5">
+                  <ul className="space-y-3">
+                    {product.benefits.map((b, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-sm text-[#3B2314]">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="grid gap-8 md:grid-cols-12">
+                <div className="md:col-span-7">
+                  <h3 className="font-serif text-xl font-semibold text-brown">
+                    Ingrédients clés
+                  </h3>
+                  <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {product.ingredients.map((ing) => (
+                      <div key={ing.slug} className="text-center">
+                        <div className="mx-auto mb-2.5 h-24 w-28 overflow-hidden rounded-2xl border border-border/50 bg-white p-1.5 shadow-sm">
+                          <img
+                            src={ing.imageUrl}
+                            alt={ing.name}
+                            className="h-full w-full rounded-xl object-cover"
+                          />
+                        </div>
+                        <p className="text-sm font-semibold text-brown">{ing.name}</p>
+                        <p className="mt-0.5 text-xs text-brown/75">{ing.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="md:col-span-5">
+                  <div className="rounded-2xl bg-green-pale p-6">
+                    <div className="flex items-center gap-3">
+                      <CalendarCheck className="h-6 w-6 text-green-dark" strokeWidth={1.6} />
+                      <h3 className="font-serif text-xl font-semibold text-brown">
+                        Mode d’emploi
+                      </h3>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-[#3B2314]/90">
+                      {product.usage}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'benefits' && (
+            <div className="rounded-2xl border border-border bg-white p-6">
+              <h2 className="font-serif text-xl font-semibold text-brown">
+                Les bienfaits de {product.name}
+              </h2>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {product.benefits.map((b, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-sm text-[#3B2314]">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {activeTab === 'ingredients' && (
+            <div className="grid gap-5 sm:grid-cols-3">
+              {product.ingredients.map((ing) => (
+                <div
+                  key={ing.slug}
+                  className="rounded-2xl border border-border bg-white p-5 text-center shadow-sm"
+                >
+                  <img
+                    src={ing.imageUrl}
+                    alt={ing.name}
+                    className="mx-auto mb-3 h-28 w-32 rounded-xl object-cover"
+                  />
+                  <h3 className="font-serif text-lg font-semibold text-brown">{ing.name}</h3>
+                  <p className="mt-1 text-sm text-brown/80">{ing.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'usage' && (
+            <div className="rounded-2xl bg-green-pale p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <CalendarCheck className="h-6 w-6 text-green-dark" />
+                <h2 className="font-serif text-xl font-semibold text-brown">
+                  Conseils d’utilisation
+                </h2>
+              </div>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#3B2314]/90 sm:text-base">
+                {product.usage}
+              </p>
+            </div>
+          )}
+
+          {activeTab === 'reviews' && (
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-7">
+                {reviewsQuery.isLoading ? (
+                  <p className="text-sm text-brown/70">Chargement des avis...</p>
+                ) : !reviewsData?.items.length ? (
+                  <p className="rounded-2xl border border-border bg-white p-6 text-sm text-brown/75">
+                    Aucun avis pour le moment. Soyez la première personne à donner votre avis !
+                  </p>
+                ) : (
+                  <>
+                    {reviewsData.items.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="rounded-2xl border border-border/70 bg-white p-5 shadow-sm"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-semibold text-brown">{rev.authorName}</span>
+                            {rev.isVerifiedPurchase && (
+                              <span className="rounded-full bg-green-pale px-2.5 py-0.5 text-[11px] font-medium text-green-dark">
+                                Achat vérifié
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-brown/60">{formatDate(rev.createdAt)}</span>
+                        </div>
+                        <div className="mt-1.5">
+                          <StarRating rating={rev.rating} />
+                        </div>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#3B2314]/90">
+                          {rev.comment}
+                        </p>
+                      </div>
+                    ))}
+
+                    {totalReviewPages > 1 && (
+                      <div className="flex items-center justify-center gap-2 pt-2">
+                        <button
+                          type="button"
+                          disabled={reviewPage <= 1}
+                          onClick={() => setReviewPage((p) => p - 1)}
+                          className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
+                        >
+                          Précédent
+                        </button>
+                        <span className="text-xs text-brown/75">
+                          Page {reviewPage} / {totalReviewPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={reviewPage >= totalReviewPages}
+                          onClick={() => setReviewPage((p) => p + 1)}
+                          className="rounded-full border border-border bg-white px-4 py-1.5 text-xs font-medium text-brown disabled:opacity-40"
+                        >
+                          Suivant
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl border border-border bg-beige/60 p-6">
+                  <h3 className="font-serif text-xl font-semibold text-brown">
+                    Laisser un avis
+                  </h3>
+                  {!user ? (
+                    <div className="mt-3 text-sm text-brown/80">
+                      <p>Connectez-vous pour partager votre expérience avec ce soin.</p>
+                      <Link
+                        href={`/compte/connexion?next=/produit/${product.slug}`}
+                        className="mt-4 inline-flex rounded-full bg-green px-5 py-2 text-xs font-semibold text-white hover:bg-green-dark"
+                      >
+                        Se connecter
+                      </Link>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleReviewSubmit} className="mt-4 space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-brown">Note</label>
+                        <div className="mt-1.5 flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              onClick={() => setRating(s)}
+                              aria-label={`${s} étoiles`}
+                              className="p-0.5"
+                            >
+                              <Star
+                                className={cn(
+                                  'h-6 w-6',
+                                  s <= rating
+                                    ? 'fill-amber-400 text-amber-400'
+                                    : 'fill-white text-border',
+                                )}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="review-comment"
+                          className="block text-xs font-semibold text-brown"
+                        >
+                          Votre commentaire
+                        </label>
+                        <textarea
+                          id="review-comment"
+                          rows={4}
+                          required
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          placeholder="Partagez votre ressenti sur la texture, le parfum et les résultats..."
+                          className="mt-1.5 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                        />
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={submittingReview}
+                        className="w-full rounded-full bg-green px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-dark disabled:opacity-60"
+                      >
+                        {submittingReview ? 'Envoi...' : 'Publier mon avis'}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Vous aimerez aussi */}
+      {relatedProducts.length > 0 && (
+        <section className="mt-14">
+          <SectionTitle className="mb-8">Vous aimerez aussi</SectionTitle>
+          <ProductCarousel products={relatedProducts} />
+        </section>
+      )}
+    </div>
+  );
+}

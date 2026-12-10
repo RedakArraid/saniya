@@ -1400,21 +1400,41 @@ Pour initier un retour, écrivez-nous à **contact@saniyabeauty.com** en précis
     {
       slug: 'cgv',
       title: 'Conditions générales de vente',
-      content: `## 1. Objet
+      content: `## 1. Objet et vendeur
 
-Les présentes Conditions Générales de Vente (CGV) régissent les ventes de produits cosmétiques naturels effectuées sur la boutique en ligne **Saniya Beauty**.
+Les présentes Conditions Générales de Vente (CGV) régissent l'ensemble des ventes de soins cosmétiques naturels conclues sur le site **saniyabeauty.com**, exploité par **Saniya Beauty — Massiratie Bamba** (Entreprise Individuelle), 3 rue du Moulin Fossard, 95140 Garges-lès-Gonesse, France.
 
-## 2. Prix et paiement
+## 2. Produits
 
-Les prix sont indiqués en euros (€) toutes taxes comprises, hors frais de livraison. La livraison est offerte en France métropolitaine dès 59,00 € d'achat. Les paiements par carte bancaire sont sécurisés.
+Saniya Beauty propose des soins capillaires et corporels naturels à base de beurres végétaux (karité, mangue, cacao) originaires de Côte d'Ivoire. Les caractéristiques essentielles de chaque soin sont présentées sur sa fiche produit.
 
-## 3. Commandes et disponibilité
+## 3. Prix et TVA
 
-Toute commande confirmée vaut acceptation des prix et descriptions des produits. En cas d'indisponibilité exceptionnelle, le client est informé et remboursé intégralement.
+Les prix affichés sur le site sont exprimés en euros (€), hors frais de livraison.  
+**TVA non applicable, article 293 B du Code général des impôts (CGI).**  
+La livraison est offerte en France métropolitaine dès **59,00 €** d'achat.
 
-## 4. Rétractation et garanties
+## 4. Commandes et paiement sécurisé
 
-Le client dispose de 14 jours pour retourner un produit non ouvert. Pour toute réclamation, contactez **contact@saniyabeauty.com**.`,
+Toute commande validée vaut acceptation des prix, descriptions et présentes CGV. Le règlement s'effectue en ligne par carte bancaire via notre prestataire sécurisé **Stripe** (protocole 3D Secure), ou par paiement à la livraison (+1,90 €) lorsque cette option est proposée. En cas d'indisponibilité exceptionnelle d'un produit après commande, le client est informé rapidement et remboursé intégralement.
+
+## 5. Livraison
+
+Les commandes sont préparées sous **24 heures ouvrées**. L'acheminement est assuré via notre partenaire **Boxtal** et ses transporteurs (Mondial Relay, Colissimo, Chronopost, Relais Colis) :
+- **Point relais** : 3,90 € (2 à 4 jours ouvrés) — offert dès 59,00 € en France.
+- **Livraison à domicile** : 4,90 € (2 à 5 jours ouvrés) — offerte dès 59,00 € en France.
+
+## 6. Droit de rétractation et retours
+
+Le client dispose d'un délai légal de **14 jours** à compter de la réception de sa commande pour exercer son droit de rétractation. Conformément à l'article **L221-28** du Code de la consommation, pour des raisons d'hygiène et de protection de la santé, les produits cosmétiques descellés ou ouverts après la livraison ne peuvent être ni repris ni remboursés. Toute demande de retour doit être adressée à **contact@saniyabeauty.com**.
+
+## 7. Garanties légales
+
+Tous nos produits bénéficient de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation) ainsi que de la garantie contre les vices cachés (articles 1641 et suivants du Code civil).
+
+## 8. Service client et droit applicable
+
+Pour toute question ou réclamation, contactez-nous à **contact@saniyabeauty.com** ou au **+33 7 82 46 02 61** (du lundi au vendredi, de 9h à 18h). Les présentes CGV sont soumises au droit français.`,
     },
     {
       slug: 'confidentialite',
@@ -1437,18 +1457,29 @@ Vous pouvez à tout moment accéder à vos données, les exporter au format JSON
       title: 'Mentions légales',
       content: `## Éditeur du site
 
-**Saniya Beauty** — Boutique en ligne de soins naturels  
-France  
+**Saniya Beauty** — Boutique en ligne de soins cosmétiques naturels au beurre de karité et beurres végétaux de Côte d'Ivoire  
+Exploitée en **Entreprise Individuelle** par **Massiratie Bamba** (responsable de la publication)  
+Adresse : 3 rue du Moulin Fossard, 95140 Garges-lès-Gonesse, France  
 E-mail : contact@saniyabeauty.com  
-Téléphone : +33 7 82 46 02 61 (du lundi au vendredi, de 9h à 18h)
+Téléphone : +33 7 82 46 02 61 (du lundi au vendredi, de 9h à 18h)  
+Régime fiscal : TVA non applicable, article 293 B du Code général des impôts (CGI)
 
 ## Hébergement
 
 Le site **saniyabeauty.com** est hébergé par **Hostinger International Ltd**, 61 Lordou Vironos Street, 6023 Larnaca, Chypre (https://www.hostinger.fr).
 
+## Paiements et livraisons
+
+Les paiements par carte bancaire sont traités de manière sécurisée par **Stripe**.  
+Les expéditions et la gestion des envois sont assurées via **Boxtal** et ses transporteurs partenaires (Mondial Relay, Colissimo, Chronopost, Relais Colis).
+
 ## Propriété intellectuelle
 
-Tous les contenus présents sur ce site (textes, photographies, logos, charte graphique) sont la propriété exclusive de Saniya Beauty.`,
+Tous les contenus présents sur ce site (textes, photographies, visuels, packagings, logos, charte graphique) sont la propriété exclusive de Saniya Beauty.
+
+## Données personnelles et cookies
+
+Le traitement des données personnelles respecte le Règlement Général sur la Protection des Données (RGPD). Pour en savoir plus ou exercer vos droits, consultez notre page **Politique de confidentialité** (/confidentialite) ou écrivez à **contact@saniyabeauty.com**.`,
     },
   ];
   for (const page of pages) {

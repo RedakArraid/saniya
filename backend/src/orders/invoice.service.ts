@@ -9,9 +9,26 @@ import {
 
 @Injectable()
 export class InvoiceService {
-  generateInvoicePdf(order: any): Promise<Buffer> {
+  generateInvoicePdf(
+    order: any,
+    options?: { compress?: boolean },
+  ): Promise<Buffer> {
     return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ size: 'A4', margin: 50 });
+      const doc = new PDFDocument({
+        size: 'A4',
+        margin: 50,
+        ...(options?.compress === false ? { compress: false } : {}),
+      });
+      const sellerName =
+        process.env.INVOICE_SELLER_NAME?.trim() ||
+        'Saniya Beauty — Massiratie Bamba (Entreprise Individuelle)';
+      const sellerAddress =
+        process.env.INVOICE_SELLER_ADDRESS?.trim() ||
+        '3 rue du Moulin Fossard, 95140 Garges-lès-Gonesse, France';
+      const vatMention =
+        process.env.INVOICE_VAT_MENTION?.trim() ||
+        'TVA non applicable, art. 293 B du CGI';
+      const siret = process.env.INVOICE_LEGAL_SIRET?.trim() || '';
       const chunks: Buffer[] = [];
 
       doc.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -87,8 +104,8 @@ export class InvoiceService {
       doc.text('PRODUIT', 60, y + 7, { width: 220 });
       doc.text('FORMAT', 285, y + 7, { width: 60, align: 'center' });
       doc.text('QTÉ', 350, y + 7, { width: 40, align: 'center' });
-      doc.text('P.U. TTC', 395, y + 7, { width: 70, align: 'right' });
-      doc.text('TOTAL TTC', 470, y + 7, { width: 70, align: 'right' });
+      doc.text('P.U.', 395, y + 7, { width: 70, align: 'right' });
+      doc.text('TOTAL', 470, y + 7, { width: 70, align: 'right' });
 
       y += 30;
       doc.fillColor('#493024').font('Helvetica').fontSize(10);
@@ -119,12 +136,12 @@ export class InvoiceService {
       y += 16;
 
       // Totals block
-      const labelX = 330;
+      const labelX = 310;
       const valX = 460;
       const valW = 80;
 
       doc.font('Helvetica').fontSize(10).fillColor('#493024');
-      doc.text('Sous-total TTC :', labelX, y);
+      doc.text('Sous-total :', labelX, y);
       doc.text(formatPriceCents(order.subtotalCents), valX, y, {
         width: valW,
         align: 'right',
@@ -174,24 +191,37 @@ export class InvoiceService {
         .stroke();
       y += 8;
 
-      doc.font('Helvetica-Bold').fontSize(12).fillColor('#493024');
-      doc.text('TOTAL TTC :', labelX, y);
+      doc.font('Helvetica-Bold').fontSize(11).fillColor('#493024');
+      doc.text('TOTAL NET À PAYER :', labelX, y);
       doc.text(formatPriceCents(order.totalCents), valX, y, {
         width: valW,
         align: 'right',
       });
+      y += 22;
+
+      doc
+        .font('Helvetica-Oblique')
+        .fontSize(9)
+        .fillColor('#795039')
+        .text(`${vatMention}.`, 300, y, { width: 240, align: 'right' });
 
       // Footer
       doc
         .font('Helvetica')
-        .fontSize(8.5)
+        .fontSize(8)
         .fillColor('#795039')
         .text(
-          'Saniya Beauty — France — contact@saniyabeauty.com — +33 7 82 46 02 61 — Merci pour votre confiance.',
+          `${sellerName} — ${sellerAddress}${siret ? ` — SIRET : ${siret}` : ''}`,
           50,
-          760,
+          748,
           { align: 'center', width: 495 },
         );
+      doc.text(
+        `contact@saniyabeauty.com — +33 7 82 46 02 61 — saniyabeauty.com — ${vatMention}`,
+        50,
+        762,
+        { align: 'center', width: 495 },
+      );
 
       doc.end();
     });

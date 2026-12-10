@@ -97,7 +97,8 @@ fi
 
 echo "Redémarrage du backend (${ENV_NAME})..."
 cd "${ENV_DIR}"
-docker compose -p "saniya-${ENV_NAME}" ${COMPOSE_FILES} up -d --force-recreate --no-deps backend
+docker compose -p "saniya-${ENV_NAME}" ${COMPOSE_FILES} up -d --force-recreate backend
+docker compose -p "saniya-${ENV_NAME}" ${COMPOSE_FILES} restart nginx
 
 echo "Attente du healthcheck backend..."
 for _ in $(seq 1 20); do

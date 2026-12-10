@@ -83,12 +83,7 @@ async function main() {
   for (const sm of shippingMethods) {
     await prisma.shippingMethod.upsert({
       where: { code: sm.code },
-      update: {
-        name: sm.name,
-        delay: sm.delay,
-        priceCents: sm.priceCents,
-        position: sm.position,
-      },
+      update: {},
       create: sm,
     });
   }
@@ -115,12 +110,7 @@ async function main() {
   for (const p of promos) {
     await prisma.promoCode.upsert({
       where: { code: p.code },
-      update: {
-        description: p.description,
-        type: p.type,
-        value: p.value,
-        minSubtotalCents: p.minSubtotalCents,
-      },
+      update: {},
       create: p,
     });
   }
@@ -591,21 +581,7 @@ async function main() {
   for (const p of productsData) {
     const product = await prisma.product.upsert({
       where: { slug: p.slug },
-      update: {
-        name: p.name,
-        rangeId: rangeBySlug[p.rangeSlug],
-        subtitle: p.subtitle,
-        labelTagline: p.labelTagline,
-        labelTarget: p.labelTarget,
-        shortDescription: p.shortDescription,
-        description: p.description,
-        benefits: p.benefits,
-        usage: p.usage,
-        highlights: p.highlights,
-        priceCents: p.priceCents,
-        volumeMl: p.volumeMl,
-        isBestSeller: p.isBestSeller,
-      },
+      update: {},
       create: {
         slug: p.slug,
         name: p.name,
@@ -657,26 +633,32 @@ async function main() {
       });
     }
 
-    // Needs
-    await prisma.productNeed.deleteMany({ where: { productId: product.id } });
-    await prisma.productNeed.createMany({
-      data: p.needs.map((slug) => ({
-        productId: product.id,
-        needId: needBySlug[slug],
-      })),
-    });
-
-    // Ingredients
-    await prisma.productIngredient.deleteMany({
+    // Needs (initialisés uniquement si absents pour préserver les éditions admin)
+    const existingNeeds = await prisma.productNeed.count({
       where: { productId: product.id },
     });
-    await prisma.productIngredient.createMany({
-      data: p.ingredients.map((slug, idx) => ({
-        productId: product.id,
-        ingredientId: ingredientBySlug[slug],
-        position: idx,
-      })),
+    if (existingNeeds === 0) {
+      await prisma.productNeed.createMany({
+        data: p.needs.map((slug) => ({
+          productId: product.id,
+          needId: needBySlug[slug],
+        })),
+      });
+    }
+
+    // Ingredients (initialisés uniquement si absents pour préserver les éditions admin)
+    const existingIngredients = await prisma.productIngredient.count({
+      where: { productId: product.id },
     });
+    if (existingIngredients === 0) {
+      await prisma.productIngredient.createMany({
+        data: p.ingredients.map((slug, idx) => ({
+          productId: product.id,
+          ingredientId: ingredientBySlug[slug],
+          position: idx,
+        })),
+      });
+    }
   }
 
   // 8. Users (Admin + Marie Kouadio)
@@ -1306,15 +1288,7 @@ async function main() {
   for (const a of articlesData) {
     await prisma.article.upsert({
       where: { slug: a.slug },
-      update: {
-        title: a.title,
-        subtitle: a.subtitle,
-        categoryId: catBySlug[a.categorySlug],
-        heroImage: a.heroImage,
-        coverImage: a.coverImage,
-        excerpt: a.excerpt,
-        content: a.content,
-      },
+      update: {},
       create: {
         slug: a.slug,
         title: a.title,
@@ -1476,7 +1450,7 @@ Tous les contenus présents sur ce site (textes, photographies, logos, charte gr
   for (const page of pages) {
     await prisma.page.upsert({
       where: { slug: page.slug },
-      update: { title: page.title, content: page.content },
+      update: {},
       create: page,
     });
   }

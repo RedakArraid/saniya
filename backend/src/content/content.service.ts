@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
+import { resolvePaymentMode } from '../common/utils/format';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -15,14 +16,12 @@ export class ContentService {
       where: { id: 1 },
     });
 
-    const paymentMode = (
-      this.config.get<string>('PAYMENT_MODE') || 'mock'
-    ).toLowerCase();
+    const paymentMode = resolvePaymentMode(this.config);
 
     return {
       paymentMode,
       stripePublishableKey:
-        this.config.get<string>('STRIPE_PUBLISHABLE_KEY') || null,
+        this.config.get<string>('STRIPE_PUBLISHABLE_KEY')?.trim() || null,
       paypalEnabled: Boolean(
         this.config.get<string>('PAYPAL_CLIENT_ID') &&
           this.config.get<string>('PAYPAL_CLIENT_SECRET'),

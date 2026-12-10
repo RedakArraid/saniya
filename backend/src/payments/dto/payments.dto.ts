@@ -35,3 +35,13 @@ export class PaypalCaptureDto {
   @IsNotEmpty({ message: 'L\'identifiant PayPal est requis.' })
   paypalOrderId: string;
 }
+
+export class StripeVerifyDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Le numéro de commande est requis.' })
+  orderNumber: string;
+
+  @IsOptional()
+  @IsString()
+  guestAccessToken?: string;
+}

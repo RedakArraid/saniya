@@ -14,6 +14,7 @@ import Stripe from 'stripe';
 import { CartService } from '../cart/cart.service';
 import { CheckoutService } from '../checkout/checkout.service';
 import { AuthUser } from '../common/decorators/current-user.decorator';
+import { resolvePaymentMode } from '../common/utils/format';
 import { serializeOrderDetail } from '../common/utils/serializers';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -38,7 +39,7 @@ export class OrdersService {
   }
 
   private getPaymentMode(): string {
-    return (this.config.get<string>('PAYMENT_MODE') || 'mock').toLowerCase();
+    return resolvePaymentMode(this.config);
   }
 
   async createOrder(
@@ -74,6 +75,15 @@ export class OrdersService {
     });
 
     const isCod = dto.paymentMethod === PaymentMethod.CASH_ON_DELIVERY;
+    const paymentMode = this.getPaymentMode();
+    if (!isCod && dto.paymentMethod === PaymentMethod.CARD && paymentMode === 'stripe') {
+      if (!this.stripe || !this.config.get<string>('STRIPE_PUBLISHABLE_KEY')?.trim()) {
+        throw new BadRequestException(
+          "Le paiement par carte bancaire n'est pas encore activé. Veuillez choisir le paiement à la livraison ou réessayer ultérieurement.",
+        );
+      }
+    }
+
     const initialStatus = isCod
       ? OrderStatus.CONFIRMED
       : OrderStatus.PENDING_PAYMENT;
@@ -208,7 +218,6 @@ export class OrdersService {
       return order;
     });
 
-    const paymentMode = this.getPaymentMode();
     let payment: {
       type: 'mock' | 'stripe' | 'paypal' | 'cod';
       clientSecret?: string;
@@ -229,7 +238,12 @@ export class OrdersService {
         amount: createdOrder.totalCents,
         currency: 'eur',
         automatic_payment_methods: { enabled: true },
-        metadata: { orderNumber: createdOrder.number },
+        receipt_email: createdOrder.email,
+        description: `Saniya Beauty — Commande ${createdOrder.number}`,
+        metadata: {
+          orderNumber: createdOrder.number,
+          ...(cart.anonymousToken ? { anonCartToken: cart.anonymousToken } : {}),
+        },
       });
       await this.prisma.order.update({
         where: { id: createdOrder.id },

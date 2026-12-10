@@ -63,6 +63,9 @@ function StripePaymentForm({
       if (error) {
         toast.error(error.message || 'Le paiement par carte a échoué.');
       } else {
+        await apiClient
+          .post('/api/payments/stripe/verify', { orderNumber, guestAccessToken })
+          .catch(() => {});
         await queryClient.invalidateQueries({ queryKey: ['cart'] });
         router.push(
           `/commande/confirmation/${orderNumber}?token=${encodeURIComponent(guestAccessToken)}`,
@@ -244,6 +247,17 @@ export default function CommandePage() {
     return null;
   }, [settings.paymentMode, settings.stripePublishableKey]);
 
+  const stripeMissingKeys =
+    settings.paymentMode === 'stripe' && !settings.stripePublishableKey;
+  const [autoSwitchedFromCard, setAutoSwitchedFromCard] = useState(false);
+
+  useEffect(() => {
+    if (stripeMissingKeys && !autoSwitchedFromCard && paymentMethod === 'CARD') {
+      setPaymentMethod('CASH_ON_DELIVERY');
+      setAutoSwitchedFromCard(true);
+    }
+  }, [stripeMissingKeys, autoSwitchedFromCard, paymentMethod]);
+
   const showPaypal = settings.paymentMode === 'mock' || settings.paypalEnabled;
   const totalToPay = quoteQuery.data?.totalCents ?? cart?.totalCents ?? 0;
   const subtotal = quoteQuery.data?.subtotalCents ?? cart?.subtotalCents ?? 0;
@@ -262,6 +276,13 @@ export default function CommandePage() {
 
     if (shippingMethodCode === 'RELAY' && !selectedRelay) {
       toast.error('Veuillez sélectionner un point relais.');
+      return;
+    }
+
+    if (paymentMethod === 'CARD' && stripeMissingKeys) {
+      toast.error(
+        "Le paiement par carte bancaire est en cours d'activation. Veuillez choisir le paiement à la livraison.",
+      );
       return;
     }
 
@@ -418,7 +439,21 @@ export default function CommandePage() {
           <div className="mx-auto max-w-xl py-4">
             <Elements
               stripe={stripePromise}
-              options={{ clientSecret: stripePending.clientSecret, locale: 'fr' }}
+              options={{
+                clientSecret: stripePending.clientSecret,
+                locale: 'fr',
+                appearance: {
+                  theme: 'stripe',
+                  variables: {
+                    colorPrimary: '#626D48',
+                    colorBackground: '#FFFDF9',
+                    colorText: '#493024',
+                    colorDanger: '#DC2626',
+                    fontFamily: 'Manrope, system-ui, sans-serif',
+                    borderRadius: '8px',
+                  },
+                },
+              }}
             >
               <StripePaymentForm
                 orderNumber={stripePending.orderNumber}
@@ -844,6 +879,20 @@ export default function CommandePage() {
                       </div>
                       <PaymentBadges includeCB />
                     </label>
+
+                    {paymentMethod === 'CARD' && settings.paymentMode === 'stripe' && (
+                      <div className="mt-3 border-t border-border/60 pt-3">
+                        {settings.stripePublishableKey ? (
+                          <p className="text-xs text-cocoa">
+                            Paiement 100 % sécurisé via Stripe — vous saisirez vos coordonnées bancaires à l&apos;étape suivante.
+                          </p>
+                        ) : (
+                          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                            Le paiement par carte bancaire est en cours d&apos;activation. Vous pouvez finaliser votre commande dès maintenant via le paiement à la livraison.
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     {paymentMethod === 'CARD' && settings.paymentMode === 'mock' && (
                       <div className="mt-4 space-y-3 border-t border-border/60 pt-3">

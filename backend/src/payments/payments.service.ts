@@ -10,9 +10,15 @@ import { RawBodyRequest } from '@nestjs/common/interfaces';
 import { Request } from 'express';
 import Stripe from 'stripe';
 import { CART_COOKIE_NAME } from '../cart/cart.service';
+import { AuthUser } from '../common/decorators/current-user.decorator';
+import { resolvePaymentMode } from '../common/utils/format';
 import { OrdersService } from '../orders/orders.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { MockPaymentConfirmDto, PaypalCaptureDto } from './dto/payments.dto';
+import {
+  MockPaymentConfirmDto,
+  PaypalCaptureDto,
+  StripeVerifyDto,
+} from './dto/payments.dto';
 
 @Injectable()
 export class PaymentsService {
@@ -28,7 +34,7 @@ export class PaymentsService {
   }
 
   private getPaymentMode(): string {
-    return (this.config.get<string>('PAYMENT_MODE') || 'mock').toLowerCase();
+    return resolvePaymentMode(this.config);
   }
 
   async mockConfirm(dto: MockPaymentConfirmDto, req: Request) {
@@ -113,6 +119,7 @@ export class PaymentsService {
         await this.ordersService.finalizePaidOrder(
           order.number,
           'Paiement validé par carte bancaire (Stripe)',
+          pi.metadata?.anonCartToken || undefined,
         );
       }
     } else if (event.type === 'payment_intent.payment_failed') {
@@ -141,6 +148,64 @@ export class PaymentsService {
     }
 
     return { received: true };
+  }
+
+  async verifyStripePayment(
+    dto: StripeVerifyDto,
+    req: Request,
+    user?: AuthUser,
+  ) {
+    const order = await this.prisma.order.findUnique({
+      where: { number: dto.orderNumber.trim() },
+    });
+    if (!order) {
+      throw new NotFoundException('Commande introuvable.');
+    }
+
+    const isOwner =
+      (dto.guestAccessToken &&
+        order.guestAccessToken === dto.guestAccessToken) ||
+      (user?.id && order.userId === user.id);
+
+    if (!isOwner) {
+      throw new ForbiddenException('Accès non autorisé à cette commande.');
+    }
+
+    if (order.paymentStatus === PaymentStatus.PAID) {
+      return { status: 'PAID', orderNumber: order.number };
+    }
+
+    if (!this.stripe || !order.stripePaymentIntentId) {
+      return { status: order.paymentStatus, orderNumber: order.number };
+    }
+
+    const pi = await this.stripe.paymentIntents.retrieve(
+      order.stripePaymentIntentId,
+    );
+
+    if (pi.status === 'succeeded') {
+      const anonToken =
+        (req.cookies?.[CART_COOKIE_NAME] as string | undefined) ||
+        pi.metadata?.anonCartToken ||
+        undefined;
+
+      await this.ordersService.finalizePaidOrder(
+        order.number,
+        'Paiement validé par carte bancaire (Stripe)',
+        anonToken,
+      );
+      return { status: 'PAID', orderNumber: order.number };
+    }
+
+    if (pi.status === 'processing') {
+      return { status: 'PROCESSING', orderNumber: order.number };
+    }
+
+    return {
+      status: 'PENDING',
+      orderNumber: order.number,
+      stripeStatus: pi.status,
+    };
   }
 
   async paypalCapture(dto: PaypalCaptureDto, req: Request) {

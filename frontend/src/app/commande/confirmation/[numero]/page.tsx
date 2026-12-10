@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Check,
   CheckCircle2,
@@ -41,6 +41,9 @@ export default function ConfirmationCommandePage() {
     }
   }, [numero, token]);
 
+  const queryClient = useQueryClient();
+  const verifyAttemptedRef = useRef(false);
+
   const orderQuery = useQuery({
     queryKey: ['order-confirmation', numero, token],
     queryFn: () =>
@@ -49,6 +52,32 @@ export default function ConfirmationCommandePage() {
       ),
     retry: false,
   });
+
+  useEffect(() => {
+    const ord = orderQuery.data;
+    const hasPaymentIntentParam = Boolean(searchParams.get('payment_intent'));
+    if (
+      !verifyAttemptedRef.current &&
+      ord &&
+      ord.paymentMethod === 'CARD' &&
+      ord.paymentStatus === 'PENDING' &&
+      (hasPaymentIntentParam || Boolean(token))
+    ) {
+      verifyAttemptedRef.current = true;
+      apiClient
+        .post<{ status: string }>('/api/payments/stripe/verify', {
+          orderNumber: numero,
+          guestAccessToken: token || undefined,
+        })
+        .then(async (res) => {
+          if (res.status === 'PAID') {
+            await queryClient.invalidateQueries({ queryKey: ['cart'] });
+            await orderQuery.refetch();
+          }
+        })
+        .catch(() => {});
+    }
+  }, [orderQuery.data, numero, token, searchParams, queryClient, orderQuery]);
 
   const relatedQuery = useQuery({
     queryKey: ['confirmation-suggestions'],

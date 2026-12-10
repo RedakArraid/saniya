@@ -6,10 +6,17 @@ import {
   HttpStatus,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { RawBodyRequest } from '@nestjs/common/interfaces';
 import { Request } from 'express';
-import { MockPaymentConfirmDto, PaypalCaptureDto } from './dto/payments.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
+import { OptionalJwtAuthGuard } from '../common/guards/optional-jwt-auth.guard';
+import {
+  MockPaymentConfirmDto,
+  PaypalCaptureDto,
+  StripeVerifyDto,
+} from './dto/payments.dto';
 import { PaymentsService } from './payments.service';
 
 @Controller('payments')
@@ -29,6 +36,17 @@ export class PaymentsController {
     @Headers('stripe-signature') signature?: string,
   ) {
     return this.paymentsService.handleStripeWebhook(req, signature);
+  }
+
+  @Post('stripe/verify')
+  @UseGuards(OptionalJwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  verifyStripe(
+    @Body() dto: StripeVerifyDto,
+    @Req() req: Request,
+    @CurrentUser() user?: AuthUser,
+  ) {
+    return this.paymentsService.verifyStripePayment(dto, req, user);
   }
 
   @Post('paypal/capture')

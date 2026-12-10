@@ -42,3 +42,16 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   DELIVERED: 'Livrée',
   CANCELLED: 'Annulée',
 };
+
+export function resolvePaymentMode(config: {
+  get<T = string>(key: string): T | undefined;
+}): string {
+  const raw = (config.get<string>('PAYMENT_MODE') || 'mock')
+    .trim()
+    .toLowerCase();
+  const hasStripeKeys = Boolean(
+    config.get<string>('STRIPE_SECRET_KEY')?.trim() &&
+      config.get<string>('STRIPE_PUBLISHABLE_KEY')?.trim(),
+  );
+  return raw === 'auto' ? (hasStripeKeys ? 'stripe' : 'mock') : raw;
+}

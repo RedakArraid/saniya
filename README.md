@@ -131,3 +131,17 @@ make vps-logs-prod
 ```
 
 Les fichiers de référence se trouvent dans [`docker-compose.vps.yml`](./docker-compose.vps.yml), [`docker-compose.staging.yml`](./docker-compose.staging.yml) et [`deploy/`](./deploy/). Des sauvegardes PostgreSQL quotidiennes compressées sont conservées 14 jours dans `/opt/saniya/backups/` via `/opt/saniya/backup-db.sh`.
+
+### Activer Stripe sur le VPS (Prod & Staging)
+
+- **Emplacement des clés sur `vps-saniya`** :
+  - Production *(clés Live `pk_live_...`, `sk_live_...`, `whsec_...`)* : `/opt/saniya/prod/.env`
+  - Staging *(clés Test `pk_test_...`, `sk_test_...`, `whsec_...`)* : `/opt/saniya/staging/.env`
+- **Commande rapide interactive** après `ssh vps-saniya` (met à jour le `.env` et redémarre le backend en quelques secondes sans rebuild) :
+  ```bash
+  saniya-stripe prod
+  saniya-stripe staging
+  ```
+- **Webhooks Stripe** (événements `payment_intent.succeeded` et `payment_intent.payment_failed`) :
+  - Production : `https://api.saniyabeauty.com/api/payments/stripe/webhook`
+  - Staging : `https://api.staging.saniyabeauty.com/api/payments/stripe/webhook`

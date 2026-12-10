@@ -101,19 +101,17 @@ export class OrdersService {
     const year = new Date().getFullYear();
 
     const createdOrder = await this.prisma.$transaction(async (tx) => {
-      // Reserve stock atomically
+      // Vérifier la disponibilité du stock (sans bloquer tant que le paiement n'est pas validé)
       for (const item of formattedCart.items) {
-        const updated = await tx.product.updateMany({
+        const available = await tx.product.findFirst({
           where: {
             id: item.productId,
             isActive: true,
             stock: { gte: item.quantity },
           },
-          data: {
-            stock: { decrement: item.quantity },
-          },
+          select: { id: true },
         });
-        if (updated.count === 0) {
+        if (!available) {
           throw new BadRequestException(
             `Stock insuffisant pour ${item.name}.`,
           );
@@ -326,10 +324,19 @@ export class OrdersService {
 
       for (const item of updated.items) {
         if (item.productId) {
-          await tx.product.updateMany({
+          const prod = await tx.product.findUnique({
             where: { id: item.productId },
-            data: { salesCount: { increment: item.quantity } },
+            select: { stock: true },
           });
+          if (prod) {
+            await tx.product.update({
+              where: { id: item.productId },
+              data: {
+                stock: Math.max(0, prod.stock - item.quantity),
+                salesCount: { increment: item.quantity },
+              },
+            });
+          }
         }
       }
 
@@ -415,6 +422,7 @@ export class OrdersService {
       where: {
         number: dto.orderNumber.trim().toUpperCase(),
         email: dto.email.trim().toLowerCase(),
+        paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.REFUNDED] },
       },
       include: {
         items: true,
@@ -434,6 +442,14 @@ export class OrdersService {
 
   async getOrderInvoicePdf(number: string, token?: string, user?: AuthUser) {
     const order = await this.findAuthorizedOrder(number, token, user);
+    if (
+      order.paymentStatus !== PaymentStatus.PAID &&
+      order.paymentStatus !== PaymentStatus.REFUNDED
+    ) {
+      throw new BadRequestException(
+        'La facture est disponible uniquement pour les commandes payées.',
+      );
+    }
     const buffer = await this.invoiceService.generateInvoicePdf(order);
     return { buffer, filename: `facture-${order.number}.pdf` };
   }
@@ -443,41 +459,40 @@ export class OrdersService {
     const cutoff = new Date(Date.now() - 30 * 60 * 1000);
     const expired = await this.prisma.order.findMany({
       where: {
-        status: OrderStatus.PENDING_PAYMENT,
         createdAt: { lt: cutoff },
+        OR: [
+          { status: OrderStatus.PENDING_PAYMENT },
+          {
+            status: OrderStatus.CANCELLED,
+            paymentStatus: { in: [PaymentStatus.PENDING, PaymentStatus.FAILED] },
+          },
+        ],
       },
-      include: { items: true },
+      select: {
+        id: true,
+        number: true,
+        stripePaymentIntentId: true,
+      },
     });
 
     for (const ord of expired) {
       try {
-        await this.prisma.$transaction(async (tx) => {
-          const updated = await tx.order.updateMany({
-            where: { id: ord.id, status: OrderStatus.PENDING_PAYMENT },
-            data: { status: OrderStatus.CANCELLED },
-          });
-          if (updated.count === 0) return;
-
-          await tx.orderStatusHistory.create({
-            data: {
-              orderId: ord.id,
-              status: OrderStatus.CANCELLED,
-              note: 'Commande expirée (délai de paiement dépassé)',
-            },
-          });
-
-          for (const item of ord.items) {
-            if (item.productId) {
-              await tx.product.updateMany({
-                where: { id: item.productId },
-                data: { stock: { increment: item.quantity } },
-              });
-            }
+        if (this.stripe && ord.stripePaymentIntentId) {
+          try {
+            await this.stripe.paymentIntents.cancel(ord.stripePaymentIntentId);
+          } catch {
+            // PaymentIntent already canceled or settled; continue cleanup
           }
+        }
+        await this.prisma.order.deleteMany({
+          where: {
+            id: ord.id,
+            paymentStatus: { in: [PaymentStatus.PENDING, PaymentStatus.FAILED] },
+          },
         });
       } catch (err) {
         this.logger.error(
-          `Erreur annulation commande expirée ${ord.number}: ${
+          `Erreur suppression brouillon expiré ${ord.number}: ${
             err instanceof Error ? err.message : String(err)
           }`,
         );

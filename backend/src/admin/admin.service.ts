@@ -75,7 +75,10 @@ export class AdminService {
         _sum: { totalCents: true },
       }),
       this.prisma.order.count({
-        where: { status: { not: OrderStatus.CANCELLED } },
+        where: {
+          status: { not: OrderStatus.CANCELLED },
+          paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.REFUNDED] },
+        },
       }),
       this.prisma.user.count({
         where: { role: UserRole.CUSTOMER, isAnonymized: false },
@@ -102,6 +105,9 @@ export class AdminService {
         },
       }),
       this.prisma.order.findMany({
+        where: {
+          paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.REFUNDED] },
+        },
         orderBy: { createdAt: 'desc' },
         take: 10,
         include: { items: true },
@@ -348,7 +354,13 @@ export class AdminService {
   }
 
   // Orders
-  async listOrders(status?: string, q?: string, page = 1, limit = 20) {
+  async listOrders(
+    status?: string,
+    q?: string,
+    page = 1,
+    limit = 20,
+    includeUnpaid = false,
+  ) {
     const safePage = Math.max(1, page);
     const safeLimit = Math.min(100, Math.max(1, limit));
     const skip = (safePage - 1) * safeLimit;
@@ -356,6 +368,9 @@ export class AdminService {
     const where: Prisma.OrderWhereInput = {};
     if (status && Object.values(OrderStatus).includes(status as OrderStatus)) {
       where.status = status as OrderStatus;
+    }
+    if (!includeUnpaid && status !== OrderStatus.PENDING_PAYMENT) {
+      where.paymentStatus = { in: [PaymentStatus.PAID, PaymentStatus.REFUNDED] };
     }
     if (q && q.trim()) {
       const query = q.trim();
@@ -443,7 +458,8 @@ export class AdminService {
 
       if (
         dto.status === OrderStatus.CANCELLED &&
-        order.status !== OrderStatus.CANCELLED
+        order.status !== OrderStatus.CANCELLED &&
+        order.paymentStatus === PaymentStatus.PAID
       ) {
         for (const item of order.items) {
           if (item.productId) {

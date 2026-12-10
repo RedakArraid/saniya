@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CalendarCheck,
@@ -11,7 +12,9 @@ import {
   Droplet,
   Heart,
   Leaf,
+  Lock,
   Shield,
+  ShoppingBag,
   ShoppingCart,
   Sparkles,
   Star,
@@ -64,7 +67,8 @@ export function ProductDetailClient({
   relatedProducts: ProductCardType[];
   initialReviews: PaginatedResponse<Review> | null;
 }) {
-  const { user, addToCart, isFavorite, toggleFavorite } = useStore();
+  const router = useRouter();
+  const { user, cart, addToCart, openCartDrawer, isFavorite, toggleFavorite } = useStore();
   const queryClient = useQueryClient();
 
   const galleryImages = useMemo(() => {
@@ -77,6 +81,7 @@ export function ProductDetailClient({
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
+  const [buyingNow, setBuyingNow] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('description');
   const [reviewPage, setReviewPage] = useState(1);
 
@@ -99,12 +104,23 @@ export function ProductDetailClient({
   });
 
   const handleAdd = async () => {
-    if (outOfStock || adding) return;
+    if (outOfStock || adding || buyingNow) return;
     setAdding(true);
     try {
       await addToCart(product.id, quantity);
     } finally {
       setAdding(false);
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (outOfStock || adding || buyingNow) return;
+    setBuyingNow(true);
+    try {
+      await addToCart(product.id, quantity, { openDrawer: false });
+      router.push('/commande');
+    } finally {
+      setBuyingNow(false);
     }
   };
 
@@ -146,7 +162,7 @@ export function ProductDetailClient({
   const totalReviewPages = reviewsData ? Math.max(1, Math.ceil(reviewsData.total / reviewsData.limit)) : 1;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-2 sm:px-6 lg:pb-12">
       {/* Main Product Grid */}
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Gallery */}
@@ -299,7 +315,7 @@ export function ProductDetailClient({
           <div className="mt-5 space-y-3">
             <button
               type="button"
-              disabled={outOfStock || adding}
+              disabled={outOfStock || adding || buyingNow}
               onClick={handleAdd}
               className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
             >
@@ -308,6 +324,38 @@ export function ProductDetailClient({
                 {outOfStock ? 'Rupture de stock' : adding ? 'Ajout en cours...' : 'Ajouter au panier'}
               </span>
             </button>
+
+            <button
+              type="button"
+              disabled={outOfStock || adding || buyingNow}
+              onClick={handleBuyNow}
+              className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-brown px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brown-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
+            >
+              <Lock className="h-4 w-4" strokeWidth={1.5} />
+              <span>{buyingNow ? 'Redirection...' : 'Acheter maintenant'}</span>
+            </button>
+
+            {cart && cart.itemCount > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sage/60 bg-green-pale/70 px-4 py-2.5 text-xs">
+                <button
+                  type="button"
+                  onClick={openCartDrawer}
+                  className="inline-flex items-center gap-1.5 font-semibold text-green-dark hover:underline"
+                >
+                  <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
+                  <span>
+                    Voir mon panier ({cart.itemCount} article{cart.itemCount > 1 ? 's' : ''} ·{' '}
+                    {formatPrice(cart.subtotalCents)})
+                  </span>
+                </button>
+                <Link
+                  href="/commande"
+                  className="font-semibold text-brown underline-offset-2 hover:text-green hover:underline"
+                >
+                  Payer →
+                </Link>
+              </div>
+            )}
 
             <button
               type="button"
@@ -323,11 +371,11 @@ export function ProductDetailClient({
 
         {/* Right Highlights Column */}
         <div className="lg:col-span-2">
-          <div className="grid grid-cols-2 divide-y divide-border/70 rounded-2xl border border-border/80 bg-beige/40 p-4 lg:grid-cols-1">
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-border/80 bg-beige/40 p-4 lg:grid-cols-1 lg:gap-0 lg:divide-y lg:divide-border/70">
             {(product.highlights ?? []).slice(0, 4).map((hl, idx) => (
               <div
                 key={`${hl.label}-${idx}`}
-                className="flex flex-col items-center gap-2 py-4 text-center first:pt-2 last:pb-2"
+                className="flex flex-col items-center gap-2 py-2.5 text-center lg:py-4 lg:first:pt-2 lg:last:pb-2"
               >
                 <HighlightIcon name={hl.icon} />
                 <span className="text-xs font-medium leading-snug text-brown">{hl.label}</span>
@@ -358,7 +406,7 @@ export function ProductDetailClient({
               aria-selected={activeTab === tab.key}
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                'relative whitespace-nowrap px-5 py-3 text-sm font-medium transition sm:px-7 sm:text-[15px]',
+                'relative whitespace-nowrap px-3.5 py-3 text-sm font-medium transition sm:px-7 sm:text-[15px]',
                 activeTab === tab.key
                   ? 'font-semibold text-brown'
                   : 'text-brown/65 hover:text-brown',
@@ -632,6 +680,36 @@ export function ProductDetailClient({
           <ProductCarousel products={relatedProducts} />
         </section>
       )}
+
+      {/* Mobile Sticky Purchase Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-offwhite/95 px-4 py-3 shadow-lg backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center gap-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium text-cocoa">{product.name}</p>
+            <p className="text-base font-bold text-brown">
+              {formatPrice(product.priceCents * quantity)}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={outOfStock || adding || buyingNow}
+            onClick={handleAdd}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-green px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50"
+          >
+            <ShoppingCart className="h-4 w-4" strokeWidth={1.5} />
+            <span>{outOfStock ? 'Épuisé' : adding ? '...' : 'Panier'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={outOfStock || adding || buyingNow}
+            onClick={handleBuyNow}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brown px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brown-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50"
+          >
+            <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>{buyingNow ? '...' : 'Acheter'}</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

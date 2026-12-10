@@ -13,9 +13,9 @@ export function Footer() {
   return (
     <footer className="bg-brown text-white">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr] md:gap-0">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.2fr_1fr_1fr_1fr_1fr] md:gap-0">
           {/* Col 1: Brand + Social */}
-          <div className="md:pr-6">
+          <div className="col-span-2 md:col-span-1 md:pr-6">
             <Link
               href="/"
               className="inline-block whitespace-nowrap font-logo text-sm font-bold uppercase tracking-[0.22em] text-white xl:text-base xl:tracking-[0.26em]"
@@ -153,7 +153,7 @@ export function Footer() {
           </div>
 
           {/* Col 5: Paiement sécurisé */}
-          <div className="md:border-l md:border-white/15 md:pl-6">
+          <div className="col-span-2 md:col-span-1 md:border-l md:border-white/15 md:pl-6">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">
               <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Paiement sécurisé</span>

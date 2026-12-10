@@ -38,6 +38,7 @@ const ALL_STATUSES: OrderStatus[] = [
 export default function AdminCommandesPage() {
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
+  const [includeUnpaid, setIncludeUnpaid] = useState(false);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
 
@@ -63,10 +64,11 @@ export default function AdminCommandesPage() {
   });
 
   const ordersQuery = useQuery({
-    queryKey: ['admin-orders', statusFilter, q, page],
+    queryKey: ['admin-orders', statusFilter, q, page, includeUnpaid],
     queryFn: () => {
       const params = new URLSearchParams();
       if (statusFilter) params.set('status', statusFilter);
+      if (includeUnpaid) params.set('includeUnpaid', 'true');
       if (q.trim()) params.set('q', q.trim());
       params.set('page', String(page));
       return apiClient.get<PaginatedResponse<OrderSummary>>(
@@ -252,8 +254,8 @@ export default function AdminCommandesPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+            <div className="relative w-full sm:w-auto">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa/70" strokeWidth={1.5} />
               <input
                 type="search"
@@ -263,7 +265,7 @@ export default function AdminCommandesPage() {
                   setPage(1);
                 }}
                 placeholder="Rechercher n° ou e-mail..."
-                className="rounded-xl border border-border bg-offwhite py-2 pl-9 pr-3 text-sm text-brown"
+                className="w-full rounded-xl border border-border bg-offwhite py-2 pl-9 pr-3 text-sm text-brown sm:w-56"
               />
             </div>
 
@@ -273,20 +275,39 @@ export default function AdminCommandesPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded-xl border border-border bg-offwhite px-3 py-2 text-sm text-brown"
+              className="w-full rounded-xl border border-border bg-offwhite px-3 py-2 text-sm text-brown sm:w-auto"
             >
               <option value="">Tous les statuts</option>
-              {ALL_STATUSES.map((st) => (
+              {ALL_STATUSES.filter(
+                (st) => includeUnpaid || st !== 'PENDING_PAYMENT',
+              ).map((st) => (
                 <option key={st} value={st}>
                   {ORDER_STATUS_LABELS[st]}
                 </option>
               ))}
             </select>
+
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-brown">
+              <input
+                type="checkbox"
+                checked={includeUnpaid}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setIncludeUnpaid(checked);
+                  if (!checked && statusFilter === 'PENDING_PAYMENT') {
+                    setStatusFilter('');
+                  }
+                  setPage(1);
+                }}
+                className="h-4 w-4 rounded border-border accent-green"
+              />
+              <span>Afficher paiements non finalisés</span>
+            </label>
           </div>
         </div>
 
         <div className="overflow-x-auto rounded-2xl border border-border/80 bg-offwhite shadow-sm">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-border bg-cream/60 text-xs uppercase text-cocoa">
               <tr>
                 <th className="px-4 py-3">Commande</th>

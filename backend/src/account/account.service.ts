@@ -338,7 +338,10 @@ export class AccountService {
   // Orders
   async listOrders(userId: string) {
     const orders = await this.prisma.order.findMany({
-      where: { userId },
+      where: {
+        userId,
+        paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.REFUNDED] },
+      },
       orderBy: { createdAt: 'desc' },
       include: { items: true },
     });
@@ -413,12 +416,14 @@ export class AccountService {
         },
       });
 
-      for (const item of order.items) {
-        if (item.productId) {
-          await tx.product.updateMany({
-            where: { id: item.productId },
-            data: { stock: { increment: item.quantity } },
-          });
+      if (order.paymentStatus === PaymentStatus.PAID) {
+        for (const item of order.items) {
+          if (item.productId) {
+            await tx.product.updateMany({
+              where: { id: item.productId },
+              data: { stock: { increment: item.quantity } },
+            });
+          }
         }
       }
 
@@ -438,6 +443,14 @@ export class AccountService {
     });
     if (!order) {
       throw new NotFoundException('Commande introuvable.');
+    }
+    if (
+      order.paymentStatus !== PaymentStatus.PAID &&
+      order.paymentStatus !== PaymentStatus.REFUNDED
+    ) {
+      throw new BadRequestException(
+        'La facture est disponible uniquement pour les commandes payées.',
+      );
     }
     const buffer = await this.invoiceService.generateInvoicePdf(order);
     return { buffer, filename: `facture-${order.number}.pdf` };

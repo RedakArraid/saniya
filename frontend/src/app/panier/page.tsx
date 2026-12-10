@@ -123,7 +123,8 @@ export default function PanierPage() {
                           </Link>
                           <p className="mt-0.5 text-xs text-cocoa">{item.volumeMl} ml</p>
                           <p className="mt-1 text-xs font-semibold text-brown sm:hidden">
-                            {formatPrice(item.unitPriceCents)}
+                            {formatPrice(item.unitPriceCents)} · Total :{' '}
+                            {formatPrice(item.lineTotalCents)}
                           </p>
                         </div>
                       </div>
@@ -190,7 +191,7 @@ export default function PanierPage() {
 
             {/* Summary */}
             <div>
-              <div className="rounded-2xl border border-border/80 bg-beige/55 p-6 shadow-sm">
+              <div className="rounded-2xl border border-border/80 bg-beige/55 p-4 shadow-sm sm:p-6 lg:sticky lg:top-24">
                 <h2 className="font-serif text-2xl font-semibold text-brown">Récapitulatif</h2>
 
                 <div className="mt-5 space-y-2.5 text-sm">

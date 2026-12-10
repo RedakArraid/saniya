@@ -21,7 +21,7 @@ import type { SearchResponse } from '@/lib/types';
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, cart, favoriteIds } = useStore();
+  const { user, cart, favoriteIds, openCartDrawer } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [boutiqueOpen, setBoutiqueOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -78,7 +78,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-cream/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Mobile burger + Logo */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             aria-label={mobileOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation'}
@@ -92,7 +92,7 @@ export function Header() {
 
           <Link
             href="/"
-            className="whitespace-nowrap font-logo text-lg font-bold uppercase tracking-[0.22em] text-brown sm:text-xl sm:tracking-[0.26em]"
+            className="truncate whitespace-nowrap font-logo text-[15px] font-bold uppercase tracking-[0.16em] text-brown sm:text-xl sm:tracking-[0.26em]"
           >
             Saniya Beauty
           </Link>
@@ -197,7 +197,7 @@ export function Header() {
         </nav>
 
         {/* Action Icons */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
           {user?.role === 'ADMIN' && (
             <Link
               href="/admin"
@@ -244,16 +244,18 @@ export function Header() {
             )}
           </Link>
 
-          <Link
-            href="/panier"
-            aria-label={`Mon panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
-            className="relative rounded-full p-2 text-brown transition hover:bg-beige"
+          <button
+            type="button"
+            onClick={openCartDrawer}
+            aria-label={`Ouvrir mon panier (${itemCount} article${itemCount > 1 ? 's' : ''})`}
+            className="relative inline-flex items-center gap-1.5 rounded-full bg-green-pale/85 px-2.5 py-1.5 text-brown transition hover:bg-green-pale sm:px-3"
           >
-            <ShoppingCart className="h-5 w-5" strokeWidth={1.5} />
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-green px-1 text-[11px] font-bold text-white">
+            <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.5} />
+            <span className="hidden text-xs font-semibold xl:inline">Panier</span>
+            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-green px-1 text-[11px] font-bold text-white">
               {itemCount}
             </span>
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -276,9 +278,9 @@ export function Header() {
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
+                className="shrink-0 rounded-lg bg-green px-3.5 py-2.5 text-sm font-medium text-white hover:bg-green-dark sm:px-5"
               >
-                Rechercher
+                OK
               </button>
               <button
                 type="button"
@@ -389,6 +391,31 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+            <div className="my-1 h-px bg-border/60" />
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openCartDrawer();
+                }}
+                className="rounded-xl bg-green-pale px-2.5 py-2 text-center text-xs font-semibold text-green-dark"
+              >
+                Panier ({itemCount})
+              </button>
+              <Link
+                href={user ? '/compte/favoris' : '/favoris'}
+                className="rounded-xl border border-border bg-offwhite px-2.5 py-2 text-center text-xs font-medium text-brown"
+              >
+                Favoris ({favoriteIds.length})
+              </Link>
+              <Link
+                href={user ? '/compte' : '/compte/connexion'}
+                className="rounded-xl border border-border bg-offwhite px-2.5 py-2 text-center text-xs font-medium text-brown"
+              >
+                {user ? 'Compte' : 'Connexion'}
+              </Link>
+            </div>
           </nav>
         </div>
       )}

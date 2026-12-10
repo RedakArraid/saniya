@@ -6,6 +6,8 @@ import { Toaster } from 'sonner';
 import type { PublicSettings } from '@/lib/types';
 import { StoreProvider } from './StoreContext';
 import { CookieBanner } from '@/components/layout/CookieBanner';
+import { CartDrawer } from '@/components/cart/CartDrawer';
+import { FloatingCartButton } from '@/components/cart/FloatingCartButton';
 
 export function AppProviders({
   children,
@@ -30,6 +32,8 @@ export function AppProviders({
     <QueryClientProvider client={queryClient}>
       <StoreProvider initialSettings={initialSettings}>
         {children}
+        <CartDrawer />
+        <FloatingCartButton />
         <CookieBanner />
         <Toaster
           position="bottom-right"

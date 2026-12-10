@@ -28,7 +28,14 @@ interface StoreContextValue {
   logout: () => Promise<void>;
   cart: Cart | null;
   isCartLoading: boolean;
-  addToCart: (productId: string, quantity?: number) => Promise<void>;
+  isCartDrawerOpen: boolean;
+  openCartDrawer: () => void;
+  closeCartDrawer: () => void;
+  addToCart: (
+    productId: string,
+    quantity?: number,
+    options?: { openDrawer?: boolean },
+  ) => Promise<void>;
   updateCartItem: (productId: string, quantity: number) => Promise<void>;
   removeCartItem: (productId: string) => Promise<void>;
   clearCart: () => Promise<void>;
@@ -74,7 +81,11 @@ export function StoreProvider({
   const queryClient = useQueryClient();
   const [guestFavIds, setGuestFavIds] = useState<string[]>([]);
   const [mergedForUser, setMergedForUser] = useState<string | null>(null);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const prevUserIdRef = useRef<string | null | undefined>(undefined);
+
+  const openCartDrawer = useCallback(() => setIsCartDrawerOpen(true), []);
+  const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
 
   useEffect(() => {
     setGuestFavIds(readGuestFavoriteIds());
@@ -373,8 +384,14 @@ export function StoreProvider({
     logout,
     cart: cartQuery.data ?? null,
     isCartLoading: !userQuery.isFetched || cartQuery.isLoading,
-    addToCart: async (productId, quantity = 1) => {
+    isCartDrawerOpen,
+    openCartDrawer,
+    closeCartDrawer,
+    addToCart: async (productId, quantity = 1, options) => {
       await addMutation.mutateAsync({ productId, quantity });
+      if (options?.openDrawer !== false) {
+        setIsCartDrawerOpen(true);
+      }
     },
     updateCartItem: async (productId, quantity) => {
       await updateMutation.mutateAsync({ productId, quantity });

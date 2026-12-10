@@ -125,12 +125,14 @@ export class AdminController {
     @Query('q') q?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('includeUnpaid') includeUnpaid?: string,
   ) {
     return this.adminService.listOrders(
       status,
       q,
       page ? Number(page) : 1,
       limit ? Number(limit) : 20,
+      includeUnpaid === 'true',
     );
   }
 

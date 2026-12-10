@@ -453,7 +453,15 @@ export default function CommandePage() {
             </Link>
           </div>
         ) : stripePending && stripePromise ? (
-          <div className="mx-auto max-w-xl py-4">
+          <div className="mx-auto max-w-xl space-y-4 py-4">
+            <button
+              type="button"
+              onClick={() => setStripePending(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-brown hover:text-green sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+              <span>Modifier mes informations de livraison</span>
+            </button>
             <Elements
               stripe={stripePromise}
               options={{
@@ -482,9 +490,9 @@ export default function CommandePage() {
         ) : (
           <form onSubmit={handleSubmitOrder} className="grid gap-8 lg:grid-cols-12">
             {/* Left Column: Address + Shipping */}
-            <div className="space-y-6 lg:col-span-7">
+            <div className="min-w-0 space-y-6 lg:col-span-7">
               {/* 1. Adresse de livraison */}
-              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-4 shadow-sm sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <MapPin className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-2xl font-semibold text-brown">
@@ -658,7 +666,7 @@ export default function CommandePage() {
               </section>
 
               {/* 2. Mode de livraison */}
-              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-4 shadow-sm sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <Truck className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-2xl font-semibold text-brown">
@@ -819,9 +827,9 @@ export default function CommandePage() {
             </div>
 
             {/* Right Column: Order Summary + Payment */}
-            <div className="space-y-6 lg:col-span-5">
+            <div className="min-w-0 space-y-6 lg:col-span-5">
               {/* Votre commande */}
-              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-4 shadow-sm sm:p-6">
                 <h2 className="font-serif text-xl font-semibold text-brown">
                   Votre commande{' '}
                   <span className="font-sans text-sm font-normal text-cocoa">
@@ -903,7 +911,7 @@ export default function CommandePage() {
               </section>
 
               {/* 3. Mode de paiement */}
-              <section className="rounded-2xl border border-border/80 bg-beige/45 p-6 shadow-sm">
+              <section className="rounded-2xl border border-border/80 bg-beige/45 p-4 shadow-sm sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <CreditCard className="h-5 w-5 text-green" strokeWidth={1.5} />
                   <h2 className="font-serif text-xl font-semibold text-brown">

@@ -107,8 +107,8 @@ export function ProductCard({
         }
         onClick={handleAdd}
         className={cn(
-          'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg bg-green py-2 text-xs font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50',
-          compact ? 'gap-1.5 px-3' : 'gap-2 px-4 sm:text-[13px]',
+          'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg bg-green py-2 text-[11px] font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-[13px]',
+          compact ? 'gap-1.5 px-2.5 sm:px-3' : 'gap-1.5 px-2.5 sm:gap-2 sm:px-4',
         )}
       >
         <ShoppingCart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />

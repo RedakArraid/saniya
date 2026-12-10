@@ -83,8 +83,8 @@ export function HomeHeroCarousel() {
     >
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:py-12">
         {/* Left copy */}
-        <div className="lg:col-span-6">
-          <h1 className="font-serif text-3xl font-semibold leading-[1.12] text-brown sm:text-5xl">
+        <div className="min-w-0 lg:col-span-6">
+          <h1 className="font-serif text-2xl font-semibold leading-[1.14] text-brown sm:text-4xl lg:text-5xl">
             {slide.titlePrefix}
             <span className="italic text-green">{slide.titleEmphasis}</span>
           </h1>
@@ -96,7 +96,7 @@ export function HomeHeroCarousel() {
           <div className="mt-6">
             <Link
               href={slide.ctaHref}
-              className="inline-flex items-center gap-2 rounded-lg bg-green px-7 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green px-7 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark sm:w-auto"
             >
               <span>{slide.ctaLabel}</span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
@@ -104,7 +104,7 @@ export function HomeHeroCarousel() {
           </div>
 
           {/* 4 Pictos */}
-          <div className="mt-8 grid grid-cols-4 gap-3 border-t border-border/60 pt-5 text-center sm:max-w-lg">
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border/60 pt-5 text-center sm:max-w-lg sm:grid-cols-4 sm:gap-3">
             <div className="flex flex-col items-center gap-1.5">
               <Leaf className="h-6 w-6 text-brown/85" strokeWidth={1.5} />
               <span className="text-[11px] font-medium leading-tight text-brown sm:text-xs">

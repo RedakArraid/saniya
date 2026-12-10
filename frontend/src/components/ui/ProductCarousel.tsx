@@ -25,7 +25,7 @@ export function ProductCarousel({ products }: { products: ProductCardType[] }) {
           {products.map((product) => (
             <div
               key={product.id}
-              className="min-w-0 flex-[0_0_50%] pl-4 sm:flex-[0_0_50%] md:flex-[0_0_25%]"
+              className="min-w-0 flex-[0_0_78%] pl-4 sm:flex-[0_0_46%] md:flex-[0_0_33.333%] lg:flex-[0_0_25%]"
             >
               <ProductCard product={product} />
             </div>

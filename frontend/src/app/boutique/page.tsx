@@ -14,7 +14,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     'Parcourez toutes nos chantillys de karité pour le corps et les cheveux ainsi que nos beurres bruts de Côte d’Ivoire.',
   path: '/boutique',
-  image: '/images/karite-bowl-banner.png',
+  image: '/images/editorial/collection-complete.png',
   imageAlt: 'Boutique Saniya Beauty — Chantillys de karité naturelles',
 });
 
@@ -30,6 +30,7 @@ export default async function BoutiquePage() {
       <PageHero
         title="Notre Boutique"
         subtitle="Découvrez toutes nos chantillys de karité"
+        imageSrc="/images/editorial/collection-complete.png"
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Breadcrumb items={[{ label: 'Boutique' }]} />

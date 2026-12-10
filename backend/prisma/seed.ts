@@ -29,7 +29,7 @@ function copySeedAssets() {
       for (const file of fs.readdirSync(src)) {
         const srcFile = path.join(src, file);
         const dstFile = path.join(dst, file);
-        if (fs.statSync(srcFile).isFile() && !fs.existsSync(dstFile)) {
+        if (fs.statSync(srcFile).isFile()) {
           fs.copyFileSync(srcFile, dstFile);
         }
       }
@@ -258,10 +258,10 @@ async function main() {
       ingredients: ['beurre-de-karite', 'extrait-de-vanille'],
       imageFile: 'vanille-sugar.png',
       galleryExtras: [
-        { url: '/images/whipped-cream-texture.png', alt: 'Texture chantilly fouettée' },
+        { url: '/images/editorial/vanille-sugar-lifestyle.png', alt: 'Application soin corporel Vanille Sugar' },
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/uploads/ingredients/vanille.png', alt: 'Gousses et fleur de vanille' },
         { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité de Côte d\'Ivoire' },
-        { url: '/images/karite-bowl-banner.png', alt: 'Beurre de karité artisanal' },
       ],
     },
     {
@@ -298,10 +298,10 @@ async function main() {
       ingredients: ['beurre-de-karite', 'extrait-de-vanille'],
       imageFile: 'coco-fraise.png',
       galleryExtras: [
-        { url: '/images/whipped-cream-texture.png', alt: 'Texture onctueuse' },
-        { url: '/uploads/ingredients/karite.png', alt: 'Karité naturel' },
-        { url: '/images/karite-bowl-banner.png', alt: 'Beurre fouetté' },
-        { url: '/images/skin-application.png', alt: 'Application sur la peau' },
+        { url: '/images/editorial/coco-fraise-campaign.png', alt: 'Soin corporel Chantilly Karité Coco Fraise' },
+        { url: '/images/editorial/coco-fraise-editorial.png', alt: 'Texture satinée Coco Fraise' },
+        { url: '/images/editorial/coco-fraise-pierre.png', alt: 'Chantilly Karité Coco Fraise sur pierre naturelle' },
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
       ],
     },
     {
@@ -338,10 +338,10 @@ async function main() {
       ingredients: ['beurre-de-karite', 'beurre-de-mangue'],
       imageFile: 'florale.png',
       galleryExtras: [
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
+        { url: '/images/editorial/vanille-sugar-lifestyle.png', alt: 'Texture fondante sur la peau' },
         { url: '/images/whipped-cream-texture.png', alt: 'Texture chantilly' },
         { url: '/uploads/ingredients/karite.png', alt: 'Karité pur' },
-        { url: '/images/skin-application.png', alt: 'Application douce' },
-        { url: '/images/karite-bowl-banner.png', alt: 'Bol de chantilly' },
       ],
     },
     {
@@ -378,10 +378,10 @@ async function main() {
       ingredients: ['beurre-de-mangue', 'huile-de-ricin', 'beurre-de-karite'],
       imageFile: 'mangue.png',
       galleryExtras: [
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/images/whipped-cream-texture.png', alt: 'Texture chantilly de mangue' },
         { url: '/uploads/ingredients/mangue.png', alt: 'Mangue fraîche' },
         { url: '/uploads/ingredients/ricin.png', alt: 'Graines de ricin' },
-        { url: '/uploads/ingredients/karite.png', alt: 'Beurre de karité pur' },
       ],
     },
     {
@@ -418,10 +418,10 @@ async function main() {
       ingredients: ['beurre-de-cacao', 'huile-de-ricin', 'beurre-de-karite'],
       imageFile: 'cacao.png',
       galleryExtras: [
-        { url: '/images/whipped-cream-texture.png', alt: 'Texture chantilly cacao' },
-        { url: '/uploads/ingredients/cacao.png', alt: 'Fèves de cacao' },
-        { url: '/uploads/ingredients/ricin.png', alt: 'Graines de ricin' },
-        { url: '/uploads/ingredients/karite.png', alt: 'Karité de Côte d\'Ivoire' },
+        { url: '/images/editorial/cacao-cheveux-campaign.png', alt: 'Soin capillaire Chantilly de Cacao' },
+        { url: '/images/editorial/cacao-cheveux-main.png', alt: 'Chantilly de Cacao pour cheveux texturés' },
+        { url: '/images/editorial/cacao-epaule.png', alt: 'Rituel beauté Chantilly de Cacao' },
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
       ],
     },
     {
@@ -458,10 +458,10 @@ async function main() {
       ingredients: ['beurre-de-karite', 'huile-de-ricin', 'beurre-de-mangue'],
       imageFile: 'karite-exotique.png',
       galleryExtras: [
-        { url: '/images/whipped-cream-texture.png', alt: 'Texture fouettée' },
-        { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité' },
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
+        { url: '/images/editorial/cacao-cheveux-main.png', alt: 'Soin capillaire naturel' },
         { url: '/uploads/ingredients/ricin.png', alt: 'Huile de ricin' },
-        { url: '/uploads/ingredients/mangue.png', alt: 'Beurre de mangue' },
+        { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité' },
       ],
     },
     {
@@ -498,10 +498,10 @@ async function main() {
       ingredients: ['beurre-de-karite'],
       imageFile: 'karite-pur.png',
       galleryExtras: [
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/images/whipped-cream-texture.png', alt: 'Beurre de karité fouetté' },
         { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité de Côte d\'Ivoire' },
         { url: '/images/shea-hands.png', alt: 'Récolte traditionnelle' },
-        { url: '/images/karite-bowl-banner.png', alt: 'Bol de karité pur' },
       ],
     },
     {
@@ -538,10 +538,10 @@ async function main() {
       ingredients: ['beurre-de-mangue', 'beurre-de-karite'],
       imageFile: 'mangue-pur.png',
       galleryExtras: [
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/images/whipped-cream-texture.png', alt: 'Texture pure fouettée' },
         { url: '/uploads/ingredients/mangue.png', alt: 'Mangue naturelle' },
         { url: '/uploads/ingredients/karite.png', alt: 'Karité pur' },
-        { url: '/images/karite-bowl-banner.png', alt: 'Beurres naturels' },
       ],
     },
     {
@@ -578,10 +578,10 @@ async function main() {
       ingredients: ['beurre-de-cacao', 'beurre-de-karite'],
       imageFile: 'cacao-pur.png',
       galleryExtras: [
+        { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/images/whipped-cream-texture.png', alt: 'Texture chantilly' },
         { url: '/uploads/ingredients/cacao.png', alt: 'Fèves de cacao' },
         { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité' },
-        { url: '/images/karite-bowl-banner.png', alt: 'Beurres de Côte d\'Ivoire' },
       ],
     },
   ];
@@ -1183,8 +1183,8 @@ async function main() {
       subtitle:
         'Comment associer chantilly de mangue et huile de ricin pour réduire la casse et stimuler la pousse.',
       categorySlug: 'soins-capillaires',
-      heroImage: '/images/karite-bowl-banner.png',
-      coverImage: '/uploads/ingredients/ricin.png',
+      heroImage: '/images/editorial/cacao-cheveux-campaign.png',
+      coverImage: '/images/editorial/cacao-cheveux-campaign.png',
       excerpt:
         'Découvrez comment sceller l\'hydratation des cheveux bouclés, frisés ou crépus avec nos soins capillaires enrichis à l\'huile de ricin.',
       content: {

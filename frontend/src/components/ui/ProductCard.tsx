@@ -36,7 +36,7 @@ export function ProductCard({
 
   return (
     <article className="group flex flex-col items-center text-center">
-      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl border border-border/80 bg-offwhite p-3 shadow-[0_1px_2px_rgba(73,48,36,0.05)] transition group-hover:shadow-sm">
+      <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl border border-border/80 bg-[#FBEBEC] p-3 shadow-[0_1px_2px_rgba(73,48,36,0.05)] transition group-hover:shadow-sm">
         <span
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-1"
@@ -46,7 +46,7 @@ export function ProductCard({
           <img
             src={product.imageUrl}
             alt={`${product.name} — ${product.range?.name || 'Saniya Beauty'} (${product.volumeMl} ml)`}
-            className="h-full w-full bg-offwhite object-contain p-2 transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"
           />
         </Link>
 

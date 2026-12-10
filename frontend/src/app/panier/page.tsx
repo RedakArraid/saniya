@@ -106,7 +106,7 @@ export default function PanierPage() {
                       <div className="flex items-center gap-4 sm:col-span-5">
                         <Link
                           href={`/produit/${item.slug}`}
-                          className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-cream/40 p-1"
+                          className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-[#FBEBEC] p-1"
                         >
                           <img
                             src={item.imageUrl}

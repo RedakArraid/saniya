@@ -33,11 +33,13 @@ export function RangeCard({ range }: { range: Range }) {
             href={`/produit/${p.slug}`}
             className="group flex flex-col items-center overflow-hidden rounded-xl"
           >
-            <img
-              src={p.imageUrl}
-              alt={`${p.name} — ${range.name}`}
-              className="mx-auto h-24 w-full object-contain transition duration-300 group-hover:scale-105 sm:h-28"
-            />
+            <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-lg border border-border/50 bg-[#FBEBEC] p-1.5 sm:h-28">
+              <img
+                src={p.imageUrl}
+                alt={`${p.name} — ${range.name}`}
+                className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+              />
+            </div>
             <span
               aria-hidden="true"
               className="mt-1.5 h-2.5 w-2.5 rounded-full border border-brown/15"

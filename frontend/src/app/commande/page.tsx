@@ -739,7 +739,7 @@ export default function CommandePage() {
                       <img
                         src={item.imageUrl}
                         alt={item.name}
-                        className="h-14 w-14 rounded-lg border border-border/60 bg-offwhite object-contain p-0.5"
+                        className="h-14 w-14 rounded-lg border border-border/60 bg-[#FBEBEC] object-contain p-1"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-brown">{item.name}</p>

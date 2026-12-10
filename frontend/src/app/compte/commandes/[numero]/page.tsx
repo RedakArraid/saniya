@@ -126,7 +126,7 @@ export default function DetailCommandeClientPage() {
                     <img
                       src={it.imageUrl}
                       alt={it.productName}
-                      className="h-14 w-14 rounded-lg border border-border/50 bg-cream/30 object-contain p-0.5"
+                      className="h-14 w-14 rounded-lg border border-border/50 bg-[#FBEBEC] object-contain p-1"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-brown">{it.productName}</p>

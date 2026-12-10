@@ -25,8 +25,8 @@ const HERO_SLIDES: HeroSlide[] = [
       'Des soins onctueux pour prendre soin de votre peau et de vos cheveux, naturellement.',
     ctaLabel: 'Découvrir la collection',
     ctaHref: '/boutique',
-    image: '/images/hero-vanille.png',
-    imageAlt: 'Chantilly Karité Vanille Sugar Saniya Beauty',
+    image: '/images/editorial/collection-complete.png',
+    imageAlt: 'Collection Saniya Beauty — Soins naturels au karité',
   },
   {
     id: 'corps',
@@ -36,8 +36,8 @@ const HERO_SLIDES: HeroSlide[] = [
       'Nos soins corporels fouettés fondent instantanément pour hydrater et parfumer délicatement votre peau.',
     ctaLabel: 'Découvrir la Gamme Corps',
     ctaHref: '/boutique/corps',
-    image: '/images/whipped-cream-texture.png',
-    imageAlt: 'Texture chantilly fouettée Saniya Beauty',
+    image: '/images/editorial/vanille-sugar-lifestyle.png',
+    imageAlt: 'Chantilly Karité Vanille Sugar Saniya Beauty sur peau satinée',
   },
   {
     id: 'cheveux',
@@ -47,8 +47,8 @@ const HERO_SLIDES: HeroSlide[] = [
       'Enrichis à l’huile de ricin et aux beurres végétaux pour fortifier les longueurs et limiter la casse.',
     ctaLabel: 'Découvrir la Gamme Cheveux',
     ctaHref: '/boutique/cheveux',
-    image: '/images/karite-bowl-banner.png',
-    imageAlt: 'Beurre de karité et soins capillaires Saniya Beauty',
+    image: '/images/editorial/cacao-cheveux-campaign.png',
+    imageAlt: 'Chantilly de Cacao et soins capillaires Saniya Beauty',
   },
   {
     id: 'pure',
@@ -58,8 +58,8 @@ const HERO_SLIDES: HeroSlide[] = [
       'Des beurres bruts 100 % naturels issus de coopératives locales, sans parfum ajouté, pour toute la famille.',
     ctaLabel: 'Découvrir la Gamme Pure',
     ctaHref: '/boutique/pure',
-    image: '/images/shea-hands.png',
-    imageAlt: 'Noix de karité de Côte d’Ivoire',
+    image: '/images/editorial/coco-fraise-campaign.png',
+    imageAlt: 'Soin corporel Chantilly Karité Coco Fraise Saniya Beauty',
   },
 ];
 

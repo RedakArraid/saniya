@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { FlaskConical, HeartHandshake, Leaf, Sparkles } from 'lucide-react';
 import { apiServerGet } from '@/lib/api-server';
@@ -80,6 +81,58 @@ export default async function HomePage() {
           <ProductCarousel products={bestSellers} />
         </section>
       )}
+
+      {/* L'univers Saniya Beauty — Section éditoriale */}
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <SectionTitle className="mb-8">L’univers Saniya Beauty</SectionTitle>
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            {
+              href: '/produit/chantilly-karite-vanille-sugar',
+              img: '/images/editorial/vanille-sugar-lifestyle.png',
+              alt: 'Chantilly Karité Vanille Sugar appliquée sur la peau',
+              kicker: 'Gamme Corps',
+              title: 'Textures onctueuses & sensorielles',
+            },
+            {
+              href: '/produit/chantilly-de-cacao',
+              img: '/images/editorial/cacao-cheveux-campaign.png',
+              alt: 'Soin capillaire Chantilly de Cacao et fèves de cacao',
+              kicker: 'Gamme Cheveux',
+              title: 'Soins capillaires au ricin & cacao',
+            },
+            {
+              href: '/produit/chantilly-karite-coco-fraise',
+              img: '/images/editorial/coco-fraise-pierre.png',
+              alt: 'Chantilly Karité Coco Fraise sur pierre naturelle',
+              kicker: 'Soin Corporel',
+              title: 'Beauté authentique & minimaliste',
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="group overflow-hidden rounded-2xl border border-border/80 bg-offwhite shadow-[0_1px_2px_rgba(73,48,36,0.05)] transition hover:shadow-sm"
+            >
+              <div className="aspect-[3/2] overflow-hidden bg-beige/40">
+                <img
+                  src={card.img}
+                  alt={card.alt}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-4 text-center">
+                <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-cocoa">
+                  {card.kicker}
+                </span>
+                <p className="mt-1 font-serif text-lg font-semibold text-brown group-hover:text-green">
+                  {card.title}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Le Karité de Côte d'Ivoire + Nos Engagements */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">

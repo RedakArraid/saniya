@@ -140,6 +140,8 @@ export function ProductDetailClient({
   const accent = getProductAccent(product.slug, product.range?.slug);
 
   const currentImg = galleryImages[activeImageIdx] ?? galleryImages[0];
+  const isPackshot = (url: string) => url.startsWith('/uploads/products/');
+  const isEditorial = (url: string) => url.startsWith('/images/editorial/');
   const reviewsData = reviewsQuery.data;
   const totalReviewPages = reviewsData ? Math.max(1, Math.ceil(reviewsData.total / reviewsData.limit)) : 1;
 
@@ -149,11 +151,23 @@ export function ProductDetailClient({
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Gallery */}
         <div className="lg:col-span-5">
-          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border/80 bg-offwhite shadow-sm">
+          <div
+            className={cn(
+              'relative aspect-square overflow-hidden rounded-2xl border border-border/80 shadow-sm',
+              isPackshot(currentImg.url) ? 'bg-[#FBEBEC]' : 'bg-offwhite',
+            )}
+          >
             <img
               src={currentImg.url}
               alt={currentImg.alt || `${product.name} — vue ${activeImageIdx + 1}`}
-              className="h-full w-full object-contain p-2"
+              className={cn(
+                'h-full w-full',
+                isPackshot(currentImg.url)
+                  ? 'object-contain p-4'
+                  : isEditorial(currentImg.url)
+                    ? 'object-cover'
+                    : 'object-contain p-3',
+              )}
             />
 
             <button
@@ -204,7 +218,8 @@ export function ProductDetailClient({
                   aria-current={idx === activeImageIdx ? 'true' : undefined}
                   onClick={() => setActiveImageIdx(idx)}
                   className={cn(
-                    'aspect-square overflow-hidden rounded-xl border bg-offwhite p-1 transition',
+                    'aspect-square overflow-hidden rounded-xl border transition',
+                    isPackshot(img.url) ? 'bg-[#FBEBEC] p-1' : 'bg-offwhite p-0.5',
                     idx === activeImageIdx
                       ? 'border-2 border-green shadow-sm'
                       : 'border-border/70 opacity-80 hover:opacity-100',
@@ -213,7 +228,10 @@ export function ProductDetailClient({
                   <img
                     src={img.url}
                     alt={img.alt || `${product.name} — miniature ${idx + 1}`}
-                    className="h-full w-full rounded-lg object-cover"
+                    className={cn(
+                      'h-full w-full rounded-lg',
+                      isPackshot(img.url) ? 'object-contain' : 'object-cover',
+                    )}
                   />
                 </button>
               ))}

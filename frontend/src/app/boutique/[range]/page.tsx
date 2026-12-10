@@ -10,18 +10,21 @@ import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { ReassuranceBar } from '@/components/ui/ReassuranceBar';
 import { ShopCatalogClient } from '@/components/shop/ShopCatalogClient';
 
-const VALID_RANGES: Record<string, { title: string; subtitle: string }> = {
+const VALID_RANGES: Record<string, { title: string; subtitle: string; heroImage: string }> = {
   corps: {
     title: 'Gamme Corps',
     subtitle: 'Des soins corporels fouettés au karité pour nourrir et satiner votre peau.',
+    heroImage: '/images/editorial/vanille-sugar-lifestyle.png',
   },
   cheveux: {
     title: 'Gamme Cheveux',
     subtitle: 'Des chantillys capillaires enrichies à l’huile de ricin pour fortifier et hydrater.',
+    heroImage: '/images/editorial/cacao-cheveux-campaign.png',
   },
   pure: {
     title: 'Gamme Pure',
     subtitle: 'Des beurres bruts 100 % naturels pour la peau et les cheveux, sans parfum ajouté.',
+    heroImage: '/images/editorial/collection-complete.png',
   },
 };
 
@@ -45,7 +48,7 @@ export async function generateMetadata({
     title: currentRange?.name || meta.title,
     description: currentRange?.subtitle || meta.subtitle,
     path: `/boutique/${range}`,
-    image: '/images/karite-bowl-banner.png',
+    image: meta.heroImage,
     imageAlt: currentRange?.name || meta.title,
   });
 }
@@ -76,6 +79,7 @@ export default async function RangeBoutiquePage({
       <PageHero
         title={currentRange?.name || meta.title}
         subtitle={currentRange?.subtitle || meta.subtitle}
+        imageSrc={meta.heroImage}
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Breadcrumb

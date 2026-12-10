@@ -314,7 +314,7 @@ export function Header() {
                             <img
                               src={p.imageUrl}
                               alt={p.name}
-                              className="h-10 w-10 rounded-lg border border-border/60 bg-offwhite object-cover"
+                              className="h-10 w-10 rounded-lg border border-border/60 bg-[#FBEBEC] object-contain p-0.5"
                             />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium text-brown">{p.name}</p>

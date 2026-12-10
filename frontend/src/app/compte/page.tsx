@@ -92,7 +92,7 @@ export default function CompteDashboardPage() {
                           key={idx}
                           src={it.imageUrl}
                           alt={it.productName}
-                          className="h-12 w-12 rounded-lg border border-border bg-offwhite object-contain p-0.5"
+                          className="h-12 w-12 rounded-lg border border-border bg-[#FBEBEC] object-contain p-1"
                         />
                       ))}
                     </div>

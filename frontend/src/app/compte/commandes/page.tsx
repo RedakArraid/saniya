@@ -56,7 +56,7 @@ export default function MesCommandesPage() {
                         key={idx}
                         src={it.imageUrl}
                         alt={it.productName}
-                        className="h-14 w-14 rounded-lg border border-border bg-offwhite object-contain p-0.5"
+                        className="h-14 w-14 rounded-lg border border-border bg-[#FBEBEC] object-contain p-1"
                       />
                     ))}
                   </div>

@@ -31,11 +31,13 @@ function extractErrorMessage(payload: Partial<ApiErrorPayload> | null, fallbackS
   return 'Une erreur est survenue. Veuillez réessayer.';
 }
 
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+
 let refreshPromise: Promise<boolean> | null = null;
 
 async function tryRefreshSession(): Promise<boolean> {
   if (!refreshPromise) {
-    refreshPromise = fetch('/api/auth/refresh', {
+    refreshPromise = fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
     })
@@ -61,7 +63,7 @@ async function request<T>(
     ...(options.headers || {}),
   };
 
-  const res = await fetch(normalizedPath, {
+  const res = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     ...options,
     headers,
     credentials: 'include',

@@ -13,6 +13,25 @@ async function bootstrap() {
 
   app.set('trust proxy', 1);
   app.setGlobalPrefix('api');
+
+  const corsRaw = process.env.CORS_ORIGINS || process.env.APP_URL || '';
+  const allowedOrigins = corsRaw
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With'],
+  });
+
   app.use(
     helmet({
       contentSecurityPolicy: false,

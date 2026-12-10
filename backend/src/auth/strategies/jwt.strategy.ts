@@ -5,6 +5,7 @@ import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { serializeUser } from '../../common/utils/serializers';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ACCESS_COOKIE_NAME } from '../auth.service';
 
 export interface JwtPayload {
   sub: string;
@@ -20,7 +21,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (req: Request) => req?.cookies?.sb_access || null,
+        (req: Request) => req?.cookies?.[ACCESS_COOKIE_NAME] || null,
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       ignoreExpiration: false,

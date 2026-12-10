@@ -112,8 +112,8 @@ Les modes **PayPal** (simulé) et **Paiement à la livraison** (+1,90 € de fra
 
 Le VPS (`vps-saniya`) héberge un reverse proxy **Traefik v3** avec certificats TLS automatiques **Let’s Encrypt** sur le réseau Docker `traefik-public`, et deux stacks isolées :
 
-- **Production** (`/opt/saniya/prod`, projet `saniya-prod`) : `SEED_DEMO=false` (catalogue réel + compte admin, aucune commande/client fictif).
-- **Staging** (`/opt/saniya/staging`, projet `saniya-staging`) : `SEED_DEMO=true` (données de démonstration, `X-Robots-Tag: noindex, nofollow`, interface web **Mailpit** exposée en HTTPS derrière BasicAuth).
+- **Production** (`/opt/saniya/prod`, projet `saniya-prod`) : `https://saniyabeauty.com` (`www.saniyabeauty.com`) et API `https://api.saniyabeauty.com`, `SEED_DEMO=false` (catalogue réel + compte admin, aucune commande/client fictif).
+- **Staging** (`/opt/saniya/staging`, projet `saniya-staging`) : `https://staging.saniyabeauty.com` et API `https://api.staging.saniyabeauty.com`, `SEED_DEMO=true` (données de démonstration, `X-Robots-Tag: noindex, nofollow`, interface web **Mailpit** exposée en HTTPS derrière BasicAuth).
 
 ### Commandes de déploiement
 

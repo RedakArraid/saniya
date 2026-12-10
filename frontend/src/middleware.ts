@@ -16,8 +16,9 @@ export function middleware(req: NextRequest) {
   const isAdminProtected = pathname === '/admin' || pathname.startsWith('/admin/');
 
   if (isCustomerProtected || isAdminProtected) {
-    const hasAccess = req.cookies.has('sb_access');
-    const hasRefresh = req.cookies.has('sb_refresh');
+    const suffix = process.env.COOKIE_SUFFIX || '';
+    const hasAccess = req.cookies.has(`sb_access${suffix}`);
+    const hasRefresh = req.cookies.has(`sb_refresh${suffix}`);
     if (!hasAccess && !hasRefresh) {
       const loginUrl = new URL('/compte/connexion', req.url);
       loginUrl.searchParams.set('next', pathname);

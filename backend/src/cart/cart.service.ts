@@ -9,7 +9,8 @@ import { Request, Response } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { AddCartItemDto, ApplyPromoDto, UpdateCartItemDto } from './dto/cart.dto';
 
-export const CART_COOKIE_NAME = 'cart_token';
+const COOKIE_SUFFIX = process.env.COOKIE_SUFFIX || '';
+export const CART_COOKIE_NAME = `cart_token${COOKIE_SUFFIX}`;
 const CART_COOKIE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
 export interface CartResponse {
@@ -43,11 +44,13 @@ export class CartService {
   constructor(private readonly prisma: PrismaService) {}
 
   private cookieOptions() {
+    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
     return {
       httpOnly: true,
       sameSite: 'lax' as const,
       path: '/',
       secure: process.env.APP_URL?.startsWith('https://') ?? false,
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
       maxAge: CART_COOKIE_MAX_AGE,
     };
   }
@@ -57,11 +60,13 @@ export class CartService {
   }
 
   clearCartCookie(res: Response) {
+    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
     res.clearCookie(CART_COOKIE_NAME, {
       httpOnly: true,
       sameSite: 'lax' as const,
       path: '/',
       secure: process.env.APP_URL?.startsWith('https://') ?? false,
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
     });
   }
 

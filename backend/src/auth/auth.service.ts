@@ -20,8 +20,9 @@ import {
   ResetPasswordDto,
 } from './dto/auth.dto';
 
-export const ACCESS_COOKIE_NAME = 'sb_access';
-export const REFRESH_COOKIE_NAME = 'sb_refresh';
+const COOKIE_SUFFIX = process.env.COOKIE_SUFFIX || '';
+export const ACCESS_COOKIE_NAME = `sb_access${COOKIE_SUFFIX}`;
+export const REFRESH_COOKIE_NAME = `sb_refresh${COOKIE_SUFFIX}`;
 const ACCESS_TTL_MS = 15 * 60 * 1000;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -41,11 +42,13 @@ export class AuthService {
 
   private baseCookieOptions() {
     const appUrl = this.config.get<string>('APP_URL') || '';
+    const cookieDomain = this.config.get<string>('COOKIE_DOMAIN') || undefined;
     return {
       httpOnly: true,
       sameSite: 'lax' as const,
       path: '/',
       secure: appUrl.startsWith('https://'),
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
     };
   }
 

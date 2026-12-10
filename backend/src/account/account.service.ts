@@ -197,8 +197,16 @@ export class AccountService {
       });
     });
 
-    res.clearCookie(ACCESS_COOKIE_NAME, { path: '/' });
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/' });
+    const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
+    const clearOpts = {
+      httpOnly: true,
+      sameSite: 'lax' as const,
+      path: '/',
+      secure: process.env.APP_URL?.startsWith('https://') ?? false,
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
+    };
+    res.clearCookie(ACCESS_COOKIE_NAME, clearOpts);
+    res.clearCookie(REFRESH_COOKIE_NAME, clearOpts);
     return { ok: true };
   }
 

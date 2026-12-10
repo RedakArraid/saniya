@@ -47,7 +47,7 @@ export class ContentService {
         "Livraison offerte dès 59 € d'achat en France",
       bannerRightText:
         settings?.bannerRightText ??
-        "Produits naturels | Beurres de Côte d'Ivoire",
+        'Soins naturels | Beurres végétaux purs',
       socialLinks: settings?.socialLinks ?? {},
     };
   }

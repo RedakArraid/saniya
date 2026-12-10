@@ -10,10 +10,10 @@ import { AfricaIcon } from '@/components/ui/AfricaIcon';
 export const metadata: Metadata = buildPageMetadata({
   title: 'À propos — Notre histoire & nos engagements',
   description:
-    'Découvrez l’histoire de Saniya Beauty, notre karité de Côte d’Ivoire issu de coopératives locales de femmes et nos valeurs éthiques.',
+    'Découvrez l’histoire de Saniya Beauty, nos beurres végétaux purs issus de coopératives locales de femmes et nos valeurs éthiques.',
   path: '/a-propos',
   image: '/images/shea-tree.png',
-  imageAlt: 'Arbre de karité en Côte d’Ivoire — Saniya Beauty',
+  imageAlt: 'Arbre de karité — Saniya Beauty',
 });
 
 export default function AProposPage() {
@@ -21,7 +21,7 @@ export default function AProposPage() {
     <SiteShell>
       <PageHero
         title="À propos de Saniya Beauty"
-        subtitle="Des soins naturels au karité de Côte d’Ivoire, pour révéler la beauté de votre peau et de vos cheveux."
+        subtitle="Des soins naturels au beurre de karité, pour révéler la beauté de votre peau et de vos cheveux."
         align="left"
       />
 
@@ -31,7 +31,7 @@ export default function AProposPage() {
           <div className="md:col-span-6">
             <img
               src="/images/shea-tree.png"
-              alt="Arbre de karité en Côte d'Ivoire"
+              alt="Arbre de karité naturel"
               className="aspect-[16/10] w-full rounded-2xl object-cover shadow-sm"
             />
           </div>
@@ -64,9 +64,9 @@ export default function AProposPage() {
             </div>
             <div className="flex flex-col items-center px-3">
               <AfricaIcon className="h-8 w-8 text-green-dark" />
-              <h3 className="mt-3 font-serif text-lg font-semibold text-brown">Local</h3>
+              <h3 className="mt-3 font-serif text-lg font-semibold text-brown">Savoir-faire</h3>
               <p className="mt-1 text-xs font-normal text-cocoa sm:text-sm">
-                Un karité de Côte d’Ivoire
+                Un karité pur &amp; authentique
               </p>
             </div>
             <div className="flex flex-col items-center px-3">
@@ -101,7 +101,7 @@ export default function AProposPage() {
           <div className="md:col-span-6">
             <img
               src="/images/shea-hands.png"
-              alt="Mains tenant des noix de karité en Côte d'Ivoire"
+              alt="Mains tenant des noix de karité"
               className="aspect-[16/10] w-full rounded-2xl object-cover shadow-sm"
             />
           </div>

@@ -23,7 +23,7 @@ export function Footer() {
               Saniya Beauty
             </Link>
             <p className="mt-2 text-xs leading-relaxed text-white/80">
-              Soins naturels au karité de Côte d’Ivoire
+              Soins naturels au beurre de karité
             </p>
             <div className="mt-4 flex items-center gap-2.5">
               <a

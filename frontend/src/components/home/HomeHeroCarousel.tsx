@@ -53,7 +53,7 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'pure',
     titlePrefix: 'L’authenticité du karité ',
-    titleEmphasis: 'de Côte d’Ivoire.',
+    titleEmphasis: '100 % pur.',
     subtitle:
       'Des beurres bruts 100 % naturels issus de coopératives locales, sans parfum ajouté, pour toute la famille.',
     ctaLabel: 'Découvrir la Gamme Pure',
@@ -114,7 +114,7 @@ export function HomeHeroCarousel() {
             <div className="flex flex-col items-center gap-1.5">
               <AfricaIcon className="h-6 w-6 text-brown/85" />
               <span className="text-[11px] font-medium leading-tight text-brown sm:text-xs">
-                Karité de Côte d’Ivoire
+                Karité pur &amp; naturel
               </span>
             </div>
             <div className="flex flex-col items-center gap-1.5">

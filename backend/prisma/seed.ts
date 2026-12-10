@@ -53,7 +53,7 @@ async function main() {
       contactHours: 'Du lundi au vendredi, de 9h à 18h',
       contactAddress: 'Saniya Beauty\nFrance',
       bannerLeftText: 'Livraison offerte dès 59 € d\'achat en France',
-      bannerRightText: 'Produits naturels | Beurres de Côte d\'Ivoire',
+      bannerRightText: 'Soins naturels | Beurres végétaux purs',
       socialLinks: {
         instagram: 'https://instagram.com/saniyabeauty',
         tiktok: 'https://tiktok.com/@saniyabeauty',
@@ -222,9 +222,9 @@ async function main() {
       labelTagline: 'Soin corporel',
       labelTarget: 'Peaux sèches à normales',
       shortDescription:
-        'Une chantilly aérienne au beurre de karité de Côte d\'Ivoire et au parfum gourmand de vanille.',
+        'Une chantilly aérienne au beurre de karité pur et au parfum gourmand de vanille.',
       description:
-        'Fouettée avec soin à partir de beurre de karité pur de Côte d\'Ivoire, cette chantilly corporelle fond instantanément au contact de la peau. Elle enveloppe le corps d\'un voile soyeux au parfum délicat de vanille sucrée tout en restaurant le film hydrolipidique.',
+        'Fouettée avec soin à partir de beurre de karité pur et non raffiné, cette chantilly corporelle fond instantanément au contact de la peau. Elle enveloppe le corps d\'un voile soyeux au parfum délicat de vanille sucrée tout en restaurant le film hydrolipidique.',
       benefits: [
         'Hydrate durablement sans film gras',
         'Adoucit les zones sèches (coudes, jambes, mains)',
@@ -251,7 +251,7 @@ async function main() {
         { url: '/images/editorial/vanille-sugar-lifestyle.png', alt: 'Application soin corporel Vanille Sugar' },
         { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/uploads/ingredients/vanille.png', alt: 'Gousses et fleur de vanille' },
-        { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité de Côte d\'Ivoire' },
+        { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité naturel' },
       ],
     },
     {
@@ -264,7 +264,7 @@ async function main() {
       shortDescription:
         'Un soin corporel velouté associant beurre de karité, huile de coco et notes fraîches de fraise.',
       description:
-        'Formulée pour transformer la routine quotidienne en un moment de plaisir, la Chantilly Karité Coco Fraise associe la richesse du karité de Côte d\'Ivoire à la douceur de l\'huile de noix de coco vierge. Sa texture mousseuse hydrate la peau en profondeur et lui laisse un toucher velouté.',
+        'Formulée pour transformer la routine quotidienne en un moment de plaisir, la Chantilly Karité Coco Fraise associe la richesse du karité pur à la douceur de l\'huile de noix de coco vierge. Sa texture mousseuse hydrate la peau en profondeur et lui laisse un toucher velouté.',
       benefits: [
         'Apporte souplesse et hydratation immédiate',
         'Nourrit grâce à l\'huile de coco vierge',
@@ -462,9 +462,9 @@ async function main() {
       labelTagline: 'Soin nourrissant',
       labelTarget: 'Peau et cheveux',
       shortDescription:
-        'Beurre de karité brut de Côte d\'Ivoire fouetté sans parfum ni additif, multi-usage.',
+        'Beurre de karité brut fouetté sans parfum ni additif, multi-usage.',
       description:
-        'Notre soin signature 100 % pur et naturel, sans parfum ajouté ni conservateur. Issu de coopératives de femmes en Côte d\'Ivoire, il est simplement fouetté pour obtenir une texture chantilly légère qui s\'applique aussi bien sur le visage, le corps que sur les cheveux.',
+        'Notre soin signature 100 % pur et naturel, sans parfum ajouté ni conservateur. Issu de coopératives locales de femmes et d\'un savoir-faire traditionnel, il est simplement fouetté pour obtenir une texture chantilly légère qui s\'applique aussi bien sur le visage, le corps que sur les cheveux.',
       benefits: [
         '100 % pur beurre de karité non raffiné',
         'Nourrit et répare les peaux les plus sèches',
@@ -490,7 +490,7 @@ async function main() {
       galleryExtras: [
         { url: '/images/editorial/collection-complete.png', alt: 'Collection Saniya Beauty' },
         { url: '/images/whipped-cream-texture.png', alt: 'Beurre de karité fouetté' },
-        { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité de Côte d\'Ivoire' },
+        { url: '/uploads/ingredients/karite.png', alt: 'Noix de karité naturel' },
         { url: '/images/shea-hands.png', alt: 'Récolte traditionnelle' },
       ],
     },
@@ -504,7 +504,7 @@ async function main() {
       shortDescription:
         'Synergie 100 % naturelle de beurre de mangue et beurre de karité sans parfum ajouté.',
       description:
-        'Un soin minimaliste et ultra-hydratant réunissant exclusivement deux beurres végétaux nobles : mangue sauvage et karité de Côte d\'Ivoire. Parfait pour restaurer l\'élasticité de la peau et assouplir la chevelure naturellement.',
+        'Un soin minimaliste et ultra-hydratant réunissant exclusivement deux beurres végétaux nobles : mangue sauvage et karité pur. Parfait pour restaurer l\'élasticité de la peau et assouplir la chevelure naturellement.',
       benefits: [
         'Formule courte à 2 ingrédients bruts',
         'Hydrate et assouplit peau et cheveux',
@@ -542,9 +542,9 @@ async function main() {
       labelTagline: 'Soin nourrissant et apaisant',
       labelTarget: 'Peau et cheveux',
       shortDescription:
-        'Beurre de cacao brut de Côte d\'Ivoire fouetté avec du karité pur, riche en antioxydants.',
+        'Beurre de cacao brut fouetté avec du karité pur, riche en antioxydants.',
       description:
-        'Alliant le cacao ivoirien naturellement riche en polyphénols et le beurre de karité pur, cette chantilly sans aucun ingrédient superflu nourrit, apaise et protège durablement la peau et les cheveux secs.',
+        'Alliant le cacao brut naturellement riche en polyphénols et le beurre de karité pur, cette chantilly sans aucun ingrédient superflu nourrit, apaise et protège durablement la peau et les cheveux secs.',
       benefits: [
         'Riche en antioxydants naturels',
         'Nourrit et apaise intensément',
@@ -554,7 +554,7 @@ async function main() {
       usage:
         'Chauffez une petite quantité dans la main et massez sur les zones sèches du corps ou les pointes des cheveux.',
       highlights: [
-        { icon: 'leaf', label: 'Cacao de Côte d\'Ivoire' },
+        { icon: 'leaf', label: 'Cacao brut naturel' },
         { icon: 'heart', label: 'Apaise & nourrit' },
         { icon: 'shield', label: 'Antioxydant' },
         { icon: 'sparkles', label: '100 % brut' },
@@ -1030,7 +1030,7 @@ async function main() {
         slug: 'chantilly-de-karite-pur',
         authorName: 'Awa C.',
         rating: 5,
-        comment: 'Karité authentique de Côte d\'Ivoire, texture fouettée beaucoup plus facile à appliquer qu\'un bloc dur.',
+        comment: 'Karité authentique et pur, texture fouettée beaucoup plus facile à appliquer qu\'un bloc dur.',
       },
       {
         slug: 'chantilly-de-karite-pur',
@@ -1278,7 +1278,7 @@ async function main() {
         ],
         tip: 'Pour une pénétration encore plus rapide, appliquez toujours votre chantilly juste après la sortie du bain ou de la douche.',
         summary:
-          'Des gestes simples préservent toute la richesse des beurres bruts de Côte d\'Ivoire.',
+          'Des gestes simples préservent toute la richesse de nos beurres végétaux bruts.',
         ctaLabel: 'Découvrir la Gamme Pure',
         ctaHref: '/boutique/pure',
       },
@@ -1402,7 +1402,7 @@ Les présentes Conditions Générales de Vente (CGV) régissent l'ensemble des v
 
 ## 2. Produits
 
-Saniya Beauty propose des soins capillaires et corporels naturels à base de beurres végétaux (karité, mangue, cacao) originaires de Côte d'Ivoire. Les caractéristiques essentielles de chaque soin sont présentées sur sa fiche produit.
+Saniya Beauty propose des soins capillaires et corporels naturels à base de beurres végétaux (karité, mangue, cacao). Les caractéristiques essentielles de chaque soin sont présentées sur sa fiche produit.
 
 ## 3. Prix et TVA
 
@@ -1453,7 +1453,7 @@ Vous pouvez à tout moment accéder à vos données, les exporter au format JSON
       title: 'Mentions légales',
       content: `## Éditeur du site
 
-**Saniya Beauty** — Boutique en ligne de soins cosmétiques naturels au beurre de karité et beurres végétaux de Côte d'Ivoire  
+**Saniya Beauty** — Boutique en ligne de soins cosmétiques naturels au beurre de karité et beurres végétaux purs  
 Exploitée en **Entreprise Individuelle** par **Massiratie Bamba** (responsable de la publication)  
 Adresse : 3 rue du Moulin Fossard, 95140 Garges-lès-Gonesse, France  
 E-mail : contact@saniyabeauty.com  

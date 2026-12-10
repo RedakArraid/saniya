@@ -20,7 +20,7 @@ const DEFAULT_BLOCKS = JSON.stringify(
     skinTypesTitle: 'Pour quels types de peau ?',
     skinTypes: [{ label: 'Peau sèche', text: 'nourrit en profondeur.' }],
     tip: 'Appliquez après la douche sur peau légèrement humide.',
-    summary: 'Un soin naturel au karité de Côte d’Ivoire.',
+    summary: 'Un soin naturel au beurre de karité.',
     ctaLabel: 'Découvrir la boutique',
     ctaHref: '/boutique',
   },

@@ -20,14 +20,14 @@ import { NewsletterBanner } from '@/components/ui/NewsletterBanner';
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+    absolute: `${SITE_NAME} — Soins naturels au beurre de karité`,
   },
   description: DEFAULT_DESCRIPTION,
   alternates: {
     canonical: toAbsoluteUrl('/'),
   },
   openGraph: {
-    title: `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+    title: `${SITE_NAME} — Soins naturels au beurre de karité`,
     description: DEFAULT_DESCRIPTION,
     url: toAbsoluteUrl('/'),
     siteName: SITE_NAME,
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: toAbsoluteUrl(DEFAULT_OG_IMAGE),
-        alt: `${SITE_NAME} — Chantillys de karité de Côte d’Ivoire`,
+        alt: `${SITE_NAME} — Chantillys de karité naturelles`,
       },
     ],
   },
@@ -134,18 +134,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Le Karité de Côte d'Ivoire + Nos Engagements */}
+      {/* Le Beurre de Karité Pur + Nos Engagements */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="grid items-center gap-6 overflow-hidden rounded-2xl border border-sage/50 bg-green-pale p-6 shadow-sm lg:grid-cols-12 lg:p-8">
           <div className="flex flex-col items-center gap-5 sm:flex-row lg:col-span-5 lg:border-r lg:border-sage/50 lg:pr-6">
             <img
               src="/images/karite-bowl-banner.png"
-              alt="Le Karité de Côte d'Ivoire"
+              alt="Beurre de karité pur"
               className="h-32 w-40 shrink-0 rounded-2xl object-cover shadow-sm"
             />
             <div>
               <h2 className="font-serif text-xl font-semibold leading-snug text-brown sm:text-2xl">
-                Le Karité de Côte d’Ivoire
+                Le Beurre de Karité Pur
               </h2>
               <p className="mt-2 text-xs font-normal leading-relaxed text-brown/90 sm:text-sm">
                 Un ingrédient d’exception, riche et naturel, issu d’un savoir-faire traditionnel.

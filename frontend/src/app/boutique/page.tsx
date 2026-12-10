@@ -12,7 +12,7 @@ import { ShopCatalogClient } from '@/components/shop/ShopCatalogClient';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Boutique — Chantillys de karité naturelles',
   description:
-    'Parcourez toutes nos chantillys de karité pour le corps et les cheveux ainsi que nos beurres bruts de Côte d’Ivoire.',
+    'Parcourez toutes nos chantillys de karité pour le corps et les cheveux ainsi que nos beurres végétaux purs.',
   path: '/boutique',
   image: '/images/editorial/collection-complete.png',
   imageAlt: 'Boutique Saniya Beauty — Chantillys de karité naturelles',

@@ -332,11 +332,11 @@ export function ShopCatalogClient({
           <div className="overflow-hidden rounded-2xl border border-border/80 bg-beige/55 p-5 text-center">
             <img
               src="/images/karite-bowl-banner.png"
-              alt="Le Karité de Côte d'Ivoire"
+              alt="Beurre de karité pur"
               className="mx-auto mb-4 h-36 w-full rounded-xl object-cover"
             />
             <h3 className="font-serif text-lg font-semibold leading-snug text-brown">
-              Le Karité de Côte d’Ivoire
+              Le Beurre de Karité Pur
             </h3>
             <p className="mt-2 text-xs font-normal leading-relaxed text-cocoa">
               Un ingrédient naturel et riche, au cœur de nos soins.

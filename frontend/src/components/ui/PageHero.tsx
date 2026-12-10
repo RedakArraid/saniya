@@ -72,7 +72,7 @@ export function PageHero({
             <div className="relative h-36 w-56 overflow-hidden rounded-2xl border border-border/80 shadow-sm lg:h-40 lg:w-64">
               <img
                 src={imageSrc}
-                alt="Beurre de karité naturel de Côte d'Ivoire"
+                alt="Beurre de karité naturel Saniya Beauty"
                 className="h-full w-full object-cover"
               />
             </div>

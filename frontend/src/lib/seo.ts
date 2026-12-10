@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const SITE_NAME = 'Saniya Beauty';
 export const DEFAULT_DESCRIPTION =
-  'Chantillys de karité onctueuses et soins naturels de Côte d’Ivoire pour nourrir, hydrater et sublimer votre peau et vos cheveux.';
+  'Chantillys de karité onctueuses et soins naturels pour nourrir, hydrater et sublimer votre peau et vos cheveux.';
 export const DEFAULT_OG_IMAGE = '/images/editorial/collection-complete.png';
 
 export function getSiteUrl(): string {
@@ -23,7 +23,7 @@ export function buildPageMetadata({
   description = DEFAULT_DESCRIPTION,
   path = '/',
   image = DEFAULT_OG_IMAGE,
-  imageAlt = `${SITE_NAME} — Soins naturels au karité de Côte d’Ivoire`,
+  imageAlt = `${SITE_NAME} — Soins naturels au beurre de karité`,
   type = 'website',
 }: {
   title: string;

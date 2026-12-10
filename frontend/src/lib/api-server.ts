@@ -16,7 +16,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
   contactHours: 'Du lundi au vendredi, de 9h à 18h',
   contactAddress: 'Saniya Beauty\nFrance',
   bannerLeftText: "Livraison offerte dès 59 € d'achat en France",
-  bannerRightText: "Produits naturels | Beurres de Côte d'Ivoire",
+  bannerRightText: 'Soins naturels | Beurres végétaux purs',
   socialLinks: {
     instagram: 'https://instagram.com/saniyabeauty',
     tiktok: 'https://tiktok.com/@saniyabeauty',

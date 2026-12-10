@@ -45,7 +45,7 @@ export class InvoiceService {
       doc
         .fontSize(10)
         .font('Helvetica')
-        .text('Soins naturels & beurres fouettés de Côte d\'Ivoire', 50, 56);
+        .text('Soins naturels & beurres végétaux fouettés', 50, 56);
 
       doc
         .fontSize(16)

@@ -6,7 +6,7 @@ export default function MentionsLegalesPage() {
     <StaticCmsPage
       slug="mentions-legales"
       fallbackTitle="Mentions légales"
-      fallbackContent="Saniya Beauty — Soins naturels au karité de Côte d'Ivoire."
+      fallbackContent="Saniya Beauty — Soins naturels au beurre de karité."
     />
   );
 }

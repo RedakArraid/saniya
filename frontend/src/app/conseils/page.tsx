@@ -14,7 +14,7 @@ import { NewsletterBanner } from '@/components/ui/NewsletterBanner';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Le Journal Beauté — Conseils & rituels au karité',
   description:
-    'Rituels naturels, conseils d’application et vertus du beurre de karité de Côte d’Ivoire pour la peau et les cheveux.',
+    'Rituels naturels, conseils d’application et vertus du beurre de karité pour la peau et les cheveux.',
   path: '/conseils',
   image: '/images/shea-tree.png',
   imageAlt: 'Le Journal Beauté Saniya Beauty',
@@ -33,7 +33,7 @@ export default async function ConseilsPage() {
     <SiteShell>
       <PageHero
         title="Le Journal Beauté"
-        subtitle="Rituels naturels, conseils d’application et vertus du karité de Côte d’Ivoire."
+        subtitle="Rituels naturels, conseils d’application et vertus du beurre de karité."
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <Breadcrumb items={[{ label: 'Conseils' }]} />

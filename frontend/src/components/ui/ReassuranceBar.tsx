@@ -10,7 +10,7 @@ export function ReassuranceBar({ variant = 5 }: { variant?: 4 | 5 }) {
     },
     {
       icon: <AfricaIcon className="h-7 w-7 text-brown/85" />,
-      label: "Karité de Côte d'Ivoire",
+      label: 'Beurres purs & non raffinés',
     },
     {
       icon: <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,
@@ -29,7 +29,7 @@ export function ReassuranceBar({ variant = 5 }: { variant?: 4 | 5 }) {
     },
     {
       icon: <AfricaIcon className="h-7 w-7 text-brown/85" />,
-      label: "Karité de Côte d'Ivoire",
+      label: 'Beurres purs & non raffinés',
     },
     {
       icon: <FlaskConical className="h-7 w-7 text-brown/85" strokeWidth={1.5} />,

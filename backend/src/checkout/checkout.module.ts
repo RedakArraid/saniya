@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
+import { BoxtalModule } from '../boxtal/boxtal.module';
 import { CartModule } from '../cart/cart.module';
 import { CheckoutController } from './checkout.controller';
 import { CheckoutService } from './checkout.service';
 
 @Module({
-  imports: [CartModule],
+  imports: [CartModule, BoxtalModule],
   controllers: [CheckoutController],
   providers: [CheckoutService],
   exports: [CheckoutService],

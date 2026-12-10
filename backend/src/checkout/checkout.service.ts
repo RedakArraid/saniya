@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { PaymentMethod, PromoType } from '@prisma/client';
 import { Request, Response } from 'express';
+import { BoxtalService } from '../boxtal/boxtal.service';
 import { CartService } from '../cart/cart.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CheckoutQuoteDto } from './dto/checkout.dto';
@@ -22,11 +23,19 @@ const CITY_BY_PREFIX: Record<string, string> = {
   '35': 'Rennes',
 };
 
+export interface RelaySearchInput {
+  postalCode?: string;
+  city?: string;
+  country?: string;
+  networks?: string[];
+}
+
 @Injectable()
 export class CheckoutService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cartService: CartService,
+    @Optional() private readonly boxtalService?: BoxtalService,
   ) {}
 
   async getShippingMethods() {
@@ -36,10 +45,22 @@ export class CheckoutService {
     });
   }
 
-  getRelayPoints(postalCodeRaw?: string) {
-    const postalCode = (postalCodeRaw || '75012').trim() || '75012';
+  async getRelayPoints(input?: string | RelaySearchInput) {
+    const params: RelaySearchInput =
+      typeof input === 'string' ? { postalCode: input } : input || {};
+
+    if (this.boxtalService?.isConfigured()) {
+      return this.boxtalService.searchParcelPoints({
+        postalCode: params.postalCode,
+        city: params.city,
+        countryIsoCode: params.country || 'FR',
+        networks: params.networks,
+      });
+    }
+
+    const postalCode = (params.postalCode || '75012').trim() || '75012';
     const prefix = postalCode.slice(0, 2);
-    const city = CITY_BY_PREFIX[prefix] || 'Centre-Ville';
+    const city = params.city?.trim() || CITY_BY_PREFIX[prefix] || 'Centre-Ville';
     const seedNum = postalCode
       .split('')
       .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
@@ -47,36 +68,53 @@ export class CheckoutService {
     const templates = [
       {
         suffix: '01',
-        name: 'Relais PickUp — Tabac Presse du Marché',
+        network: 'COLI_NETWORK',
+        carrierLabel: 'Colissimo',
+        name: 'La Poste / PickUp — Tabac Presse du Marché',
         street: `${(seedNum % 40) + 12} Rue de la République`,
         hours: 'Lun-Sam : 08h30 - 19h30',
       },
       {
         suffix: '02',
+        network: 'MONR_NETWORK',
+        carrierLabel: 'Mondial Relay',
         name: 'Mondial Relay — Épicerie Bio Nature',
         street: `${(seedNum % 30) + 5} Avenue Jean Jaurès`,
         hours: 'Mar-Dim : 09h00 - 20h00',
       },
       {
         suffix: '03',
+        network: 'SOGP_NETWORK',
+        carrierLabel: 'Relais Colis',
         name: 'Relais Colis — Pressing Central',
         street: `${(seedNum % 50) + 22} Boulevard Voltaire`,
         hours: 'Lun-Sam : 09h00 - 19h00',
       },
       {
         suffix: '04',
-        name: 'Chronopost PickUp — Librairie des Arts',
+        network: 'CHRP_NETWORK',
+        carrierLabel: 'Chronopost',
+        name: 'Chronopost Shop2Shop — Librairie des Arts',
         street: `${(seedNum % 25) + 3} Place du Palais`,
         hours: 'Lun-Sam : 09h30 - 18h30',
       },
     ];
 
-    return templates.map((t) => ({
+    const filtered =
+      params.networks && params.networks.length > 0
+        ? templates.filter((t) => params.networks!.includes(t.network))
+        : templates;
+
+    return filtered.map((t) => ({
       id: `relay-${postalCode}-${t.suffix}`,
+      code: `relay-${postalCode}-${t.suffix}`,
       name: t.name,
       address: t.street,
       postalCode,
       city,
+      country: (params.country || 'FR').toUpperCase(),
+      network: t.network,
+      carrierLabel: t.carrierLabel,
       hours: t.hours,
     }));
   }

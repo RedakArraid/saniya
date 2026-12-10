@@ -2,11 +2,27 @@
 
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, RotateCcw, Search, X } from 'lucide-react';
+import {
+  Download,
+  ExternalLink,
+  Eye,
+  Package,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Truck,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '@/lib/api-client';
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, formatDate, formatPrice } from '@/lib/format';
-import type { OrderDetail, OrderStatus, OrderSummary, PaginatedResponse } from '@/lib/types';
+import type {
+  BoxtalStatus,
+  OrderDetail,
+  OrderStatus,
+  OrderSummary,
+  PaginatedResponse,
+} from '@/lib/types';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 
@@ -30,6 +46,21 @@ export default function AdminCommandesPage() {
   const [trackingNumber, setTrackingNumber] = useState('');
   const [note, setNote] = useState('');
   const [updating, setUpdating] = useState(false);
+
+  // Boxtal state
+  const [boxtalOfferCode, setBoxtalOfferCode] = useState('POFR-ColissimoAccess');
+  const [boxtalWeightKg, setBoxtalWeightKg] = useState('0.5');
+  const [boxtalLengthCm, setBoxtalLengthCm] = useState('22');
+  const [boxtalWidthCm, setBoxtalWidthCm] = useState('16');
+  const [boxtalHeightCm, setBoxtalHeightCm] = useState('10');
+  const [boxtalLabelType, setBoxtalLabelType] = useState<'PDF_A4' | 'PDF_10x15'>('PDF_A4');
+  const [boxtalBusy, setBoxtalBusy] = useState(false);
+
+  const boxtalStatusQuery = useQuery({
+    queryKey: ['admin-boxtal-status'],
+    queryFn: () => apiClient.get<BoxtalStatus>('/api/admin/boxtal/status'),
+    staleTime: 60_000,
+  });
 
   const ordersQuery = useQuery({
     queryKey: ['admin-orders', statusFilter, q, page],
@@ -62,8 +93,99 @@ export default function AdminCommandesPage() {
       );
       setNextStatus(detail.status);
       setTrackingNumber(detail.trackingNumber || '');
+
+      const networkToOffer: Record<string, string> = {
+        MONR_NETWORK: 'MONR-CpourToi',
+        COLI_NETWORK: 'POFR-ColissimoPointRetrait',
+        POFR_NETWORK: 'POFR-ColissimoPointRetrait',
+        CHRP_NETWORK: 'CHRP-Chrono2ShopDirect',
+        SOGP_NETWORK: 'SOGP-RelaisColis',
+      };
+      if (detail.boxtalOfferCode) {
+        setBoxtalOfferCode(detail.boxtalOfferCode);
+      } else if (detail.shippingMethodCode === 'RELAY') {
+        const net = detail.relayPoint?.network || '';
+        setBoxtalOfferCode(networkToOffer[net] || 'MONR-CpourToi');
+      } else {
+        setBoxtalOfferCode('POFR-ColissimoAccess');
+      }
+
+      const qty = detail.items.reduce((acc, it) => acc + it.quantity, 0);
+      setBoxtalWeightKg(Math.max(0.3, 0.15 + qty * 0.28).toFixed(2));
     } catch {
       // handled by query
+    }
+  };
+
+  const handleCreateBoxtalShipment = async () => {
+    if (!selectedOrderNumber) return;
+    setBoxtalBusy(true);
+    try {
+      const updated = await apiClient.post<OrderDetail>(
+        `/api/admin/orders/${encodeURIComponent(selectedOrderNumber)}/boxtal/shipment`,
+        {
+          shippingOfferCode: boxtalOfferCode.trim(),
+          weightKg: Number(boxtalWeightKg) || 0.5,
+          lengthCm: Number(boxtalLengthCm) || 22,
+          widthCm: Number(boxtalWidthCm) || 16,
+          heightCm: Number(boxtalHeightCm) || 10,
+          labelType: boxtalLabelType,
+        },
+      );
+      toast.success(`Expédition Boxtal créée (${updated.boxtalOrderId}).`);
+      setNextStatus(updated.status);
+      setTrackingNumber(updated.trackingNumber || '');
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+      await queryClient.invalidateQueries({
+        queryKey: ['admin-order-detail', selectedOrderNumber],
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de la création Boxtal.');
+    } finally {
+      setBoxtalBusy(false);
+    }
+  };
+
+  const handleSyncBoxtal = async () => {
+    if (!selectedOrderNumber) return;
+    setBoxtalBusy(true);
+    try {
+      const updated = await apiClient.post<OrderDetail>(
+        `/api/admin/orders/${encodeURIComponent(selectedOrderNumber)}/boxtal/sync`,
+      );
+      toast.success('Suivi Boxtal actualisé.');
+      setNextStatus(updated.status);
+      setTrackingNumber(updated.trackingNumber || '');
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+      await queryClient.invalidateQueries({
+        queryKey: ['admin-order-detail', selectedOrderNumber],
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erreur lors de la synchronisation Boxtal.');
+    } finally {
+      setBoxtalBusy(false);
+    }
+  };
+
+  const handleOpenBoxtalLabel = async () => {
+    if (!selectedOrderNumber) return;
+    setBoxtalBusy(true);
+    try {
+      const res = await apiClient.get<{ labelUrl?: string | null }>(
+        `/api/admin/orders/${encodeURIComponent(selectedOrderNumber)}/boxtal/label`,
+      );
+      if (res.labelUrl) {
+        window.open(res.labelUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        toast.info("L'étiquette PDF est en cours de génération par Boxtal. Réessayez dans quelques secondes.");
+      }
+      await queryClient.invalidateQueries({
+        queryKey: ['admin-order-detail', selectedOrderNumber],
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Impossible de récupérer l'étiquette.");
+    } finally {
+      setBoxtalBusy(false);
     }
   };
 
@@ -286,6 +408,220 @@ export default function AdminCommandesPage() {
                       </span>
                     </div>
                   ))}
+                </div>
+
+                {detail.relayPoint && (
+                  <div className="rounded-xl border border-border/80 bg-beige/40 p-3.5 text-xs text-brown">
+                    <p className="font-semibold">
+                      Point relais sélectionné
+                      {detail.relayPoint.carrierLabel ? ` (${detail.relayPoint.carrierLabel})` : ''}
+                    </p>
+                    <p className="mt-1 font-medium">
+                      {detail.relayPoint.name}
+                      {detail.relayPoint.code ? ` — Code : ${detail.relayPoint.code}` : ''}
+                    </p>
+                    <p className="text-cocoa">
+                      {detail.relayPoint.address}, {detail.relayPoint.postalCode}{' '}
+                      {detail.relayPoint.city}
+                    </p>
+                  </div>
+                )}
+
+                {/* Encart Expédition Boxtal */}
+                <div className="space-y-3 rounded-xl border border-sage/60 bg-green-pale/45 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Truck className="h-4 w-4 text-green-dark" strokeWidth={1.5} />
+                      <h3 className="font-serif text-base font-semibold text-brown">
+                        Expédition Boxtal
+                      </h3>
+                    </div>
+                    {boxtalStatusQuery.data && (
+                      <span className="rounded-full border border-border bg-offwhite px-2.5 py-0.5 text-[11px] font-medium text-brown">
+                        {boxtalStatusQuery.data.configured
+                          ? boxtalStatusQuery.data.env === 'prod'
+                            ? 'Boxtal Production'
+                            : 'Boxtal Test'
+                          : 'Non configuré'}
+                      </span>
+                    )}
+                  </div>
+
+                  {detail.boxtalOrderId ? (
+                    <div className="space-y-2.5">
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div>
+                          <span className="text-cocoa">Référence Boxtal :</span>{' '}
+                          <strong className="text-brown">{detail.boxtalOrderId}</strong>
+                        </div>
+                        <div>
+                          <span className="text-cocoa">Offre :</span>{' '}
+                          <strong className="text-brown">{detail.boxtalOfferCode || '—'}</strong>
+                        </div>
+                        <div>
+                          <span className="text-cocoa">Statut suivi :</span>{' '}
+                          <strong className="text-brown">
+                            {detail.boxtalTrackingStatus || 'ANNOUNCED'}
+                          </strong>
+                        </div>
+                        <div>
+                          <span className="text-cocoa">N° de suivi :</span>{' '}
+                          {detail.boxtalTrackingUrl && detail.trackingNumber ? (
+                            <a
+                              href={detail.boxtalTrackingUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-green-dark underline"
+                            >
+                              <span>{detail.trackingNumber}</span>
+                              <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
+                            </a>
+                          ) : (
+                            <strong className="text-brown">
+                              {detail.trackingNumber || 'En attente'}
+                            </strong>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={handleOpenBoxtalLabel}
+                          disabled={boxtalBusy}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-green px-3.5 py-2 text-xs font-medium text-white hover:bg-green-dark disabled:opacity-60"
+                        >
+                          <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>Télécharger l&apos;étiquette PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSyncBoxtal}
+                          disabled={boxtalBusy}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-offwhite px-3.5 py-2 text-xs font-medium text-brown hover:bg-beige disabled:opacity-60"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                          <span>Actualiser le suivi</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {boxtalStatusQuery.data &&
+                        (!boxtalStatusQuery.data.configured ||
+                          !boxtalStatusQuery.data.senderConfigured) && (
+                          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                            {!boxtalStatusQuery.data.configured
+                              ? 'Renseignez vos clés Boxtal sur le serveur (`saniya-boxtal prod`) pour générer des étiquettes.'
+                              : `Adresse expéditeur incomplète sur le serveur (${boxtalStatusQuery.data.missingSenderVars.join(', ')}).`}
+                          </p>
+                        )}
+
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        <div className="sm:col-span-2">
+                          <label className="block text-[11px] font-semibold text-brown">
+                            Offre transporteur Boxtal
+                          </label>
+                          <select
+                            value={boxtalOfferCode}
+                            onChange={(e) => setBoxtalOfferCode(e.target.value)}
+                            className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-1.5 text-xs text-brown"
+                          >
+                            {(boxtalStatusQuery.data?.offers ?? []).map((off) => (
+                              <option key={off.code} value={off.code}>
+                                {off.label} ({off.code})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-brown">
+                            Poids colis (kg)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.05"
+                            min="0.1"
+                            value={boxtalWeightKg}
+                            onChange={(e) => setBoxtalWeightKg(e.target.value)}
+                            className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-1.5 text-xs text-brown"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-brown">
+                            Format étiquette
+                          </label>
+                          <select
+                            value={boxtalLabelType}
+                            onChange={(e) =>
+                              setBoxtalLabelType(e.target.value as 'PDF_A4' | 'PDF_10x15')
+                            }
+                            className="mt-1 w-full rounded-lg border border-border bg-offwhite px-3 py-1.5 text-xs text-brown"
+                          >
+                            <option value="PDF_A4">PDF A4</option>
+                            <option value="PDF_10x15">PDF Thermique 10×15</option>
+                          </select>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-brown">
+                              Long. (cm)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={boxtalLengthCm}
+                              onChange={(e) => setBoxtalLengthCm(e.target.value)}
+                              className="mt-1 w-full rounded-lg border border-border bg-offwhite px-2.5 py-1.5 text-xs text-brown"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-brown">
+                              Larg. (cm)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={boxtalWidthCm}
+                              onChange={(e) => setBoxtalWidthCm(e.target.value)}
+                              className="mt-1 w-full rounded-lg border border-border bg-offwhite px-2.5 py-1.5 text-xs text-brown"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-brown">
+                              Haut. (cm)
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={boxtalHeightCm}
+                              onChange={(e) => setBoxtalHeightCm(e.target.value)}
+                              className="mt-1 w-full rounded-lg border border-border bg-offwhite px-2.5 py-1.5 text-xs text-brown"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleCreateBoxtalShipment}
+                        disabled={
+                          boxtalBusy ||
+                          !boxtalStatusQuery.data?.configured ||
+                          !boxtalStatusQuery.data?.senderConfigured
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-brown px-4 py-2 text-xs font-medium text-white hover:bg-brown-dark disabled:opacity-50"
+                      >
+                        <Package className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        <span>
+                          {boxtalBusy ? 'Création en cours...' : "Créer l'expédition Boxtal"}
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <form onSubmit={handleUpdateStatus} className="space-y-3 border-t border-border pt-4">

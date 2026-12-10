@@ -7,6 +7,7 @@ import { join } from 'path';
 import { AccountModule } from './account/account.module';
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { BoxtalModule } from './boxtal/boxtal.module';
 import { CartModule } from './cart/cart.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { CheckoutModule } from './checkout/checkout.module';
@@ -42,6 +43,7 @@ import { SearchModule } from './search/search.module';
     PrismaModule,
     MailModule,
     AuthModule,
+    BoxtalModule,
     CatalogModule,
     ReviewsModule,
     SearchModule,

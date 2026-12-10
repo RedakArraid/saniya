@@ -331,6 +331,11 @@ model Order {
   codFeeCents           Int           @default(0)
   totalCents            Int
   trackingNumber        String?
+  boxtalOrderId         String?       @unique
+  boxtalOfferCode       String?
+  boxtalLabelUrl        String?
+  boxtalTrackingUrl     String?
+  boxtalTrackingStatus  String?
   stripePaymentIntentId String?       @unique
   paypalOrderId         String?       @unique
   guestAccessToken      String        @unique

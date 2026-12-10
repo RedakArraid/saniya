@@ -145,3 +145,14 @@ Les fichiers de référence se trouvent dans [`docker-compose.vps.yml`](./docker
 - **Webhooks Stripe** (événements `payment_intent.succeeded` et `payment_intent.payment_failed`) :
   - Production : `https://api.saniyabeauty.com/api/payments/stripe/webhook`
   - Staging : `https://api.staging.saniyabeauty.com/api/payments/stripe/webhook`
+
+### Activer Boxtal API v3 (Points Relais & Étiquettes)
+
+- **Commande interactive** sur le VPS (`ssh vps-saniya`) :
+  ```bash
+  saniya-boxtal prod
+  saniya-boxtal staging
+  ```
+- **Webhooks Boxtal** (`DOCUMENT_CREATED` et `TRACKING_CHANGED`) :
+  - Production : `https://api.saniyabeauty.com/api/boxtal/webhook`
+  - Staging : `https://api.staging.saniyabeauty.com/api/boxtal/webhook`

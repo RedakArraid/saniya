@@ -114,6 +114,7 @@ export default function CommandePage() {
   // Delivery & Payment
   const [shippingMethodCode, setShippingMethodCode] = useState('HOME');
   const [relaySearchCp, setRelaySearchCp] = useState('');
+  const [relayNetworkFilter, setRelayNetworkFilter] = useState('');
   const [relayPoints, setRelayPoints] = useState<RelayPoint[]>([]);
   const [selectedRelay, setSelectedRelay] = useState<RelayPoint | null>(null);
   const [loadingRelays, setLoadingRelays] = useState(false);
@@ -206,20 +207,33 @@ export default function CommandePage() {
     { code: 'RELAY', name: 'Point relais', delay: '2 à 4 jours ouvrés', priceCents: 390 },
   ];
 
-  const handleFetchRelays = async () => {
-    const cp = (relaySearchCp || postalCode).trim();
+  const RELAY_CARRIER_FILTERS = [
+    { code: '', label: 'Tous' },
+    { code: 'MONR_NETWORK', label: 'Mondial Relay' },
+    { code: 'COLI_NETWORK', label: 'Colissimo' },
+    { code: 'CHRP_NETWORK', label: 'Chronopost' },
+    { code: 'SOGP_NETWORK', label: 'Relais Colis' },
+  ];
+
+  const loadRelayPoints = async (cpRaw: string, networkFilter = relayNetworkFilter) => {
+    const cp = cpRaw.trim();
     if (!cp) {
       toast.error('Veuillez saisir un code postal.');
       return;
     }
     setLoadingRelays(true);
     try {
-      const pts = await apiClient.get<RelayPoint[]>(
-        `/api/relay-points?postalCode=${encodeURIComponent(cp)}`,
-      );
+      const qs = new URLSearchParams({ postalCode: cp, country });
+      if (city.trim()) qs.set('city', city.trim());
+      if (networkFilter) qs.set('networks', networkFilter);
+
+      const pts = await apiClient.get<RelayPoint[]>(`/api/relay-points?${qs.toString()}`);
       setRelayPoints(pts);
       if (pts.length > 0) setSelectedRelay(pts[0]);
-      else toast.info('Aucun point relais trouvé pour ce code postal.');
+      else {
+        setSelectedRelay(null);
+        toast.info('Aucun point relais trouvé pour ce code postal.');
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la recherche de points relais.');
     } finally {
@@ -227,18 +241,22 @@ export default function CommandePage() {
     }
   };
 
+  const handleFetchRelays = () => loadRelayPoints(relaySearchCp || postalCode, relayNetworkFilter);
+
   useEffect(() => {
     if (shippingMethodCode === 'RELAY' && postalCode.length >= 4 && relayPoints.length === 0) {
       setRelaySearchCp(postalCode);
+      const qs = new URLSearchParams({ postalCode, country });
+      if (city.trim()) qs.set('city', city.trim());
       apiClient
-        .get<RelayPoint[]>(`/api/relay-points?postalCode=${encodeURIComponent(postalCode)}`)
+        .get<RelayPoint[]>(`/api/relay-points?${qs.toString()}`)
         .then((pts) => {
           setRelayPoints(pts);
           if (pts.length > 0) setSelectedRelay(pts[0]);
         })
         .catch(() => {});
     }
-  }, [shippingMethodCode, postalCode, relayPoints.length]);
+  }, [shippingMethodCode, postalCode, city, country, relayPoints.length]);
 
   const stripePromise = useMemo(() => {
     if (settings.paymentMode === 'stripe' && settings.stripePublishableKey) {
@@ -715,34 +733,78 @@ export default function CommandePage() {
                       </button>
                     </div>
                     {relayPoints.length > 0 && (
-                      <div className="mt-3 space-y-2">
-                        {relayPoints.map((pt) => (
-                          <label
-                            key={pt.id}
-                            className={cn(
-                              'flex cursor-pointer items-start gap-2.5 rounded-lg border p-2.5 text-xs',
-                              selectedRelay?.id === pt.id
-                                ? 'border-green bg-green-pale/60'
-                                : 'border-border/70',
-                            )}
-                          >
-                            <input
-                              type="radio"
-                              name="relayPoint"
-                              checked={selectedRelay?.id === pt.id}
-                              onChange={() => setSelectedRelay(pt)}
-                              className="mt-0.5 accent-green"
-                            />
-                            <div>
-                              <p className="font-semibold text-brown">{pt.name}</p>
-                              <p className="text-cocoa">
-                                {pt.address}, {pt.postalCode} {pt.city}
-                              </p>
-                              {pt.hours && <p className="text-cocoa/80">{pt.hours}</p>}
-                            </div>
-                          </label>
-                        ))}
-                      </div>
+                      <>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {RELAY_CARRIER_FILTERS.map((f) => (
+                            <button
+                              key={f.code || 'ALL'}
+                              type="button"
+                              onClick={() => {
+                                setRelayNetworkFilter(f.code);
+                                const targetCp = (relaySearchCp || postalCode).trim();
+                                if (targetCp) loadRelayPoints(targetCp, f.code);
+                              }}
+                              className={cn(
+                                'rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
+                                relayNetworkFilter === f.code
+                                  ? 'border-green bg-green text-white'
+                                  : 'border-border bg-cream/60 text-brown hover:border-green',
+                              )}
+                            >
+                              {f.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
+                          {relayPoints.map((pt) => {
+                            const distLabel =
+                              typeof pt.distanceMeters === 'number'
+                                ? pt.distanceMeters < 1000
+                                  ? `à ${pt.distanceMeters} m`
+                                  : `à ${(pt.distanceMeters / 1000).toFixed(1).replace('.', ',')} km`
+                                : null;
+                            return (
+                              <label
+                                key={pt.id}
+                                className={cn(
+                                  'flex cursor-pointer items-start gap-2.5 rounded-lg border p-2.5 text-xs',
+                                  selectedRelay?.id === pt.id
+                                    ? 'border-green bg-green-pale/60'
+                                    : 'border-border/70',
+                                )}
+                              >
+                                <input
+                                  type="radio"
+                                  name="relayPoint"
+                                  checked={selectedRelay?.id === pt.id}
+                                  onChange={() => setSelectedRelay(pt)}
+                                  className="mt-0.5 accent-green"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {pt.carrierLabel && (
+                                      <span className="rounded bg-beige px-1.5 py-0.5 text-[10px] font-semibold text-brown">
+                                        {pt.carrierLabel}
+                                      </span>
+                                    )}
+                                    <span className="font-semibold text-brown">{pt.name}</span>
+                                    {distLabel && (
+                                      <span className="ml-auto text-[11px] text-cocoa">
+                                        {distLabel}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="mt-0.5 text-cocoa">
+                                    {pt.address}, {pt.postalCode} {pt.city}
+                                  </p>
+                                  {pt.hours && <p className="text-cocoa/80">{pt.hours}</p>}
+                                </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </>
                     )}
                   </div>
                 )}

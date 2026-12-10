@@ -198,10 +198,17 @@ export interface Address extends ShippingAddress {
 
 export interface RelayPoint {
   id: string;
+  code?: string;
   name: string;
   address: string;
   postalCode: string;
   city: string;
+  country?: string;
+  network?: string;
+  carrierLabel?: string;
+  distanceMeters?: number;
+  latitude?: number;
+  longitude?: number;
   hours?: string;
 }
 
@@ -253,11 +260,33 @@ export interface OrderDetail extends OrderSummary {
   relayPoint?: RelayPoint | null;
   promoCode?: string | null;
   trackingNumber?: string | null;
+  boxtalOrderId?: string | null;
+  boxtalOfferCode?: string | null;
+  boxtalLabelUrl?: string | null;
+  boxtalTrackingUrl?: string | null;
+  boxtalTrackingStatus?: string | null;
   paidAt?: string | null;
   shippedAt?: string | null;
   deliveredAt?: string | null;
   statusHistory: OrderStatusHistoryItem[];
   guestAccessToken?: string;
+}
+
+export interface BoxtalOfferPreset {
+  code: string;
+  label: string;
+  deliveryType: 'RELAY' | 'HOME';
+  carrier: string;
+}
+
+export interface BoxtalStatus {
+  configured: boolean;
+  env: 'prod' | 'test';
+  baseUrl: string;
+  senderConfigured: boolean;
+  missingSenderVars: string[];
+  webhookConfigured: boolean;
+  offers: BoxtalOfferPreset[];
 }
 
 export interface CreateOrderResponse {

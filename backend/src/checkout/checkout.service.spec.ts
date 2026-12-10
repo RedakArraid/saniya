@@ -26,9 +26,9 @@ describe('CheckoutService', () => {
     service = new CheckoutService(prismaMock, {} as any);
   });
 
-  it('generates deterministic relay points for a postal code', () => {
-    const pts1 = service.getRelayPoints('75012');
-    const pts2 = service.getRelayPoints('75012');
+  it('generates deterministic relay points for a postal code', async () => {
+    const pts1 = await service.getRelayPoints('75012');
+    const pts2 = await service.getRelayPoints('75012');
     expect(pts1).toHaveLength(4);
     expect(pts1).toEqual(pts2);
     expect(pts1[0].city).toBe('Paris');

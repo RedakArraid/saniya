@@ -26,8 +26,24 @@ export class CheckoutController {
   }
 
   @Get('relay-points')
-  getRelayPoints(@Query('postalCode') postalCode?: string) {
-    return this.checkoutService.getRelayPoints(postalCode);
+  getRelayPoints(
+    @Query('postalCode') postalCode?: string,
+    @Query('city') city?: string,
+    @Query('country') country?: string,
+    @Query('networks') networks?: string,
+  ) {
+    const networkList = networks
+      ? networks
+          .split(',')
+          .map((n) => n.trim())
+          .filter(Boolean)
+      : undefined;
+    return this.checkoutService.getRelayPoints({
+      postalCode,
+      city,
+      country,
+      networks: networkList,
+    });
   }
 
   @Post('checkout/quote')

@@ -21,12 +21,22 @@ import { AddCartItemDto, ApplyPromoDto, UpdateCartItemDto } from './dto/cart.dto
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
+  private applyNoCacheHeaders(res: Response) {
+    res.setHeader(
+      'Cache-Control',
+      'no-store, no-cache, must-revalidate, private',
+    );
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Vary', 'Origin, Cookie, X-Cart-Token');
+  }
+
   @Get()
   getCart(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.getCart(req, res, user?.id);
   }
 
@@ -37,6 +47,7 @@ export class CartController {
     @Body() dto: AddCartItemDto,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.addItem(req, res, dto, user?.id);
   }
 
@@ -48,6 +59,7 @@ export class CartController {
     @Body() dto: UpdateCartItemDto,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.updateItem(req, res, productId, dto, user?.id);
   }
 
@@ -58,6 +70,7 @@ export class CartController {
     @Param('productId') productId: string,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.removeItem(req, res, productId, user?.id);
   }
 
@@ -67,6 +80,7 @@ export class CartController {
     @Res({ passthrough: true }) res: Response,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.clearCart(req, res, user?.id);
   }
 
@@ -77,6 +91,7 @@ export class CartController {
     @Body() dto: ApplyPromoDto,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.applyPromo(req, res, dto, user?.id);
   }
 
@@ -86,6 +101,7 @@ export class CartController {
     @Res({ passthrough: true }) res: Response,
     @CurrentUser() user?: AuthUser,
   ) {
+    this.applyNoCacheHeaders(res);
     return this.cartService.removePromo(req, res, user?.id);
   }
 }

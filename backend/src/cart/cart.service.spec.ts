@@ -153,4 +153,62 @@ describe('CartService', () => {
       service.addItem(req, res, { productId: 'p1', quantity: 2 }),
     ).rejects.toThrow(BadRequestException);
   });
+
+  it('resolves guest cart from X-Cart-Token fallback header and refreshes cookie', async () => {
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-fallback',
+      userId: null,
+      anonymousToken: 'tok-from-header',
+      promoCode: null,
+      items: [],
+    });
+
+    const req = {
+      cookies: {},
+      headers: { 'x-cart-token': 'tok-from-header' },
+    } as any;
+    const res = { cookie: jest.fn(), clearCookie: jest.fn() } as any;
+
+    const cart = await service.getCart(req, res);
+    expect(prismaMock.cart.findUnique).toHaveBeenCalledWith({
+      where: { anonymousToken: 'tok-from-header' },
+    });
+    expect(res.cookie).toHaveBeenCalledWith(
+      'cart_token',
+      'tok-from-header',
+      expect.objectContaining({ httpOnly: true, path: '/' }),
+    );
+    expect(cart.cartToken).toBe('tok-from-header');
+  });
+
+  it('checks all duplicate cart_token values from raw Cookie header', async () => {
+    const foundCart = {
+      id: 'cart-second-cookie',
+      userId: null,
+      anonymousToken: 'new-domain-tok',
+      promoCode: null,
+      items: [],
+    };
+    prismaMock.cart.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(foundCart)
+      .mockResolvedValueOnce(foundCart);
+
+    const req = {
+      cookies: { cart_token: 'stale-host-tok' },
+      headers: {
+        cookie: 'cart_token=stale-host-tok; cart_token=new-domain-tok',
+      },
+    } as any;
+    const res = { cookie: jest.fn(), clearCookie: jest.fn() } as any;
+
+    const cart = await service.getCart(req, res);
+    expect(prismaMock.cart.findUnique).toHaveBeenNthCalledWith(1, {
+      where: { anonymousToken: 'stale-host-tok' },
+    });
+    expect(prismaMock.cart.findUnique).toHaveBeenNthCalledWith(2, {
+      where: { anonymousToken: 'new-domain-tok' },
+    });
+    expect(cart.cartToken).toBe('new-domain-tok');
+  });
 });

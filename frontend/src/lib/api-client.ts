@@ -32,6 +32,44 @@ function extractErrorMessage(payload: Partial<ApiErrorPayload> | null, fallbackS
 }
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+const GUEST_CART_TOKEN_KEY = 'saniya_cart_token';
+
+const NO_STORE_PREFIXES = [
+  '/api/cart',
+  '/api/auth',
+  '/api/checkout',
+  '/api/orders',
+  '/api/me',
+  '/api/favorites',
+];
+
+export function readGuestCartToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.localStorage.getItem(GUEST_CART_TOKEN_KEY);
+    return val && val.trim() ? val.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeGuestCartToken(token: string): void {
+  if (typeof window === 'undefined' || !token) return;
+  try {
+    window.localStorage.setItem(GUEST_CART_TOKEN_KEY, token);
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function clearGuestCartToken(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(GUEST_CART_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 let refreshPromise: Promise<boolean> | null = null;
 
@@ -40,6 +78,7 @@ async function tryRefreshSession(): Promise<boolean> {
     refreshPromise = fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
+      cache: 'no-store',
     })
       .then((res) => res.ok)
       .catch(() => false)
@@ -56,10 +95,18 @@ async function request<T>(
   retryOn401 = true,
 ): Promise<T> {
   const normalizedPath = path.startsWith('/api') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
+  const pathWithoutQuery = normalizedPath.split('?')[0];
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const shouldBypassCache = NO_STORE_PREFIXES.some(
+    (prefix) => pathWithoutQuery === prefix || pathWithoutQuery.startsWith(`${prefix}/`),
+  );
+  const guestCartToken = readGuestCartToken();
 
   const headers: HeadersInit = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(guestCartToken && !pathWithoutQuery.includes('/auth/refresh')
+      ? { 'X-Cart-Token': guestCartToken }
+      : {}),
     ...(options.headers || {}),
   };
 
@@ -67,6 +114,7 @@ async function request<T>(
     ...options,
     headers,
     credentials: 'include',
+    ...(shouldBypassCache && !options.cache ? { cache: 'no-store' as RequestCache } : {}),
   });
 
   if (

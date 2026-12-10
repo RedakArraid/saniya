@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
 import { Request, Response } from 'express';
-import { CART_COOKIE_NAME, CartService } from '../cart/cart.service';
+import { CartService } from '../cart/cart.service';
 import { serializeUser } from '../common/utils/serializers';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -132,8 +132,9 @@ export class AuthService {
       });
     }
 
-    const anonToken = req.cookies?.[CART_COOKIE_NAME] as string | undefined;
-    await this.cartService.mergeAnonymousCartToUser(anonToken, user.id, res);
+    for (const anonToken of this.cartService.extractAnonymousTokens(req)) {
+      await this.cartService.mergeAnonymousCartToUser(anonToken, user.id, res);
+    }
     await this.issueSession(user, res, true);
     await this.mail.sendWelcome(user.email, user.firstName);
 
@@ -154,8 +155,9 @@ export class AuthService {
     }
 
     const remember = dto.remember !== false;
-    const anonToken = req.cookies?.[CART_COOKIE_NAME] as string | undefined;
-    await this.cartService.mergeAnonymousCartToUser(anonToken, user.id, res);
+    for (const anonToken of this.cartService.extractAnonymousTokens(req)) {
+      await this.cartService.mergeAnonymousCartToUser(anonToken, user.id, res);
+    }
     await this.issueSession(user, res, remember);
 
     return { user: serializeUser(user) };
@@ -318,8 +320,9 @@ export class AuthService {
   }
 
   async handleOAuthLogin(user: any, req: Request, res: Response) {
-    const anonToken = req.cookies?.[CART_COOKIE_NAME] as string | undefined;
-    await this.cartService.mergeAnonymousCartToUser(anonToken, user.id, res);
+    for (const anonToken of this.cartService.extractAnonymousTokens(req)) {
+      await this.cartService.mergeAnonymousCartToUser(anonToken, user.id, res);
+    }
     await this.issueSession(user, res, true);
     const appUrl = this.config.get<string>('APP_URL') || 'http://localhost:8088';
     return `${appUrl}/compte`;

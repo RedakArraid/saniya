@@ -37,6 +37,7 @@ export interface CartResponse {
   freeShippingRemainingCents: number;
   freeShippingThresholdCents: number;
   totalCents: number;
+  cartToken?: string | null;
 }
 
 @Injectable()
@@ -61,13 +62,57 @@ export class CartService {
 
   clearCartCookie(res: Response) {
     const cookieDomain = process.env.COOKIE_DOMAIN || undefined;
-    res.clearCookie(CART_COOKIE_NAME, {
+    const base = {
       httpOnly: true,
       sameSite: 'lax' as const,
       path: '/',
       secure: process.env.APP_URL?.startsWith('https://') ?? false,
-      ...(cookieDomain ? { domain: cookieDomain } : {}),
-    });
+    };
+    if (cookieDomain) {
+      res.clearCookie(CART_COOKIE_NAME, {
+        ...base,
+        domain: cookieDomain,
+      });
+    }
+    res.clearCookie(CART_COOKIE_NAME, base);
+  }
+
+  extractAnonymousTokens(req: Request): string[] {
+    const tokens: string[] = [];
+    const pushUnique = (val?: string | null) => {
+      const cleaned = typeof val === 'string' ? val.trim() : '';
+      if (cleaned && !tokens.includes(cleaned)) {
+        tokens.push(cleaned);
+      }
+    };
+
+    const rawCookieHeader = req?.headers?.cookie;
+    if (typeof rawCookieHeader === 'string' && rawCookieHeader.length > 0) {
+      const parts = rawCookieHeader.split(';');
+      for (const part of parts) {
+        const eqIdx = part.indexOf('=');
+        if (eqIdx <= 0) continue;
+        const name = part.slice(0, eqIdx).trim();
+        if (name !== CART_COOKIE_NAME) continue;
+        const rawVal = part.slice(eqIdx + 1).trim();
+        try {
+          pushUnique(decodeURIComponent(rawVal));
+        } catch {
+          pushUnique(rawVal);
+        }
+      }
+    }
+
+    pushUnique(req?.cookies?.[CART_COOKIE_NAME] as string | undefined);
+
+    const headerToken = req?.headers?.['x-cart-token'];
+    if (typeof headerToken === 'string') {
+      pushUnique(headerToken);
+    } else if (Array.isArray(headerToken)) {
+      headerToken.forEach((t) => pushUnique(t));
+    }
+
+    return tokens;
   }
 
   private async getSettings() {
@@ -160,10 +205,10 @@ export class CartService {
     userId?: string,
     createIfMissing = true,
   ) {
-    const anonToken = req.cookies?.[CART_COOKIE_NAME] as string | undefined;
+    const tokens = this.extractAnonymousTokens(req);
 
     if (userId) {
-      if (anonToken) {
+      for (const anonToken of tokens) {
         await this.mergeAnonymousCartToUser(anonToken, userId, res);
       }
       let cart = await this.prisma.cart.findUnique({
@@ -175,11 +220,16 @@ export class CartService {
       return cart;
     }
 
-    if (anonToken) {
+    for (const anonToken of tokens) {
       const existing = await this.prisma.cart.findUnique({
         where: { anonymousToken: anonToken },
       });
-      if (existing) return existing;
+      if (existing) {
+        if (existing.anonymousToken) {
+          this.setCartCookie(res, existing.anonymousToken);
+        }
+        return existing;
+      }
     }
 
     if (!createIfMissing) {
@@ -266,6 +316,7 @@ export class CartService {
         freeShippingRemainingCents: freeShippingThresholdCents,
         freeShippingThresholdCents,
         totalCents: 0,
+        cartToken: null,
       };
     }
 
@@ -297,6 +348,7 @@ export class CartService {
         freeShippingRemainingCents: freeShippingThresholdCents,
         freeShippingThresholdCents,
         totalCents: 0,
+        cartToken: null,
       };
     }
 
@@ -362,6 +414,7 @@ export class CartService {
       freeShippingRemainingCents,
       freeShippingThresholdCents,
       totalCents,
+      cartToken: !cart.userId ? (cart.anonymousToken ?? null) : null,
     };
   }
 

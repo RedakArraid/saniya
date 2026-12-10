@@ -166,6 +166,7 @@ export interface Cart {
   freeShippingRemainingCents: number;
   freeShippingThresholdCents: number;
   totalCents: number;
+  cartToken?: string | null;
 }
 
 export interface Quote {

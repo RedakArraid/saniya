@@ -231,8 +231,13 @@ export class PaymentsService {
     );
 
     if (pi.status === 'succeeded') {
+      const headerCartToken =
+        typeof req.headers?.['x-cart-token'] === 'string'
+          ? req.headers['x-cart-token'].trim() || undefined
+          : undefined;
       const anonToken =
         (req.cookies?.[CART_COOKIE_NAME] as string | undefined) ||
+        headerCartToken ||
         pi.metadata?.anonCartToken ||
         undefined;
 

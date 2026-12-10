@@ -1,12 +1,25 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { apiClient } from '@/lib/api-client';
+import {
+  apiClient,
+  clearGuestCartToken,
+  writeGuestCartToken,
+} from '@/lib/api-client';
 import type { Cart, ProductCard, PublicSettings, User } from '@/lib/types';
 
 const GUEST_FAVORITES_KEY = 'saniya_guest_favorites';
+const CART_SYNC_STORAGE_KEY = 'saniya_cart_sync';
 
 interface StoreContextValue {
   user: User | null;
@@ -61,10 +74,30 @@ export function StoreProvider({
   const queryClient = useQueryClient();
   const [guestFavIds, setGuestFavIds] = useState<string[]>([]);
   const [mergedForUser, setMergedForUser] = useState<string | null>(null);
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     setGuestFavIds(readGuestFavoriteIds());
   }, []);
+
+  const syncCartState = useCallback(
+    (updated: Cart) => {
+      queryClient.setQueryData(['cart'], updated);
+      if (updated.cartToken) {
+        writeGuestCartToken(updated.cartToken);
+      } else {
+        clearGuestCartToken();
+      }
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(CART_SYNC_STORAGE_KEY, String(Date.now()));
+        } catch {
+          // ignore storage errors
+        }
+      }
+    },
+    [queryClient],
+  );
 
   const settingsQuery = useQuery({
     queryKey: ['public-settings'],
@@ -93,15 +126,57 @@ export function StoreProvider({
   const cartQuery = useQuery({
     queryKey: ['cart'],
     queryFn: async () => {
-      try {
-        return await apiClient.get<Cart>('/api/cart');
-      } catch {
-        return null;
+      const data = await apiClient.get<Cart>('/api/cart');
+      if (data.cartToken) {
+        writeGuestCartToken(data.cartToken);
+      } else {
+        clearGuestCartToken();
       }
+      return data;
     },
-    staleTime: 10_000,
-    retry: false,
+    enabled: userQuery.isFetched,
+    staleTime: 5_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
   });
+
+  useEffect(() => {
+    if (!userQuery.isFetched) return;
+    const currentUserId = user?.id ?? null;
+    if (
+      prevUserIdRef.current !== undefined &&
+      prevUserIdRef.current !== currentUserId
+    ) {
+      if (currentUserId) {
+        clearGuestCartToken();
+      }
+      queryClient.invalidateQueries({ queryKey: ['cart'] });
+    }
+    prevUserIdRef.current = currentUserId;
+  }, [userQuery.isFetched, user?.id, queryClient]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        queryClient.invalidateQueries({ queryKey: ['cart'] });
+      }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === CART_SYNC_STORAGE_KEY ||
+        event.key === 'saniya_cart_token'
+      ) {
+        queryClient.invalidateQueries({ queryKey: ['cart'] });
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [queryClient]);
 
   const favoritesQuery = useQuery({
     queryKey: ['favorites', user?.id ?? 'guest'],
@@ -155,6 +230,7 @@ export function StoreProvider({
     } catch {
       // ignore
     }
+    clearGuestCartToken();
     queryClient.setQueryData(['auth-me'], null);
     queryClient.invalidateQueries({ queryKey: ['cart'] });
     queryClient.invalidateQueries({ queryKey: ['favorites'] });
@@ -164,8 +240,11 @@ export function StoreProvider({
   const addMutation = useMutation({
     mutationFn: ({ productId, quantity }: { productId: string; quantity: number }) =>
       apiClient.post<Cart>('/api/cart/items', { productId, quantity }),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['cart'] });
+    },
     onSuccess: (updated) => {
-      queryClient.setQueryData(['cart'], updated);
+      syncCartState(updated);
       toast.success('Ajouté au panier');
     },
     onError: (err: Error) => {
@@ -176,8 +255,11 @@ export function StoreProvider({
   const updateMutation = useMutation({
     mutationFn: ({ productId, quantity }: { productId: string; quantity: number }) =>
       apiClient.patch<Cart>(`/api/cart/items/${productId}`, { quantity }),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['cart'] });
+    },
     onSuccess: (updated) => {
-      queryClient.setQueryData(['cart'], updated);
+      syncCartState(updated);
     },
     onError: (err: Error) => {
       toast.error(err.message || 'Impossible de modifier la quantité');
@@ -186,8 +268,11 @@ export function StoreProvider({
 
   const removeMutation = useMutation({
     mutationFn: (productId: string) => apiClient.delete<Cart>(`/api/cart/items/${productId}`),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['cart'] });
+    },
     onSuccess: (updated) => {
-      queryClient.setQueryData(['cart'], updated);
+      syncCartState(updated);
       toast.success('Produit retiré du panier');
     },
     onError: (err: Error) => {
@@ -197,8 +282,11 @@ export function StoreProvider({
 
   const clearMutation = useMutation({
     mutationFn: () => apiClient.delete<Cart>('/api/cart'),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['cart'] });
+    },
     onSuccess: (updated) => {
-      queryClient.setQueryData(['cart'], updated);
+      syncCartState(updated);
       toast.success('Panier vidé');
     },
     onError: (err: Error) => {
@@ -208,8 +296,11 @@ export function StoreProvider({
 
   const applyPromoMutation = useMutation({
     mutationFn: (code: string) => apiClient.post<Cart>('/api/cart/promo', { code }),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['cart'] });
+    },
     onSuccess: (updated) => {
-      queryClient.setQueryData(['cart'], updated);
+      syncCartState(updated);
       toast.success('Code promo appliqué !');
     },
     onError: (err: Error) => {
@@ -219,8 +310,11 @@ export function StoreProvider({
 
   const removePromoMutation = useMutation({
     mutationFn: () => apiClient.delete<Cart>('/api/cart/promo'),
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['cart'] });
+    },
     onSuccess: (updated) => {
-      queryClient.setQueryData(['cart'], updated);
+      syncCartState(updated);
       toast.success('Code promo retiré');
     },
     onError: (err: Error) => {
@@ -278,7 +372,7 @@ export function StoreProvider({
     refetchUser,
     logout,
     cart: cartQuery.data ?? null,
-    isCartLoading: cartQuery.isLoading,
+    isCartLoading: !userQuery.isFetched || cartQuery.isLoading,
     addToCart: async (productId, quantity = 1) => {
       await addMutation.mutateAsync({ productId, quantity });
     },

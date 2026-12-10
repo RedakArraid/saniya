@@ -68,18 +68,24 @@ export class OrdersService {
       throw new BadRequestException('Votre panier est vide.');
     }
 
+    if (dto.paymentMethod === PaymentMethod.CASH_ON_DELIVERY) {
+      throw new BadRequestException(
+        "Le paiement à la livraison n'est plus disponible. Veuillez régler en ligne par carte bancaire, Apple Pay ou PayPal.",
+      );
+    }
+
     const quote = await this.checkoutService.computeQuote(formattedCart, {
       shippingMethodCode: methodCode,
       paymentMethod: dto.paymentMethod,
       country: dto.shippingAddress.country,
     });
 
-    const isCod = dto.paymentMethod === PaymentMethod.CASH_ON_DELIVERY;
+    const isCod = false;
     const paymentMode = this.getPaymentMode();
-    if (!isCod && dto.paymentMethod === PaymentMethod.CARD && paymentMode === 'stripe') {
+    if (dto.paymentMethod === PaymentMethod.CARD && paymentMode === 'stripe') {
       if (!this.stripe || !this.config.get<string>('STRIPE_PUBLISHABLE_KEY')?.trim()) {
         throw new BadRequestException(
-          "Le paiement par carte bancaire n'est pas encore activé. Veuillez choisir le paiement à la livraison ou réessayer ultérieurement.",
+          'Le paiement en ligne est temporairement indisponible. Veuillez réessayer ultérieurement.',
         );
       }
     }

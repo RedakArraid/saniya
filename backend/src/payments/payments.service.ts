@@ -37,6 +37,45 @@ export class PaymentsService {
     return resolvePaymentMode(this.config);
   }
 
+  private async resolveStripePaymentDetails(
+    pi: Stripe.PaymentIntent,
+  ): Promise<{ note: string; isPaypal: boolean }> {
+    let pm: Stripe.PaymentMethod | null = null;
+    if (pi.payment_method && typeof pi.payment_method === 'object') {
+      pm = pi.payment_method as Stripe.PaymentMethod;
+    } else if (typeof pi.payment_method === 'string' && this.stripe) {
+      try {
+        pm = await this.stripe.paymentMethods.retrieve(pi.payment_method);
+      } catch {
+        pm = null;
+      }
+    }
+
+    if (pm?.type === 'paypal') {
+      return {
+        note: 'Paiement validé via PayPal (Stripe)',
+        isPaypal: true,
+      };
+    }
+    const walletType = pm?.card?.wallet?.type;
+    if (walletType === 'apple_pay') {
+      return {
+        note: 'Paiement validé via Apple Pay (Stripe)',
+        isPaypal: false,
+      };
+    }
+    if (walletType === 'google_pay') {
+      return {
+        note: 'Paiement validé via Google Pay (Stripe)',
+        isPaypal: false,
+      };
+    }
+    return {
+      note: 'Paiement validé par carte bancaire (Stripe)',
+      isPaypal: false,
+    };
+  }
+
   async mockConfirm(dto: MockPaymentConfirmDto, req: Request) {
     if (this.getPaymentMode() !== 'mock') {
       throw new BadRequestException(
@@ -116,9 +155,16 @@ export class PaymentsService {
           });
 
       if (order) {
+        const { note, isPaypal } = await this.resolveStripePaymentDetails(pi);
+        if (isPaypal && order.paymentMethod !== PaymentMethod.PAYPAL) {
+          await this.prisma.order.update({
+            where: { id: order.id },
+            data: { paymentMethod: PaymentMethod.PAYPAL },
+          });
+        }
         await this.ordersService.finalizePaidOrder(
           order.number,
-          'Paiement validé par carte bancaire (Stripe)',
+          note,
           pi.metadata?.anonCartToken || undefined,
         );
       }
@@ -181,6 +227,7 @@ export class PaymentsService {
 
     const pi = await this.stripe.paymentIntents.retrieve(
       order.stripePaymentIntentId,
+      { expand: ['payment_method'] },
     );
 
     if (pi.status === 'succeeded') {
@@ -189,9 +236,17 @@ export class PaymentsService {
         pi.metadata?.anonCartToken ||
         undefined;
 
+      const { note, isPaypal } = await this.resolveStripePaymentDetails(pi);
+      if (isPaypal && order.paymentMethod !== PaymentMethod.PAYPAL) {
+        await this.prisma.order.update({
+          where: { id: order.id },
+          data: { paymentMethod: PaymentMethod.PAYPAL },
+        });
+      }
+
       await this.ordersService.finalizePaidOrder(
         order.number,
-        'Paiement validé par carte bancaire (Stripe)',
+        note,
         anonToken,
       );
       return { status: 'PAID', orderNumber: order.number };

@@ -16,7 +16,6 @@ export default function AdminReglagesPage() {
   });
 
   const [freeShippingEuros, setFreeShippingEuros] = useState('59.00');
-  const [codFeeEuros, setCodFeeEuros] = useState('1.90');
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactHours, setContactHours] = useState('');
@@ -33,7 +32,6 @@ export default function AdminReglagesPage() {
     const s = settingsQuery.data;
     if (!s) return;
     setFreeShippingEuros((s.freeShippingThresholdCents / 100).toFixed(2));
-    setCodFeeEuros((s.codFeeCents / 100).toFixed(2));
     setContactEmail(s.contactEmail || '');
     setContactPhone(s.contactPhone || '');
     setContactHours(s.contactHours || '');
@@ -54,7 +52,6 @@ export default function AdminReglagesPage() {
         freeShippingThresholdCents: Math.round(
           (parseFloat(freeShippingEuros.replace(',', '.')) || 59) * 100,
         ),
-        codFeeCents: Math.round((parseFloat(codFeeEuros.replace(',', '.')) || 1.9) * 100),
         contactEmail: contactEmail.trim(),
         contactPhone: contactPhone.trim(),
         contactHours: contactHours.trim(),
@@ -92,29 +89,16 @@ export default function AdminReglagesPage() {
           onSubmit={handleSave}
           className="space-y-5 rounded-2xl border border-border/80 bg-offwhite p-6 shadow-sm"
         >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold text-brown">
-                Seuil livraison offerte (€)
-              </label>
-              <input
-                type="text"
-                value={freeShippingEuros}
-                onChange={(e) => setFreeShippingEuros(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm text-brown"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-brown">
-                Frais paiement à la livraison (€)
-              </label>
-              <input
-                type="text"
-                value={codFeeEuros}
-                onChange={(e) => setCodFeeEuros(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm text-brown"
-              />
-            </div>
+          <div className="max-w-xs">
+            <label className="block text-xs font-semibold text-brown">
+              Seuil livraison offerte (€)
+            </label>
+            <input
+              type="text"
+              value={freeShippingEuros}
+              onChange={(e) => setFreeShippingEuros(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm text-brown"
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

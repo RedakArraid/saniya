@@ -1350,7 +1350,7 @@ async function main() {
         {
           question: 'Quels moyens de paiement acceptez-vous ?',
           answer:
-            'Vous pouvez régler par carte bancaire (Visa, Mastercard, CB), via PayPal ou par paiement à la livraison (+1,90 € de frais de contre-remboursement).',
+            'Vous pouvez régler en ligne de manière 100 % sécurisée via Stripe : carte bancaire (Visa, Mastercard, CB), Apple Pay, Google Pay et PayPal.',
           category: 'Paiement',
           position: 6,
           showOnContact: false,
@@ -1387,10 +1387,6 @@ Toutes les commandes passées avant 13h sont préparées et expédiées sous **2
 - **Livraison à domicile (2 à 5 jours ouvrés)** : 4,90 € — **Offerte dès 59 € d'achat en France**.
 - **Livraison en point relais (2 à 4 jours ouvrés)** : 3,90 € — **Offerte dès 59 € d'achat en France**.
 
-## Paiement à la livraison
-
-Nous proposons également le paiement à la livraison moyennant un supplément de **1,90 €**.
-
 ## Politique de retours
 
 Conformément à la législation en vigueur, vous disposez d'un délai de **14 jours** à compter de la réception de votre colis pour exercer votre droit de rétractation. Pour des raisons d'hygiène cosmétique, seuls les pots scellés, non ouverts et non utilisés peuvent être repris et remboursés.
@@ -1416,7 +1412,7 @@ La livraison est offerte en France métropolitaine dès **59,00 €** d'achat.
 
 ## 4. Commandes et paiement sécurisé
 
-Toute commande validée vaut acceptation des prix, descriptions et présentes CGV. Le règlement s'effectue en ligne par carte bancaire via notre prestataire sécurisé **Stripe** (protocole 3D Secure), ou par paiement à la livraison (+1,90 €) lorsque cette option est proposée. En cas d'indisponibilité exceptionnelle d'un produit après commande, le client est informé rapidement et remboursé intégralement.
+Toute commande validée vaut acceptation des prix, descriptions et présentes CGV. Le règlement s'effectue en ligne par carte bancaire (Visa, Mastercard, CB), Apple Pay, Google Pay ou PayPal via notre prestataire sécurisé **Stripe** (protocole 3D Secure). En cas d'indisponibilité exceptionnelle d'un produit après commande, le client est informé rapidement et remboursé intégralement.
 
 ## 5. Livraison
 

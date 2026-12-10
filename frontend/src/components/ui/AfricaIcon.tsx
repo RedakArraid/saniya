@@ -20,12 +20,12 @@ export function AfricaIcon({ className = 'w-7 h-7' }: { className?: string }) {
 
 export function PaymentBadges({ includeCB = false }: { includeCB?: boolean }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="inline-flex h-7 min-w-[44px] items-center justify-center rounded bg-offwhite px-2 text-[11px] font-extrabold tracking-tight text-[#1A1F71] shadow-sm border border-border/60">
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="inline-flex h-7 min-w-[42px] items-center justify-center rounded border border-border/60 bg-offwhite px-2 text-[11px] font-extrabold tracking-tight text-[#1A1F71] shadow-sm">
         VISA
       </span>
       <span
-        className="inline-flex h-7 min-w-[44px] items-center justify-center rounded bg-offwhite px-2 shadow-sm border border-border/60"
+        className="inline-flex h-7 min-w-[42px] items-center justify-center rounded border border-border/60 bg-offwhite px-2 shadow-sm"
         aria-label="Mastercard"
       >
         <span className="flex items-center">
@@ -33,15 +33,17 @@ export function PaymentBadges({ includeCB = false }: { includeCB?: boolean }) {
           <span className="-ml-1.5 h-3.5 w-3.5 rounded-full bg-[#F79E1B]/90" />
         </span>
       </span>
-      {includeCB ? (
-        <span className="inline-flex h-7 min-w-[40px] items-center justify-center rounded bg-[#0077A6] px-2 text-[11px] font-extrabold text-white shadow-sm">
+      {includeCB && (
+        <span className="inline-flex h-7 min-w-[38px] items-center justify-center rounded bg-[#0077A6] px-2 text-[11px] font-extrabold text-white shadow-sm">
           CB
         </span>
-      ) : (
-        <span className="inline-flex h-7 min-w-[54px] items-center justify-center rounded bg-offwhite px-2 text-[11px] font-bold italic text-[#003087] shadow-sm border border-border/60">
-          PayPal
-        </span>
       )}
+      <span className="inline-flex h-7 items-center justify-center rounded bg-neutral-900 px-2.5 text-[11px] font-semibold tracking-tight text-white shadow-sm">
+        Apple Pay
+      </span>
+      <span className="inline-flex h-7 min-w-[54px] items-center justify-center rounded border border-border/60 bg-offwhite px-2 text-[11px] font-bold italic text-[#003087] shadow-sm">
+        PayPal
+      </span>
     </div>
   );
 }

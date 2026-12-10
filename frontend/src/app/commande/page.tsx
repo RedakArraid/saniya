@@ -79,9 +79,17 @@ function StripePaymentForm({
   return (
     <form onSubmit={handleConfirm} className="space-y-4 rounded-2xl border border-green/40 bg-offwhite p-5">
       <h3 className="font-serif text-lg font-semibold text-brown">
-        Finaliser le paiement par carte bancaire
+        Finaliser votre paiement sécurisé
       </h3>
-      <PaymentElement />
+      <PaymentElement
+        options={{
+          layout: 'tabs',
+          wallets: {
+            applePay: 'auto',
+            googlePay: 'auto',
+          },
+        }}
+      />
       <button
         type="submit"
         disabled={!stripe || submitting}
@@ -267,20 +275,11 @@ export default function CommandePage() {
 
   const stripeMissingKeys =
     settings.paymentMode === 'stripe' && !settings.stripePublishableKey;
-  const [autoSwitchedFromCard, setAutoSwitchedFromCard] = useState(false);
-
-  useEffect(() => {
-    if (stripeMissingKeys && !autoSwitchedFromCard && paymentMethod === 'CARD') {
-      setPaymentMethod('CASH_ON_DELIVERY');
-      setAutoSwitchedFromCard(true);
-    }
-  }, [stripeMissingKeys, autoSwitchedFromCard, paymentMethod]);
 
   const showPaypal = settings.paymentMode === 'mock' || settings.paypalEnabled;
   const totalToPay = quoteQuery.data?.totalCents ?? cart?.totalCents ?? 0;
   const subtotal = quoteQuery.data?.subtotalCents ?? cart?.subtotalCents ?? 0;
   const shippingCents = quoteQuery.data?.shippingCents ?? cart?.shippingEstimateCents ?? 490;
-  const codFeeCents = quoteQuery.data?.codFeeCents ?? (paymentMethod === 'CASH_ON_DELIVERY' ? settings.codFeeCents : 0);
   const discountCents = quoteQuery.data?.discountCents ?? cart?.discountCents ?? 0;
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
@@ -299,7 +298,7 @@ export default function CommandePage() {
 
     if (paymentMethod === 'CARD' && stripeMissingKeys) {
       toast.error(
-        "Le paiement par carte bancaire est en cours d'activation. Veuillez choisir le paiement à la livraison.",
+        'Le paiement en ligne est temporairement indisponible. Veuillez réessayer ultérieurement.',
       );
       return;
     }
@@ -891,12 +890,6 @@ export default function CommandePage() {
                       {shippingCents === 0 ? 'Offerte' : formatPrice(shippingCents)}
                     </span>
                   </div>
-                  {codFeeCents > 0 && (
-                    <div className="flex justify-between">
-                      <span>Frais paiement à la livraison</span>
-                      <span className="font-semibold text-brown">{formatPrice(codFeeCents)}</span>
-                    </div>
-                  )}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between rounded-xl border border-sage/50 bg-green-pale px-4 py-3">
@@ -928,7 +921,7 @@ export default function CommandePage() {
                         : 'border-border bg-offwhite/70',
                     )}
                   >
-                    <label className="flex cursor-pointer items-center justify-between gap-2">
+                    <label className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <input
                           type="radio"
@@ -937,7 +930,9 @@ export default function CommandePage() {
                           onChange={() => setPaymentMethod('CARD')}
                           className="h-4 w-4 accent-green"
                         />
-                        <span className="text-sm font-semibold text-brown">Carte bancaire</span>
+                        <span className="text-sm font-semibold text-brown">
+                          Paiement en ligne sécurisé
+                        </span>
                       </div>
                       <PaymentBadges includeCB />
                     </label>
@@ -946,11 +941,11 @@ export default function CommandePage() {
                       <div className="mt-3 border-t border-border/60 pt-3">
                         {settings.stripePublishableKey ? (
                           <p className="text-xs text-cocoa">
-                            Paiement 100 % sécurisé via Stripe — vous saisirez vos coordonnées bancaires à l&apos;étape suivante.
+                            Carte bancaire (Visa, Mastercard, CB), Apple Pay, Google Pay et PayPal — paiement 100 % sécurisé via Stripe.
                           </p>
                         ) : (
                           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                            Le paiement par carte bancaire est en cours d&apos;activation. Vous pouvez finaliser votre commande dès maintenant via le paiement à la livraison.
+                            Le paiement en ligne est en cours de configuration. Veuillez réessayer dans quelques instants.
                           </p>
                         )}
                       </div>
@@ -1019,7 +1014,7 @@ export default function CommandePage() {
                     )}
                   </div>
 
-                  {/* PayPal */}
+                  {/* PayPal direct (mode test / PayPal natif si activé hors Stripe) */}
                   {showPaypal && (
                     <label
                       className={cn(
@@ -1042,44 +1037,18 @@ export default function CommandePage() {
                       <span className="text-xs font-bold italic text-[#003087]">PayPal</span>
                     </label>
                   )}
-
-                  {/* Paiement à la livraison */}
-                  <label
-                    className={cn(
-                      'flex cursor-pointer items-start gap-2.5 rounded-xl border p-4 transition',
-                      paymentMethod === 'CASH_ON_DELIVERY'
-                        ? 'border-green bg-offwhite shadow-sm'
-                        : 'border-border bg-offwhite/70',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === 'CASH_ON_DELIVERY'}
-                      onChange={() => setPaymentMethod('CASH_ON_DELIVERY')}
-                      className="mt-0.5 h-4 w-4 accent-green"
-                    />
-                    <div>
-                      <p className="text-sm font-semibold text-brown">Paiement à la livraison</p>
-                      <p className="text-xs text-cocoa">
-                        (frais supplémentaires : {formatPrice(settings.codFeeCents)})
-                      </p>
-                    </div>
-                  </label>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || (paymentMethod === 'CARD' && stripeMissingKeys)}
                   className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:opacity-60 sm:text-base"
                 >
                   <Lock className="h-4 w-4" strokeWidth={1.5} />
                   <span>
                     {submitting
                       ? 'Traitement en cours...'
-                      : paymentMethod === 'CASH_ON_DELIVERY'
-                        ? `Confirmer (${formatPrice(totalToPay)})`
-                        : `Payer ${formatPrice(totalToPay)}`}
+                      : `Payer ${formatPrice(totalToPay)}`}
                   </span>
                 </button>
 

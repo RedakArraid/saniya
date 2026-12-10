@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   CreditCard,
@@ -59,8 +60,10 @@ export default function ConfirmationCommandePage() {
     if (
       !verifyAttemptedRef.current &&
       ord &&
-      ord.paymentMethod === 'CARD' &&
       ord.paymentStatus === 'PENDING' &&
+      (ord.paymentMethod === 'CARD' ||
+        ord.paymentMethod === 'PAYPAL' ||
+        hasPaymentIntentParam) &&
       (hasPaymentIntentParam || Boolean(token))
     ) {
       verifyAttemptedRef.current = true;
@@ -86,6 +89,9 @@ export default function ConfirmationCommandePage() {
   });
 
   const order = orderQuery.data;
+  const isPaymentFailed =
+    searchParams.get('redirect_status') === 'failed' ||
+    order?.paymentStatus === 'FAILED';
   const countryLabel =
     COUNTRIES.find((c) => c.code === order?.shippingAddress?.country)?.label ||
     order?.shippingAddress?.country ||
@@ -100,26 +106,57 @@ export default function ConfirmationCommandePage() {
       {/* Hero Banner */}
       <section className="border-b border-border bg-beige/45 px-4 py-10 text-center sm:px-6">
         <div className="mx-auto max-w-2xl">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green text-white shadow-sm">
-            <Check className="h-7 w-7" strokeWidth={1.5} />
-          </div>
-          <h1 className="mt-4 font-serif text-3xl font-semibold text-brown sm:text-4xl">
-            Commande confirmée !
-          </h1>
-          <p className="mt-1.5 text-lg font-medium text-brown">
-            Merci pour votre confiance !
-          </p>
-          <p className="mt-2 text-sm font-normal text-cocoa">
-            Votre commande a été bien enregistrée et sera préparée avec soin par notre équipe.
-          </p>
+          {isPaymentFailed ? (
+            <>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-600 text-white shadow-sm">
+                <AlertTriangle className="h-7 w-7" strokeWidth={1.5} />
+              </div>
+              <h1 className="mt-4 font-serif text-3xl font-semibold text-brown sm:text-4xl">
+                Paiement non finalisé
+              </h1>
+              <p className="mt-2 text-sm font-normal text-cocoa">
+                Votre règlement n&apos;a pas pu être validé ou a été annulé. Aucun montant n&apos;a
+                été débité.
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/commande"
+                  className="inline-flex rounded-lg bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-dark"
+                >
+                  Réessayer le paiement
+                </Link>
+                <Link
+                  href="/panier"
+                  className="inline-flex rounded-lg border border-border bg-offwhite px-5 py-2.5 text-sm font-medium text-brown hover:bg-beige"
+                >
+                  Retour au panier
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green text-white shadow-sm">
+                <Check className="h-7 w-7" strokeWidth={1.5} />
+              </div>
+              <h1 className="mt-4 font-serif text-3xl font-semibold text-brown sm:text-4xl">
+                Commande confirmée !
+              </h1>
+              <p className="mt-1.5 text-lg font-medium text-brown">
+                Merci pour votre confiance !
+              </p>
+              <p className="mt-2 text-sm font-normal text-cocoa">
+                Votre commande a été bien enregistrée et sera préparée avec soin par notre équipe.
+              </p>
 
-          <div className="mx-auto mt-5 flex max-w-lg items-center gap-3 rounded-2xl border border-sage/50 bg-green-pale px-5 py-3 text-left text-xs text-brown sm:text-sm">
-            <Mail className="h-5 w-5 shrink-0 text-green-dark" strokeWidth={1.5} />
-            <span>
-              Un e-mail de confirmation vient de vous être envoyé avec tous les détails de votre
-              commande.
-            </span>
-          </div>
+              <div className="mx-auto mt-5 flex max-w-lg items-center gap-3 rounded-2xl border border-sage/50 bg-green-pale px-5 py-3 text-left text-xs text-brown sm:text-sm">
+                <Mail className="h-5 w-5 shrink-0 text-green-dark" strokeWidth={1.5} />
+                <span>
+                  Un e-mail de confirmation vient de vous être envoyé avec tous les détails de votre
+                  commande.
+                </span>
+              </div>
+            </>
+          )}
 
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-offwhite px-5 py-2 text-sm text-brown shadow-sm">
             <ShoppingBag className="h-4 w-4 text-brown/75" strokeWidth={1.5} />

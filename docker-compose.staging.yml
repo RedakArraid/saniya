@@ -1,0 +1,20 @@
+services:
+  nginx:
+    labels:
+      - "traefik.http.middlewares.saniya-${ENV_NAME}-headers.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow"
+
+  mailpit:
+    networks:
+      - default
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.saniya-mail-staging.rule=${MAILPIT_HOST_RULE}"
+      - "traefik.http.routers.saniya-mail-staging.entrypoints=websecure"
+      - "traefik.http.routers.saniya-mail-staging.tls=true"
+      - "traefik.http.routers.saniya-mail-staging.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.saniya-mail-staging.middlewares=saniya-mail-staging-auth,saniya-mail-staging-headers"
+      - "traefik.http.services.saniya-mail-staging.loadbalancer.server.port=8025"
+      - "traefik.http.middlewares.saniya-mail-staging-auth.basicauth.users=${MAILPIT_BASIC_AUTH}"
+      - "traefik.http.middlewares.saniya-mail-staging-headers.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow"

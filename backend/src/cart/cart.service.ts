@@ -57,7 +57,12 @@ export class CartService {
   }
 
   clearCartCookie(res: Response) {
-    res.clearCookie(CART_COOKIE_NAME, { path: '/' });
+    res.clearCookie(CART_COOKIE_NAME, {
+      httpOnly: true,
+      sameSite: 'lax' as const,
+      path: '/',
+      secure: process.env.APP_URL?.startsWith('https://') ?? false,
+    });
   }
 
   private async getSettings() {

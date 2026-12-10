@@ -67,8 +67,9 @@ export class AuthService {
   }
 
   clearAuthCookies(res: Response) {
-    res.clearCookie(ACCESS_COOKIE_NAME, { path: '/' });
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/' });
+    const base = this.baseCookieOptions();
+    res.clearCookie(ACCESS_COOKIE_NAME, base);
+    res.clearCookie(REFRESH_COOKIE_NAME, base);
   }
 
   private async issueSession(user: any, res: Response, remember = true) {

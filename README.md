@@ -101,3 +101,33 @@ Les modes **PayPal** (simulé) et **Paiement à la livraison** (+1,90 € de fra
 | `make e2e` | Lance les tests end-to-end Playwright (`cd e2e && npx playwright test`) |
 | `make logs` | Suit les logs de tous les services (`--tail=100`) |
 | `make ps` | Affiche l’état des conteneurs Docker Compose |
+| `make deploy-staging` | Synchronise et déploie la stack **staging** sur `vps-saniya` |
+| `make deploy-prod` | Synchronise et déploie la stack **production** sur `vps-saniya` |
+| `make deploy-all` | Déploie **staging** puis **production** sur `vps-saniya` |
+| `make vps-status` | Affiche l’état de tous les conteneurs sur le VPS |
+
+---
+
+## Déploiement VPS (`staging` & `prod` avec Traefik HTTPS)
+
+Le VPS (`vps-saniya`) héberge un reverse proxy **Traefik v3** avec certificats TLS automatiques **Let’s Encrypt** sur le réseau Docker `traefik-public`, et deux stacks isolées :
+
+- **Production** (`/opt/saniya/prod`, projet `saniya-prod`) : `SEED_DEMO=false` (catalogue réel + compte admin, aucune commande/client fictif).
+- **Staging** (`/opt/saniya/staging`, projet `saniya-staging`) : `SEED_DEMO=true` (données de démonstration, `X-Robots-Tag: noindex, nofollow`, interface web **Mailpit** exposée en HTTPS derrière BasicAuth).
+
+### Commandes de déploiement
+
+```bash
+# Déployer uniquement staging
+make deploy-staging
+
+# Déployer uniquement prod
+make deploy-prod
+
+# Consulter les logs ou l'état sur le VPS
+make vps-status
+make vps-logs-staging
+make vps-logs-prod
+```
+
+Les fichiers de référence se trouvent dans [`docker-compose.vps.yml`](./docker-compose.vps.yml), [`docker-compose.staging.yml`](./docker-compose.staging.yml) et [`deploy/`](./deploy/). Des sauvegardes PostgreSQL quotidiennes compressées sont conservées 14 jours dans `/opt/saniya/backups/` via `/opt/saniya/backup-db.sh`.

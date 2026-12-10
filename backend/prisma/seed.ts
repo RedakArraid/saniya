@@ -696,7 +696,10 @@ async function main() {
     },
   });
 
-  const marieHash = await argon2.hash('Saniya2026!');
+  const seedDemo = process.env.SEED_DEMO !== 'false';
+
+  if (seedDemo) {
+    const marieHash = await argon2.hash('Saniya2026!');
   const marie = await prisma.user.upsert({
     where: { email: 'marie.kouadio@email.com' },
     update: {},
@@ -1093,7 +1096,8 @@ async function main() {
         },
       });
     }
-  }
+    }
+  } // fin if (seedDemo)
 
   // 11. Article Categories & Articles
   const categories = [
@@ -1477,31 +1481,38 @@ Tous les contenus présents sur ce site (textes, photographies, logos, charte gr
     });
   }
 
-  // Ensure Marie has a sample newsletter entry
-  await prisma.newsletterSubscriber.upsert({
-    where: { email: marie.email },
-    update: {},
-    create: {
-      email: marie.email,
-      unsubscribeToken: crypto.randomBytes(20).toString('hex'),
-    },
-  });
-
-  // Sample contact message for admin view
-  const contactCount = await prisma.contactMessage.count();
-  if (contactCount === 0) {
-    await prisma.contactMessage.create({
-      data: {
-        name: 'Camille Laurent',
-        email: 'camille.laurent@example.com',
-        subject: ContactSubject.PRODUCT,
-        message:
-          'Bonjour, pouvez-vous me confirmer si la Chantilly de Karité Pur convient aux bébés ?',
-      },
+  if (seedDemo) {
+    // Ensure Marie has a sample newsletter entry
+    const marie = await prisma.user.findUnique({
+      where: { email: 'marie.kouadio@email.com' },
     });
+    if (marie) {
+      await prisma.newsletterSubscriber.upsert({
+        where: { email: marie.email },
+        update: {},
+        create: {
+          email: marie.email,
+          unsubscribeToken: crypto.randomBytes(20).toString('hex'),
+        },
+      });
+    }
+
+    // Sample contact message for admin view
+    const contactCount = await prisma.contactMessage.count();
+    if (contactCount === 0) {
+      await prisma.contactMessage.create({
+        data: {
+          name: 'Camille Laurent',
+          email: 'camille.laurent@example.com',
+          subject: ContactSubject.PRODUCT,
+          message:
+            'Bonjour, pouvez-vous me confirmer si la Chantilly de Karité Pur convient aux bébés ?',
+        },
+      });
+    }
   }
 
-  console.log('Seed Saniya Beauty completed successfully.');
+  console.log(`Seed Saniya Beauty completed successfully (seedDemo=${seedDemo}).`);
 }
 
 main()

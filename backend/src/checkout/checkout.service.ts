@@ -68,7 +68,7 @@ export class CheckoutService {
     const templates = [
       {
         suffix: '01',
-        network: 'COLI_NETWORK',
+        network: 'POFR',
         carrierLabel: 'Colissimo',
         name: 'La Poste / PickUp — Tabac Presse du Marché',
         street: `${(seedNum % 40) + 12} Rue de la République`,
@@ -76,7 +76,7 @@ export class CheckoutService {
       },
       {
         suffix: '02',
-        network: 'MONR_NETWORK',
+        network: 'MONR',
         carrierLabel: 'Mondial Relay',
         name: 'Mondial Relay — Épicerie Bio Nature',
         street: `${(seedNum % 30) + 5} Avenue Jean Jaurès`,
@@ -84,7 +84,7 @@ export class CheckoutService {
       },
       {
         suffix: '03',
-        network: 'SOGP_NETWORK',
+        network: 'SOGP',
         carrierLabel: 'Relais Colis',
         name: 'Relais Colis — Pressing Central',
         street: `${(seedNum % 50) + 22} Boulevard Voltaire`,
@@ -92,7 +92,7 @@ export class CheckoutService {
       },
       {
         suffix: '04',
-        network: 'CHRP_NETWORK',
+        network: 'CHRP',
         carrierLabel: 'Chronopost',
         name: 'Chronopost Shop2Shop — Librairie des Arts',
         street: `${(seedNum % 25) + 3} Place du Palais`,
@@ -100,9 +100,12 @@ export class CheckoutService {
       },
     ];
 
+    const normalizedFilter = params.networks?.map((n) =>
+      n.trim().toUpperCase().replace(/_NETWORK$/, '').replace(/^COLI$/, 'POFR'),
+    );
     const filtered =
-      params.networks && params.networks.length > 0
-        ? templates.filter((t) => params.networks!.includes(t.network))
+      normalizedFilter && normalizedFilter.length > 0
+        ? templates.filter((t) => normalizedFilter.includes(t.network))
         : templates;
 
     return filtered.map((t) => ({

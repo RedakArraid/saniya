@@ -209,10 +209,10 @@ export default function CommandePage() {
 
   const RELAY_CARRIER_FILTERS = [
     { code: '', label: 'Tous' },
-    { code: 'MONR_NETWORK', label: 'Mondial Relay' },
-    { code: 'COLI_NETWORK', label: 'Colissimo' },
-    { code: 'CHRP_NETWORK', label: 'Chronopost' },
-    { code: 'SOGP_NETWORK', label: 'Relais Colis' },
+    { code: 'MONR', label: 'Mondial Relay' },
+    { code: 'POFR', label: 'Colissimo' },
+    { code: 'CHRP', label: 'Chronopost' },
+    { code: 'SOGP', label: 'Relais Colis' },
   ];
 
   const loadRelayPoints = async (cpRaw: string, networkFilter = relayNetworkFilter) => {

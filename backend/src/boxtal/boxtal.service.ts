@@ -15,6 +15,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   BOXTAL_BASE_URLS,
   BOXTAL_DEFAULT_NETWORKS,
+  BOXTAL_NETWORK_ALIASES,
   BOXTAL_NETWORK_LABELS,
   BOXTAL_OFFER_PRESETS,
 } from './boxtal.constants';
@@ -256,21 +257,43 @@ export class BoxtalService {
     return cleaned || '+33600000000';
   }
 
-  formatOpeningDays(openingDays?: any[]): string | undefined {
-    if (!Array.isArray(openingDays) || openingDays.length === 0) {
-      return undefined;
-    }
+  formatOpeningDays(openingDays?: any): string | undefined {
+    if (!openingDays) return undefined;
+
     const parts: string[] = [];
-    for (const day of openingDays) {
-      const label = WEEKDAY_FR[String(day?.weekday || '').toUpperCase()];
-      const periods = Array.isArray(day?.openingPeriods)
-        ? day.openingPeriods
-        : [];
-      if (!label || periods.length === 0) continue;
-      const ranges = periods
-        .map((p: any) => `${p.openingTime}-${p.closingTime}`)
-        .join(' / ');
-      parts.push(`${label} ${ranges}`);
+    if (Array.isArray(openingDays)) {
+      for (const day of openingDays) {
+        const label = WEEKDAY_FR[String(day?.weekday || '').toUpperCase()];
+        const periods = Array.isArray(day?.openingPeriods)
+          ? day.openingPeriods
+          : [];
+        if (!label || periods.length === 0) continue;
+        const ranges = periods
+          .map((p: any) => `${p.openingTime}-${p.closingTime}`)
+          .join(' / ');
+        parts.push(`${label} ${ranges}`);
+      }
+    } else if (typeof openingDays === 'object') {
+      const order = [
+        'MONDAY',
+        'TUESDAY',
+        'WEDNESDAY',
+        'THURSDAY',
+        'FRIDAY',
+        'SATURDAY',
+        'SUNDAY',
+      ];
+      for (const dayKey of order) {
+        const periods = Array.isArray(openingDays[dayKey])
+          ? openingDays[dayKey]
+          : [];
+        const label = WEEKDAY_FR[dayKey];
+        if (!label || periods.length === 0) continue;
+        const ranges = periods
+          .map((p: any) => `${p.openingTime}-${p.closingTime}`)
+          .join(' / ');
+        parts.push(`${label} ${ranges}`);
+      }
     }
     return parts.length > 0 ? parts.slice(0, 3).join(' • ') : undefined;
   }
@@ -278,6 +301,9 @@ export class BoxtalService {
   normalizeParcelPoint(raw: any): NormalizedRelayPoint | null {
     const pp = raw?.parcelPoint ?? raw;
     if (!pp || !pp.code) return null;
+    if (pp.status && String(pp.status).toUpperCase() !== 'AVAILABLE') {
+      return null;
+    }
 
     const loc = pp.location ?? {};
     const streetParts = [loc.number, loc.street].filter(Boolean).join(' ').trim();
@@ -285,7 +311,7 @@ export class BoxtalService {
       streetParts ||
       [loc.address, loc.street].filter(Boolean).join(' ').trim() ||
       '';
-    const network = pp.network ? String(pp.network) : undefined;
+    const network = pp.network ? String(pp.network).toUpperCase() : undefined;
     const distanceRaw =
       typeof raw?.distanceFromSearchLocation === 'number'
         ? raw.distanceFromSearchLocation
@@ -321,10 +347,18 @@ export class BoxtalService {
   }): Promise<NormalizedRelayPoint[]> {
     const postalCode = (params.postalCode || '75012').trim();
     const countryIsoCode = (params.countryIsoCode || 'FR').trim().toUpperCase();
-    const networks =
+    const rawNetworks =
       params.networks && params.networks.length > 0
         ? params.networks
         : [...BOXTAL_DEFAULT_NETWORKS];
+    const networks = Array.from(
+      new Set(
+        rawNetworks
+          .map((n) => n.trim().toUpperCase())
+          .map((n) => BOXTAL_NETWORK_ALIASES[n] || n)
+          .filter(Boolean),
+      ),
+    );
 
     const search = new URLSearchParams();
     search.set('postalCode', postalCode);

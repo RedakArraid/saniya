@@ -53,25 +53,19 @@ describe('BoxtalService', () => {
       parcelPoint: {
         code: 'FR-075012',
         name: 'TABAC DU MARCHÉ',
-        network: 'MONR_NETWORK',
+        status: 'AVAILABLE',
+        network: 'MONR',
         location: {
-          number: '14',
-          street: 'Rue Crozatier',
-          zipCode: '75012',
+          street: '14 Rue Crozatier',
+          postalCode: '75012',
           city: 'Paris',
-          country: 'FR',
+          countryIsoCode: 'FR',
           position: { latitude: 48.848, longitude: 2.382 },
         },
-        openingDays: [
-          {
-            weekday: 'MONDAY',
-            openingPeriods: [{ openingTime: '08:30', closingTime: '19:30' }],
-          },
-          {
-            weekday: 'SATURDAY',
-            openingPeriods: [{ openingTime: '09:00', closingTime: '18:00' }],
-          },
-        ],
+        openingDays: {
+          MONDAY: [{ openingTime: '08:30', closingTime: '19:30' }],
+          SATURDAY: [{ openingTime: '09:00', closingTime: '18:00' }],
+        },
       },
     });
 
@@ -83,7 +77,7 @@ describe('BoxtalService', () => {
       postalCode: '75012',
       city: 'Paris',
       country: 'FR',
-      network: 'MONR_NETWORK',
+      network: 'MONR',
       carrierLabel: 'Mondial Relay',
       distanceMeters: 429,
       latitude: 48.848,

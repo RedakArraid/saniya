@@ -4,26 +4,52 @@ export const BOXTAL_BASE_URLS = {
 } as const;
 
 export const BOXTAL_DEFAULT_NETWORKS = [
-  'MONR_NETWORK',
-  'COLI_NETWORK',
-  'CHRP_NETWORK',
-  'SOGP_NETWORK',
+  'MONR',
+  'POFR',
+  'CHRP',
+  'SOGP',
 ] as const;
 
+export const BOXTAL_NETWORK_ALIASES: Record<string, string> = {
+  MONR: 'MONR',
+  MONR_NETWORK: 'MONR',
+  POFR: 'POFR',
+  POFR_NETWORK: 'POFR',
+  COLI_NETWORK: 'POFR',
+  COLI: 'POFR',
+  CHRP: 'CHRP',
+  CHRP_NETWORK: 'CHRP',
+  SOGP: 'SOGP',
+  SOGP_NETWORK: 'SOGP',
+  COPR: 'COPR',
+  UPSE: 'UPSE',
+  UPSE_NETWORK: 'UPSE',
+};
+
 export const BOXTAL_NETWORK_LABELS: Record<string, string> = {
+  MONR: 'Mondial Relay',
   MONR_NETWORK: 'Mondial Relay',
-  COLI_NETWORK: 'Colissimo',
+  POFR: 'Colissimo',
   POFR_NETWORK: 'Colissimo',
+  COLI_NETWORK: 'Colissimo',
+  CHRP: 'Chronopost',
   CHRP_NETWORK: 'Chronopost',
+  SOGP: 'Relais Colis',
   SOGP_NETWORK: 'Relais Colis',
+  COPR: 'Colis Privé',
+  UPSE: 'UPS Access Point',
   UPSE_NETWORK: 'UPS Access Point',
 };
 
 export const BOXTAL_NETWORK_DEFAULT_OFFER: Record<string, string> = {
+  MONR: 'MONR-CpourToi',
   MONR_NETWORK: 'MONR-CpourToi',
-  COLI_NETWORK: 'POFR-ColissimoPointRetrait',
+  POFR: 'POFR-ColissimoPointRetrait',
   POFR_NETWORK: 'POFR-ColissimoPointRetrait',
+  COLI_NETWORK: 'POFR-ColissimoPointRetrait',
+  CHRP: 'CHRP-Chrono2ShopDirect',
   CHRP_NETWORK: 'CHRP-Chrono2ShopDirect',
+  SOGP: 'SOGP-RelaisColis',
   SOGP_NETWORK: 'SOGP-RelaisColis',
 };
 

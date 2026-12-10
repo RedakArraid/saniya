@@ -95,10 +95,14 @@ export default function AdminCommandesPage() {
       setTrackingNumber(detail.trackingNumber || '');
 
       const networkToOffer: Record<string, string> = {
+        MONR: 'MONR-CpourToi',
         MONR_NETWORK: 'MONR-CpourToi',
+        POFR: 'POFR-ColissimoPointRetrait',
         COLI_NETWORK: 'POFR-ColissimoPointRetrait',
         POFR_NETWORK: 'POFR-ColissimoPointRetrait',
+        CHRP: 'CHRP-Chrono2ShopDirect',
         CHRP_NETWORK: 'CHRP-Chrono2ShopDirect',
+        SOGP: 'SOGP-RelaisColis',
         SOGP_NETWORK: 'SOGP-RelaisColis',
       };
       if (detail.boxtalOfferCode) {

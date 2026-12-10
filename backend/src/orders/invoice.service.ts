@@ -187,7 +187,7 @@ export class InvoiceService {
         .fontSize(8.5)
         .fillColor('#795039')
         .text(
-          'Saniya Beauty — Abidjan, Côte d\'Ivoire — contact@saniyabeauty.com — Merci pour votre confiance.',
+          'Saniya Beauty — France — contact@saniyabeauty.com — +33 7 82 46 02 61 — Merci pour votre confiance.',
           50,
           760,
           { align: 'center', width: 495 },

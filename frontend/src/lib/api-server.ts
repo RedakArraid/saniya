@@ -12,9 +12,9 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
   freeShippingThresholdCents: 5900,
   codFeeCents: 190,
   contactEmail: 'contact@saniyabeauty.com',
-  contactPhone: '06 00 00 00 00',
+  contactPhone: '+33 7 82 46 02 61',
   contactHours: 'Du lundi au vendredi, de 9h à 18h',
-  contactAddress: "Saniya Beauty\nAbidjan, Côte d'Ivoire",
+  contactAddress: 'Saniya Beauty\nFrance',
   bannerLeftText: "Livraison offerte dès 59 € d'achat en France",
   bannerRightText: "Produits naturels | Beurres de Côte d'Ivoire",
   socialLinks: {

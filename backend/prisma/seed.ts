@@ -49,9 +49,9 @@ async function main() {
       freeShippingThresholdCents: 5900,
       codFeeCents: 190,
       contactEmail: 'contact@saniyabeauty.com',
-      contactPhone: '06 00 00 00 00',
+      contactPhone: '+33 7 82 46 02 61',
       contactHours: 'Du lundi au vendredi, de 9h à 18h',
-      contactAddress: 'Saniya Beauty\nAbidjan, Côte d\'Ivoire',
+      contactAddress: 'Saniya Beauty\nFrance',
       bannerLeftText: 'Livraison offerte dès 59 € d\'achat en France',
       bannerRightText: 'Produits naturels | Beurres de Côte d\'Ivoire',
       socialLinks: {
@@ -1437,10 +1437,14 @@ Vous pouvez à tout moment accéder à vos données, les exporter au format JSON
       title: 'Mentions légales',
       content: `## Éditeur du site
 
-**Saniya Beauty** — Soins naturels au karité de Côte d'Ivoire  
-Abidjan, Côte d'Ivoire  
+**Saniya Beauty** — Boutique en ligne de soins naturels  
+France  
 E-mail : contact@saniyabeauty.com  
-Téléphone : 06 00 00 00 00 (du lundi au vendredi, de 9h à 18h)
+Téléphone : +33 7 82 46 02 61 (du lundi au vendredi, de 9h à 18h)
+
+## Hébergement
+
+Le site **saniyabeauty.com** est hébergé par **Hostinger International Ltd**, 61 Lordou Vironos Street, 6023 Larnaca, Chypre (https://www.hostinger.fr).
 
 ## Propriété intellectuelle
 

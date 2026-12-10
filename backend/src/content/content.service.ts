@@ -37,11 +37,11 @@ export class ContentService {
       freeShippingThresholdCents: settings?.freeShippingThresholdCents ?? 5900,
       codFeeCents: settings?.codFeeCents ?? 190,
       contactEmail: settings?.contactEmail ?? 'contact@saniyabeauty.com',
-      contactPhone: settings?.contactPhone ?? '06 00 00 00 00',
+      contactPhone: settings?.contactPhone ?? '+33 7 82 46 02 61',
       contactHours:
         settings?.contactHours ?? 'Du lundi au vendredi, de 9h à 18h',
       contactAddress:
-        settings?.contactAddress ?? "Saniya Beauty\nAbidjan, Côte d'Ivoire",
+        settings?.contactAddress ?? 'Saniya Beauty\nFrance',
       bannerLeftText:
         settings?.bannerLeftText ??
         "Livraison offerte dès 59 € d'achat en France",

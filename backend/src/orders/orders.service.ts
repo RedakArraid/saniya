@@ -240,10 +240,16 @@ export class OrdersService {
       if (!this.stripe) {
         throw new BadRequestException('Configuration Stripe manquante.');
       }
+      const paymentMethodConfig = this.config
+        .get<string>('STRIPE_PAYMENT_METHOD_CONFIGURATION')
+        ?.trim();
       const pi = await this.stripe.paymentIntents.create({
         amount: createdOrder.totalCents,
         currency: 'eur',
         automatic_payment_methods: { enabled: true },
+        ...(paymentMethodConfig
+          ? { payment_method_configuration: paymentMethodConfig }
+          : {}),
         receipt_email: createdOrder.email,
         description: `Saniya Beauty — Commande ${createdOrder.number}`,
         metadata: {

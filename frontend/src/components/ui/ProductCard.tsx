@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Heart, ShoppingCart } from 'lucide-react';
+import { Bell, Heart, ShoppingCart } from 'lucide-react';
 import { useStore } from '@/components/providers/StoreContext';
 import { formatPrice, cn } from '@/lib/format';
 import { getProductAccent } from '@/lib/product-colors';
@@ -15,17 +15,20 @@ export function ProductCard({
   product: ProductCardType;
   compact?: boolean;
 }) {
-  const { addToCart, isFavorite, toggleFavorite } = useStore();
+  const { settings, addToCart, isFavorite, toggleFavorite } = useStore();
   const [adding, setAdding] = useState(false);
 
   const fav = isFavorite(product.id);
-  const outOfStock = product.stock <= 0;
-  const lowStock = product.stock > 0 && product.stock <= 5;
+  const comingSoon = Boolean(product.isComingSoon);
+  const outOfStock = !comingSoon && product.stock <= 0;
+  const threshold = product.lowStockThreshold ?? settings.lowStockThreshold ?? 5;
+  const lowStock = !comingSoon && product.stock > 0 && product.stock <= threshold;
   const accent = getProductAccent(product.slug, product.range?.slug);
+  const productHref = `/produit/${encodeURIComponent(product.slug)}`;
 
   const handleAdd = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (outOfStock || adding) return;
+    if (comingSoon || outOfStock || adding) return;
     setAdding(true);
     try {
       await addToCart(product.id, 1);
@@ -42,7 +45,7 @@ export function ProductCard({
           className="absolute inset-x-0 top-0 h-1"
           style={{ backgroundColor: accent }}
         />
-        <Link href={`/produit/${product.slug}`} className="block h-full w-full">
+        <Link href={productHref} className="block h-full w-full">
           <img
             src={product.imageUrl}
             alt={`${product.name} — ${product.range?.name || 'Saniya Beauty'} (${product.volumeMl} ml)`}
@@ -70,11 +73,15 @@ export function ProductCard({
           />
         </button>
 
-        {outOfStock && (
+        {comingSoon ? (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-caramel px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            Bientôt disponible
+          </span>
+        ) : outOfStock ? (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-brown px-2.5 py-0.5 text-[11px] font-semibold text-white">
             Rupture de stock
           </span>
-        )}
+        ) : null}
 
         {lowStock && (
           <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-yellow-range px-2.5 py-0.5 text-[11px] font-medium text-brown shadow-sm">
@@ -84,7 +91,7 @@ export function ProductCard({
       </div>
 
       <Link
-        href={`/produit/${product.slug}`}
+        href={productHref}
         className={cn(
           'font-semibold text-brown hover:text-green',
           compact
@@ -99,21 +106,43 @@ export function ProductCard({
         {formatPrice(product.priceCents)}
       </p>
 
-      <button
-        type="button"
-        disabled={outOfStock || adding}
-        aria-label={
-          outOfStock ? `${product.name} indisponible` : `Ajouter ${product.name} au panier`
-        }
-        onClick={handleAdd}
-        className={cn(
-          'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg bg-green py-2 text-[11px] font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-[13px]',
-          compact ? 'gap-1.5 px-2.5 sm:px-3' : 'gap-1.5 px-2.5 sm:gap-2 sm:px-4',
-        )}
-      >
-        <ShoppingCart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-        <span>{outOfStock ? 'Indisponible' : adding ? 'Ajout...' : 'Ajouter au panier'}</span>
-      </button>
+      {comingSoon ? (
+        <Link
+          href={`${productHref}#alerte-dispo`}
+          className={cn(
+            'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg border border-caramel/50 bg-beige py-2 text-[11px] font-medium text-brown shadow-sm transition hover:bg-brown hover:text-white sm:text-[13px]',
+            compact ? 'gap-1.5 px-2.5 sm:px-3' : 'gap-1.5 px-2.5 sm:gap-2 sm:px-4',
+          )}
+        >
+          <Bell className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+          <span>Bientôt · Me prévenir</span>
+        </Link>
+      ) : outOfStock ? (
+        <Link
+          href={`${productHref}#alerte-dispo`}
+          className={cn(
+            'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg border border-brown/30 bg-beige py-2 text-[11px] font-medium text-brown shadow-sm transition hover:bg-brown hover:text-white sm:text-[13px]',
+            compact ? 'gap-1.5 px-2.5 sm:px-3' : 'gap-1.5 px-2.5 sm:gap-2 sm:px-4',
+          )}
+        >
+          <Bell className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+          <span>Demander le retour</span>
+        </Link>
+      ) : (
+        <button
+          type="button"
+          disabled={adding}
+          aria-label={`Ajouter ${product.name} au panier`}
+          onClick={handleAdd}
+          className={cn(
+            'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg bg-green py-2 text-[11px] font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-[13px]',
+            compact ? 'gap-1.5 px-2.5 sm:px-3' : 'gap-1.5 px-2.5 sm:gap-2 sm:px-4',
+          )}
+        >
+          <ShoppingCart className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+          <span>{adding ? 'Ajout...' : 'Ajouter au panier'}</span>
+        </button>
+      )}
     </article>
   );
 }

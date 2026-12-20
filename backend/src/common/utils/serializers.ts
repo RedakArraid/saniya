@@ -13,9 +13,13 @@ export function serializeUser(user: any) {
   };
 }
 
-export function serializeProductCard(product: any) {
+export function serializeProductCard(product: any, defaultLowStockThreshold = 5) {
   const images = Array.isArray(product.images) ? product.images : [];
   const mainImage = images[0]?.url ?? '/images/placeholder.png';
+  const customThreshold =
+    product.lowStockThreshold === null || product.lowStockThreshold === undefined
+      ? null
+      : Number(product.lowStockThreshold);
   return {
     id: product.id,
     slug: product.slug,
@@ -29,14 +33,17 @@ export function serializeProductCard(product: any) {
       ? { slug: product.range.slug, name: product.range.name }
       : undefined,
     isBestSeller: Boolean(product.isBestSeller),
+    isComingSoon: Boolean(product.isComingSoon),
     stock: product.stock,
+    lowStockThreshold: customThreshold ?? defaultLowStockThreshold,
+    customLowStockThreshold: customThreshold,
     ratingAvg: product.ratingAvg,
     ratingCount: product.ratingCount,
   };
 }
 
-export function serializeProductDetail(product: any) {
-  const card = serializeProductCard(product);
+export function serializeProductDetail(product: any, defaultLowStockThreshold = 5) {
+  const card = serializeProductCard(product, defaultLowStockThreshold);
   const images = (product.images ?? []).map((img: any) => ({
     id: img.id,
     url: img.url,

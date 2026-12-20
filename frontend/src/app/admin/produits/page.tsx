@@ -1,15 +1,20 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Bell, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '@/lib/api-client';
 import { formatPrice } from '@/lib/format';
 import type { Need, ProductDetail, Range } from '@/lib/types';
 import { AdminShell } from '@/components/admin/AdminShell';
 
-type AdminProduct = ProductDetail & { isActive: boolean; rangeId?: string };
+type AdminProduct = ProductDetail & {
+  isActive: boolean;
+  rangeId?: string;
+  pendingRestockCount?: number;
+};
 
 const EMPTY_PRODUCT = {
   name: '',
@@ -25,8 +30,11 @@ const EMPTY_PRODUCT = {
   priceEuros: '15.90',
   volumeMl: '200',
   stock: '100',
+  lowStockThreshold: '',
+  isComingSoon: false,
   isBestSeller: false,
   isActive: true,
+  notifyRestockSubscribers: true,
 };
 
 export default function AdminProduitsPage() {
@@ -76,8 +84,14 @@ export default function AdminProduitsPage() {
       priceEuros: (p.priceCents / 100).toFixed(2),
       volumeMl: String(p.volumeMl ?? 200),
       stock: String(p.stock ?? 0),
+      lowStockThreshold:
+        p.customLowStockThreshold !== null && p.customLowStockThreshold !== undefined
+          ? String(p.customLowStockThreshold)
+          : '',
+      isComingSoon: Boolean(p.isComingSoon),
       isBestSeller: Boolean(p.isBestSeller),
       isActive: p.isActive !== false,
+      notifyRestockSubscribers: true,
     });
     setSelectedNeeds((p.needs ?? []).map((n) => n.slug));
     setModalOpen(true);
@@ -123,21 +137,40 @@ export default function AdminProduitsPage() {
         priceCents: Number.isFinite(priceCents) ? priceCents : 1590,
         volumeMl: parseInt(form.volumeMl, 10) || 200,
         stock: parseInt(form.stock, 10) || 0,
+        lowStockThreshold:
+          form.lowStockThreshold.trim() === ''
+            ? null
+            : Math.max(0, parseInt(form.lowStockThreshold, 10) || 0),
+        isComingSoon: form.isComingSoon,
         isBestSeller: form.isBestSeller,
         isActive: form.isActive,
+        ...(editing ? { notifyRestockSubscribers: form.notifyRestockSubscribers } : {}),
         ...(needIds !== undefined ? { needIds } : {}),
       };
 
       if (editing) {
-        await apiClient.patch(`/api/admin/products/${editing.id}`, payload);
-        toast.success('Produit mis à jour.');
+        const res = await apiClient.patch<{ notifiedCount?: number }>(
+          `/api/admin/products/${editing.id}`,
+          payload,
+        );
+        if ((res?.notifiedCount ?? 0) > 0) {
+          toast.success(
+            `Produit mis à jour — ${res.notifiedCount} client(s) prévenu(s) par e-mail.`,
+          );
+        } else {
+          toast.success('Produit mis à jour.');
+        }
       } else {
         await apiClient.post('/api/admin/products', payload);
         toast.success('Produit créé.');
       }
-      await queryClient.invalidateQueries({ queryKey: ['admin-products'] });
-      await queryClient.invalidateQueries({ queryKey: ['catalog-products'] });
-      await queryClient.invalidateQueries({ queryKey: ['catalog-facets'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-stats'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-restock-requests'] }),
+        queryClient.invalidateQueries({ queryKey: ['catalog-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['catalog-facets'] }),
+      ]);
       setModalOpen(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la sauvegarde.');
@@ -245,26 +278,62 @@ export default function AdminProduitsPage() {
                     {formatPrice(p.priceCents)}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        p.stock <= 5
-                          ? 'bg-pink-range text-red-800'
-                          : 'bg-green-pale text-green-dark'
-                      }`}
-                    >
-                      {p.stock}
-                    </span>
+                    {(() => {
+                      const threshold = p.lowStockThreshold ?? 5;
+                      const isLow = !p.isComingSoon && p.stock <= threshold;
+                      const isCustom =
+                        p.customLowStockThreshold !== null &&
+                        p.customLowStockThreshold !== undefined;
+                      return (
+                        <div className="space-y-0.5">
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              isLow
+                                ? 'bg-pink-range text-red-800'
+                                : 'bg-green-pale text-green-dark'
+                            }`}
+                          >
+                            {p.stock}
+                          </span>
+                          <p className="text-[11px] text-cocoa">
+                            Seuil : {threshold}
+                            {isCustom ? ' (perso)' : ''}
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        p.isActive !== false
-                          ? 'bg-green-pale text-green-dark'
-                          : 'bg-beige text-brown/70'
-                      }`}
-                    >
-                      {p.isActive !== false ? 'Actif' : 'Masqué'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          p.isActive !== false
+                            ? 'bg-green-pale text-green-dark'
+                            : 'bg-beige text-brown/70'
+                        }`}
+                      >
+                        {p.isActive !== false ? 'Actif' : 'Masqué'}
+                      </span>
+                      {p.isComingSoon && (
+                        <span className="rounded-full border border-caramel/50 bg-beige px-2.5 py-0.5 text-xs font-medium text-brown">
+                          Bientôt dispo
+                        </span>
+                      )}
+                      {!p.isComingSoon && p.stock <= 0 && (
+                        <span className="rounded-full bg-pink-range px-2.5 py-0.5 text-xs font-medium text-red-800">
+                          Rupture
+                        </span>
+                      )}
+                      {(p.pendingRestockCount ?? 0) > 0 && (
+                        <Link
+                          href="/admin/demandes-stock"
+                          className="inline-flex items-center gap-1 rounded-full bg-yellow-range px-2.5 py-0.5 text-xs font-semibold text-brown hover:underline"
+                        >
+                          <Bell className="h-3 w-3" strokeWidth={1.5} />
+                          <span>{p.pendingRestockCount} demande{p.pendingRestockCount! > 1 ? 's' : ''}</span>
+                        </Link>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-2">
@@ -376,7 +445,7 @@ export default function AdminProduitsPage() {
                     className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm text-brown"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-brown">Volume (ml)</label>
                     <input
@@ -390,13 +459,30 @@ export default function AdminProduitsPage() {
                     <label className="block text-xs font-semibold text-brown">Stock</label>
                     <input
                       type="number"
+                      min={0}
                       value={form.stock}
                       onChange={(e) => setForm({ ...form, stock: e.target.value })}
                       className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm text-brown"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-brown">
+                      Seuil d’alerte
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="Défaut"
+                      value={form.lowStockThreshold}
+                      onChange={(e) => setForm({ ...form, lowStockThreshold: e.target.value })}
+                      className="mt-1 w-full rounded-xl border border-border px-3 py-2 text-sm text-brown"
+                    />
+                  </div>
                 </div>
               </div>
+              <p className="text-[11px] text-cocoa">
+                Laissez « Seuil d’alerte » vide pour utiliser le seuil par défaut défini dans Réglages.
+              </p>
 
               {(needsQuery.data?.length ?? 0) > 0 && (
                 <div>
@@ -486,7 +572,35 @@ export default function AdminProduitsPage() {
                   />
                   <span>Produit actif (visible en boutique)</span>
                 </label>
+                <label className="flex items-center gap-2 text-sm text-brown">
+                  <input
+                    type="checkbox"
+                    checked={form.isComingSoon}
+                    onChange={(e) => setForm({ ...form, isComingSoon: e.target.checked })}
+                    className="h-4 w-4 accent-green"
+                  />
+                  <span>Bientôt disponible (non commandable)</span>
+                </label>
               </div>
+
+              {editing &&
+                (editing.isComingSoon || editing.stock <= 0) &&
+                (editing.pendingRestockCount ?? 0) > 0 && (
+                  <label className="flex items-center gap-2 rounded-xl border border-sage/60 bg-green-pale/60 px-4 py-2.5 text-sm text-green-dark">
+                    <input
+                      type="checkbox"
+                      checked={form.notifyRestockSubscribers}
+                      onChange={(e) =>
+                        setForm({ ...form, notifyRestockSubscribers: e.target.checked })
+                      }
+                      className="h-4 w-4 accent-green"
+                    />
+                    <span>
+                      Prévenir automatiquement les {editing.pendingRestockCount} client(s)
+                      inscrit(s) si le produit redevient disponible
+                    </span>
+                  </label>
+                )}
 
               {editing && (
                 <div className="border-t border-border pt-4">

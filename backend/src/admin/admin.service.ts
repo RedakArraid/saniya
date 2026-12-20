@@ -54,16 +54,51 @@ export class AdminService {
     this.stripe = stripeKey ? new Stripe(stripeKey) : null;
   }
 
+  private async getDefaultLowStockThreshold(): Promise<number> {
+    const settings = await this.prisma.storeSettings.findUnique({
+      where: { id: 1 },
+      select: { lowStockThreshold: true },
+    });
+    return settings?.lowStockThreshold ?? 5;
+  }
+
+  private async notifyPendingRestockForProduct(product: {
+    id: string;
+    name: string;
+    slug: string;
+    priceCents: number;
+    volumeMl: number;
+  }): Promise<number> {
+    const pending = await this.prisma.restockRequest.findMany({
+      where: { productId: product.id, notifiedAt: null },
+    });
+    if (pending.length === 0) return 0;
+
+    for (const req of pending) {
+      await this.mail.sendRestockNotification(req.email, req.customerName, product);
+    }
+
+    await this.prisma.restockRequest.updateMany({
+      where: { id: { in: pending.map((r) => r.id) } },
+      data: { notifiedAt: new Date() },
+    });
+
+    return pending.length;
+  }
+
   async getStats() {
     const [
+      defaultLowStockThreshold,
       revenueAgg,
       ordersCount,
       customersCount,
       pendingMessagesCount,
-      lowStockProducts,
+      pendingRestockRequestsCount,
+      activeProducts,
       topProducts,
       recentOrders,
     ] = await Promise.all([
+      this.getDefaultLowStockThreshold(),
       this.prisma.order.aggregate({
         where: {
           status: { not: OrderStatus.CANCELLED },
@@ -86,10 +121,12 @@ export class AdminService {
       this.prisma.contactMessage.count({
         where: { status: ContactStatus.NEW },
       }),
+      this.prisma.restockRequest.count({
+        where: { notifiedAt: null },
+      }),
       this.prisma.product.findMany({
-        where: { isActive: true, stock: { lte: 10 } },
+        where: { isActive: true, isComingSoon: false },
         orderBy: { stock: 'asc' },
-        take: 10,
         include: {
           range: true,
           images: { orderBy: { position: 'asc' }, take: 1 },
@@ -114,6 +151,10 @@ export class AdminService {
       }),
     ]);
 
+    const lowStockProducts = activeProducts
+      .filter((p) => p.stock <= (p.lowStockThreshold ?? defaultLowStockThreshold))
+      .slice(0, 20);
+
     const revenueCents = revenueAgg._sum.totalCents ?? 0;
     const averageOrderCents =
       ordersCount > 0 ? Math.round(revenueCents / ordersCount) : 0;
@@ -124,9 +165,13 @@ export class AdminService {
       averageOrderCents,
       customersCount,
       pendingMessagesCount,
-      lowStockProducts: lowStockProducts.map(serializeProductCard),
+      pendingRestockRequestsCount,
+      defaultLowStockThreshold,
+      lowStockProducts: lowStockProducts.map((p) =>
+        serializeProductCard(p, defaultLowStockThreshold),
+      ),
       topProducts: topProducts.map((p) => ({
-        ...serializeProductCard(p),
+        ...serializeProductCard(p, defaultLowStockThreshold),
         productId: p.id,
         salesCount: p.salesCount,
         revenueCents: p.priceCents * p.salesCount,
@@ -137,79 +182,100 @@ export class AdminService {
 
   // Products
   async listProducts() {
-    const products = await this.prisma.product.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: {
-        range: true,
-        images: { orderBy: { position: 'asc' } },
-        needs: { include: { need: true } },
-        ingredients: {
-          orderBy: { position: 'asc' },
-          include: { ingredient: true },
+    const [products, defaultThreshold, pendingCounts] = await Promise.all([
+      this.prisma.product.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: {
+          range: true,
+          images: { orderBy: { position: 'asc' } },
+          needs: { include: { need: true } },
+          ingredients: {
+            orderBy: { position: 'asc' },
+            include: { ingredient: true },
+          },
         },
-      },
-    });
+      }),
+      this.getDefaultLowStockThreshold(),
+      this.prisma.restockRequest.groupBy({
+        by: ['productId'],
+        where: { notifiedAt: null },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const pendingMap = new Map<string, number>();
+    for (const row of pendingCounts) {
+      pendingMap.set(row.productId, row._count._all);
+    }
+
     return products.map((p) => ({
-      ...serializeProductDetail(p),
+      ...serializeProductDetail(p, defaultThreshold),
       isActive: p.isActive,
       salesCount: p.salesCount,
       rangeId: p.rangeId,
+      pendingRestockCount: pendingMap.get(p.id) ?? 0,
     }));
   }
 
   async createProduct(dto: AdminCreateProductDto) {
-    const product = await this.prisma.product.create({
-      data: {
-        slug: dto.slug.trim(),
-        name: dto.name.trim(),
-        rangeId: dto.rangeId,
-        subtitle: dto.subtitle.trim(),
-        labelTagline: dto.labelTagline.trim(),
-        labelTarget: dto.labelTarget?.trim() || '',
-        shortDescription: dto.shortDescription.trim(),
-        description: dto.description.trim(),
-        benefits: dto.benefits,
-        usage: dto.usage.trim(),
-        highlights: dto.highlights ?? [],
-        priceCents: dto.priceCents,
-        volumeMl: dto.volumeMl,
-        stock: dto.stock,
-        isBestSeller: dto.isBestSeller ?? false,
-        isActive: dto.isActive ?? true,
-        ...(dto.needIds?.length
-          ? {
-              needs: {
-                create: dto.needIds.map((needId) => ({ needId })),
-              },
-            }
-          : {}),
-        ...(dto.ingredientIds?.length
-          ? {
-              ingredients: {
-                create: dto.ingredientIds.map((ingredientId, idx) => ({
-                  ingredientId,
-                  position: idx,
-                })),
-              },
-            }
-          : {}),
-      },
-      include: {
-        range: true,
-        images: { orderBy: { position: 'asc' } },
-        needs: { include: { need: true } },
-        ingredients: {
-          orderBy: { position: 'asc' },
-          include: { ingredient: true },
+    const [product, defaultThreshold] = await Promise.all([
+      this.prisma.product.create({
+        data: {
+          slug: dto.slug.trim(),
+          name: dto.name.trim(),
+          rangeId: dto.rangeId,
+          subtitle: dto.subtitle.trim(),
+          labelTagline: dto.labelTagline.trim(),
+          labelTarget: dto.labelTarget?.trim() || '',
+          shortDescription: dto.shortDescription.trim(),
+          description: dto.description.trim(),
+          benefits: dto.benefits,
+          usage: dto.usage.trim(),
+          highlights: dto.highlights ?? [],
+          priceCents: dto.priceCents,
+          volumeMl: dto.volumeMl,
+          stock: dto.stock,
+          lowStockThreshold: dto.lowStockThreshold ?? null,
+          isComingSoon: dto.isComingSoon ?? false,
+          isBestSeller: dto.isBestSeller ?? false,
+          isActive: dto.isActive ?? true,
+          ...(dto.needIds?.length
+            ? {
+                needs: {
+                  create: dto.needIds.map((needId) => ({ needId })),
+                },
+              }
+            : {}),
+          ...(dto.ingredientIds?.length
+            ? {
+                ingredients: {
+                  create: dto.ingredientIds.map((ingredientId, idx) => ({
+                    ingredientId,
+                    position: idx,
+                  })),
+                },
+              }
+            : {}),
         },
-      },
-    });
+        include: {
+          range: true,
+          images: { orderBy: { position: 'asc' } },
+          needs: { include: { need: true } },
+          ingredients: {
+            orderBy: { position: 'asc' },
+            include: { ingredient: true },
+          },
+        },
+      }),
+      this.getDefaultLowStockThreshold(),
+    ]);
 
     return {
-      ...serializeProductDetail(product),
+      ...serializeProductDetail(product, defaultThreshold),
       isActive: product.isActive,
       salesCount: product.salesCount,
       rangeId: product.rangeId,
+      pendingRestockCount: 0,
     };
   }
 
@@ -273,6 +339,12 @@ export class AdminService {
             : {}),
           ...(dto.volumeMl !== undefined ? { volumeMl: dto.volumeMl } : {}),
           ...(dto.stock !== undefined ? { stock: dto.stock } : {}),
+          ...(dto.lowStockThreshold !== undefined
+            ? { lowStockThreshold: dto.lowStockThreshold }
+            : {}),
+          ...(dto.isComingSoon !== undefined
+            ? { isComingSoon: dto.isComingSoon }
+            : {}),
           ...(dto.isBestSeller !== undefined
             ? { isBestSeller: dto.isBestSeller }
             : {}),
@@ -290,12 +362,178 @@ export class AdminService {
       });
     });
 
+    const wasUnavailable = existing.stock <= 0 || existing.isComingSoon;
+    const isNowAvailable =
+      updated.isActive && !updated.isComingSoon && updated.stock > 0;
+
+    let notifiedCount = 0;
+    if (
+      wasUnavailable &&
+      isNowAvailable &&
+      dto.notifyRestockSubscribers !== false
+    ) {
+      notifiedCount = await this.notifyPendingRestockForProduct(updated);
+    }
+
+    const [defaultThreshold, pendingRestockCount] = await Promise.all([
+      this.getDefaultLowStockThreshold(),
+      this.prisma.restockRequest.count({
+        where: { productId: updated.id, notifiedAt: null },
+      }),
+    ]);
+
     return {
-      ...serializeProductDetail(updated),
+      ...serializeProductDetail(updated, defaultThreshold),
       isActive: updated.isActive,
       salesCount: updated.salesCount,
       rangeId: updated.rangeId,
+      pendingRestockCount,
+      notifiedCount,
     };
+  }
+
+  // Restock requests & alerts
+  async listRestockRequests() {
+    const [defaultLowStockThreshold, allProducts, requests] = await Promise.all([
+      this.getDefaultLowStockThreshold(),
+      this.prisma.product.findMany({
+        orderBy: { name: 'asc' },
+        include: {
+          range: true,
+          images: { orderBy: { position: 'asc' }, take: 1 },
+        },
+      }),
+      this.prisma.restockRequest.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: {
+          product: {
+            include: {
+              images: { orderBy: { position: 'asc' }, take: 1 },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const statsByProduct = new Map<
+      string,
+      { pendingCount: number; notifiedCount: number; totalCount: number; lastRequestAt: Date | null }
+    >();
+
+    for (const r of requests) {
+      const entry = statsByProduct.get(r.productId) ?? {
+        pendingCount: 0,
+        notifiedCount: 0,
+        totalCount: 0,
+        lastRequestAt: null,
+      };
+      entry.totalCount += 1;
+      if (r.notifiedAt) {
+        entry.notifiedCount += 1;
+      } else {
+        entry.pendingCount += 1;
+      }
+      if (!entry.lastRequestAt || r.createdAt > entry.lastRequestAt) {
+        entry.lastRequestAt = r.createdAt;
+      }
+      statsByProduct.set(r.productId, entry);
+    }
+
+    const lowStockProducts = allProducts
+      .filter(
+        (p) =>
+          p.isActive &&
+          !p.isComingSoon &&
+          p.stock <= (p.lowStockThreshold ?? defaultLowStockThreshold),
+      )
+      .sort((a, b) => a.stock - b.stock)
+      .map((p) => ({
+        ...serializeProductCard(p, defaultLowStockThreshold),
+        pendingRestockCount: statsByProduct.get(p.id)?.pendingCount ?? 0,
+      }));
+
+    const productsSummary = allProducts
+      .filter(
+        (p) =>
+          (statsByProduct.get(p.id)?.totalCount ?? 0) > 0 ||
+          p.stock <= 0 ||
+          p.isComingSoon,
+      )
+      .map((p) => {
+        const counts = statsByProduct.get(p.id) ?? {
+          pendingCount: 0,
+          notifiedCount: 0,
+          totalCount: 0,
+          lastRequestAt: null,
+        };
+        const effectiveThreshold = p.lowStockThreshold ?? defaultLowStockThreshold;
+        return {
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          imageUrl: p.images[0]?.url ?? '/images/placeholder.png',
+          stock: p.stock,
+          isComingSoon: p.isComingSoon,
+          isActive: p.isActive,
+          lowStockThreshold: effectiveThreshold,
+          customLowStockThreshold: p.lowStockThreshold ?? null,
+          pendingCount: counts.pendingCount,
+          notifiedCount: counts.notifiedCount,
+          totalCount: counts.totalCount,
+          lastRequestAt: counts.lastRequestAt,
+        };
+      })
+      .sort((a, b) => b.pendingCount - a.pendingCount || a.name.localeCompare(b.name));
+
+    return {
+      defaultLowStockThreshold,
+      lowStockProducts,
+      productsSummary,
+      requests: requests.map((r) => ({
+        id: r.id,
+        productId: r.productId,
+        email: r.email,
+        customerName: r.customerName,
+        notifiedAt: r.notifiedAt,
+        createdAt: r.createdAt,
+        product: {
+          id: r.product.id,
+          slug: r.product.slug,
+          name: r.product.name,
+          imageUrl: r.product.images[0]?.url ?? '/images/placeholder.png',
+          stock: r.product.stock,
+          isComingSoon: r.product.isComingSoon,
+          isActive: r.product.isActive,
+        },
+      })),
+    };
+  }
+
+  async notifyProductRestock(productId: string) {
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
+    });
+    if (!product) {
+      throw new NotFoundException('Produit introuvable.');
+    }
+    if (!product.isActive || product.isComingSoon || product.stock <= 0) {
+      throw new BadRequestException(
+        'Le produit doit être actif, en stock (> 0) et ne plus être marqué « Bientôt disponible » pour prévenir les clients.',
+      );
+    }
+    const notifiedCount = await this.notifyPendingRestockForProduct(product);
+    return { ok: true, notifiedCount };
+  }
+
+  async deleteRestockRequest(id: string) {
+    const existing = await this.prisma.restockRequest.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new NotFoundException('Demande introuvable.');
+    }
+    await this.prisma.restockRequest.delete({ where: { id } });
+    return { ok: true };
   }
 
   async deleteProduct(id: string) {
@@ -809,6 +1047,9 @@ export class AdminService {
           : {}),
         ...(dto.codFeeCents !== undefined
           ? { codFeeCents: dto.codFeeCents }
+          : {}),
+        ...(dto.lowStockThreshold !== undefined
+          ? { lowStockThreshold: dto.lowStockThreshold }
           : {}),
         ...(dto.contactEmail !== undefined
           ? { contactEmail: dto.contactEmail.trim() }

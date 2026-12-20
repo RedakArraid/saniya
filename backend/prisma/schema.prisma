@@ -161,23 +161,26 @@ model Product {
   highlights       Json
   priceCents       Int
   volumeMl         Int      @default(200)
-  stock            Int      @default(100)
-  isBestSeller     Boolean  @default(false)
-  isActive         Boolean  @default(true)
-  salesCount       Int      @default(0)
-  ratingAvg        Float    @default(5)
-  ratingCount      Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  stock             Int      @default(100)
+  lowStockThreshold Int?
+  isComingSoon      Boolean  @default(false)
+  isBestSeller      Boolean  @default(false)
+  isActive          Boolean  @default(true)
+  salesCount        Int      @default(0)
+  ratingAvg         Float    @default(5)
+  ratingCount       Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
-  range       Range               @relation(fields: [rangeId], references: [id])
-  images      ProductImage[]
-  needs       ProductNeed[]
-  ingredients ProductIngredient[]
-  reviews     Review[]
-  favorites   Favorite[]
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
+  range           Range               @relation(fields: [rangeId], references: [id])
+  images          ProductImage[]
+  needs           ProductNeed[]
+  ingredients     ProductIngredient[]
+  reviews         Review[]
+  favorites       Favorite[]
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+  restockRequests RestockRequest[]
 
   @@index([rangeId])
   @@index([isActive, isBestSeller])
@@ -453,6 +456,7 @@ model StoreSettings {
   id                         Int      @id @default(1)
   freeShippingThresholdCents Int      @default(5900)
   codFeeCents                Int      @default(190)
+  lowStockThreshold          Int      @default(5)
   contactEmail               String
   contactPhone               String
   contactHours               String
@@ -461,4 +465,18 @@ model StoreSettings {
   bannerRightText            String
   socialLinks                Json
   updatedAt                  DateTime @updatedAt
+}
+
+model RestockRequest {
+  id           String    @id @default(cuid())
+  productId    String
+  email        String
+  customerName String?
+  notifiedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, email])
+  @@index([productId, notifiedAt])
 }

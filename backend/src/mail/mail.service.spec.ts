@@ -57,4 +57,25 @@ describe('MailService', () => {
     expect(html).toContain('Chantilly de Mangue');
     expect(html).toContain('23,80 €');
   });
+
+  it('renders restock-alert template with product name, price and link', () => {
+    const html = service.render(
+      'restock-alert',
+      'Chantilly de Mangue est de retour !',
+      {
+        customerName: 'Amina',
+        productName: 'Chantilly de Mangue',
+        volumeMl: 200,
+        priceFormatted: '16,90 €',
+        productUrl: 'http://localhost:8088/produit/chantilly-de-mangue',
+      },
+    );
+
+    expect(html).toContain('#493024');
+    expect(html).toContain('#626D48');
+    expect(html).toContain('Amina');
+    expect(html).toContain('Chantilly de Mangue');
+    expect(html).toContain('16,90 €');
+    expect(html).toContain('http://localhost:8088/produit/chantilly-de-mangue');
+  });
 });

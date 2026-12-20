@@ -1,0 +1,19 @@
+<h1 style="margin:0 0 12px 0;font-size:22px;color:#493024;">{{productName}} est disponible !</h1>
+<p style="margin:0 0 14px 0;color:#493024;">
+  {{#if customerName}}Bonjour {{customerName}},{{else}}Bonjour,{{/if}}
+</p>
+<p style="margin:0 0 16px 0;color:#493024;">
+  Bonne nouvelle : le soin que vous attendiez est désormais disponible sur notre boutique.
+</p>
+<div style="background-color:#FAF7F0;border:1px solid #E9DDCE;border-radius:10px;padding:18px;text-align:center;margin:20px 0;">
+  <div style="font-size:18px;font-weight:700;color:#493024;">{{productName}}</div>
+  <div style="font-size:14px;color:#795039;margin-top:6px;">{{volumeMl}} ml &mdash; <strong>{{priceFormatted}}</strong></div>
+</div>
+<div style="text-align:center;margin:24px 0;">
+  <a href="{{productUrl}}" style="display:inline-block;background-color:#626D48;color:#FFFFFF;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px;">
+    Commander ce soin
+  </a>
+</div>
+<p style="margin:16px 0 0 0;font-size:12px;color:#795039;text-align:center;">
+  Vous recevez cet e-mail car vous avez demandé à être prévenu(e) de la disponibilité de {{productName}}.
+</p>

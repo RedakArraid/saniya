@@ -12,7 +12,7 @@ export class SearchService {
       return { products: [], articles: [] };
     }
 
-    const [products, articles] = await Promise.all([
+    const [products, articles, settings] = await Promise.all([
       this.prisma.product.findMany({
         where: {
           isActive: true,
@@ -44,10 +44,16 @@ export class SearchService {
           category: { select: { id: true, slug: true, name: true } },
         },
       }),
+      this.prisma.storeSettings.findUnique({
+        where: { id: 1 },
+        select: { lowStockThreshold: true },
+      }),
     ]);
 
+    const defaultThreshold = settings?.lowStockThreshold ?? 5;
+
     return {
-      products: products.map(serializeProductCard),
+      products: products.map((p) => serializeProductCard(p, defaultThreshold)),
       articles: articles.map((a) => ({
         id: a.id,
         slug: a.slug,

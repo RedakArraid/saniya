@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  Bell,
   BookOpen,
   FileText,
   HelpCircle,
@@ -27,6 +28,7 @@ import { cn } from '@/lib/format';
 const ADMIN_LINKS = [
   { href: '/admin', label: 'Tableau de bord', icon: LayoutDashboard, exact: true },
   { href: '/admin/produits', label: 'Produits', icon: ShoppingBag },
+  { href: '/admin/demandes-stock', label: 'Alertes stock', icon: Bell },
   { href: '/admin/commandes', label: 'Commandes', icon: Package },
   { href: '/admin/avis', label: 'Avis clients', icon: Star },
   { href: '/admin/messages', label: 'Messages', icon: MessageSquare },

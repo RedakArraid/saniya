@@ -36,6 +36,7 @@ export class ContentService {
       ),
       freeShippingThresholdCents: settings?.freeShippingThresholdCents ?? 5900,
       codFeeCents: settings?.codFeeCents ?? 190,
+      lowStockThreshold: settings?.lowStockThreshold ?? 5,
       contactEmail: settings?.contactEmail ?? 'contact@saniyabeauty.com',
       contactPhone: settings?.contactPhone ?? '+33 7 82 46 02 61',
       contactHours:

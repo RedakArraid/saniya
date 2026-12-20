@@ -1,32 +1,50 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   serializeProductCard,
   serializeProductDetail,
 } from '../common/utils/serializers';
 import { PrismaService } from '../prisma/prisma.service';
-import { GetProductsQueryDto } from './dto/catalog.dto';
+import {
+  CreateRestockRequestDto,
+  GetProductsQueryDto,
+} from './dto/catalog.dto';
 
 @Injectable()
 export class CatalogService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getRanges(includeProducts = false) {
-    const ranges = await this.prisma.range.findMany({
-      orderBy: { position: 'asc' },
-      include: includeProducts
-        ? {
-            products: {
-              where: { isActive: true },
-              orderBy: [{ isBestSeller: 'desc' }, { salesCount: 'desc' }],
-              include: {
-                range: true,
-                images: { orderBy: { position: 'asc' }, take: 1 },
-              },
-            },
-          }
-        : undefined,
+  private async getDefaultLowStockThreshold(): Promise<number> {
+    const settings = await this.prisma.storeSettings.findUnique({
+      where: { id: 1 },
+      select: { lowStockThreshold: true },
     });
+    return settings?.lowStockThreshold ?? 5;
+  }
+
+  async getRanges(includeProducts = false) {
+    const [ranges, defaultThreshold] = await Promise.all([
+      this.prisma.range.findMany({
+        orderBy: { position: 'asc' },
+        include: includeProducts
+          ? {
+              products: {
+                where: { isActive: true },
+                orderBy: [{ isBestSeller: 'desc' }, { salesCount: 'desc' }],
+                include: {
+                  range: true,
+                  images: { orderBy: { position: 'asc' }, take: 1 },
+                },
+              },
+            }
+          : undefined,
+      }),
+      includeProducts ? this.getDefaultLowStockThreshold() : Promise.resolve(5),
+    ]);
 
     return ranges.map((r: any) => ({
       id: r.id,
@@ -39,7 +57,7 @@ export class CatalogService {
       ...(includeProducts
         ? {
             products: (r.products ?? []).map((p: any) =>
-              serializeProductCard({ ...p, range: r }),
+              serializeProductCard({ ...p, range: r }, defaultThreshold),
             ),
           }
         : {}),
@@ -176,7 +194,7 @@ export class CatalogService {
         break;
     }
 
-    const [products, total] = await Promise.all([
+    const [products, total, defaultThreshold] = await Promise.all([
       this.prisma.product.findMany({
         where,
         orderBy,
@@ -188,10 +206,11 @@ export class CatalogService {
         },
       }),
       this.prisma.product.count({ where }),
+      this.getDefaultLowStockThreshold(),
     ]);
 
     return {
-      items: products.map(serializeProductCard),
+      items: products.map((p) => serializeProductCard(p, defaultThreshold)),
       total,
       page,
       limit,
@@ -199,31 +218,37 @@ export class CatalogService {
   }
 
   async getProductBySlug(slug: string) {
-    const product = await this.prisma.product.findFirst({
-      where: { slug, isActive: true },
-      include: {
-        range: true,
-        images: { orderBy: { position: 'asc' } },
-        needs: { include: { need: true } },
-        ingredients: {
-          orderBy: { position: 'asc' },
-          include: { ingredient: true },
+    const [product, defaultThreshold] = await Promise.all([
+      this.prisma.product.findFirst({
+        where: { slug, isActive: true },
+        include: {
+          range: true,
+          images: { orderBy: { position: 'asc' } },
+          needs: { include: { need: true } },
+          ingredients: {
+            orderBy: { position: 'asc' },
+            include: { ingredient: true },
+          },
         },
-      },
-    });
+      }),
+      this.getDefaultLowStockThreshold(),
+    ]);
 
     if (!product) {
       throw new NotFoundException('Produit introuvable.');
     }
 
-    return serializeProductDetail(product);
+    return serializeProductDetail(product, defaultThreshold);
   }
 
   async getRelatedProducts(slug: string) {
-    const current = await this.prisma.product.findFirst({
-      where: { slug, isActive: true },
-      select: { id: true, rangeId: true },
-    });
+    const [current, defaultThreshold] = await Promise.all([
+      this.prisma.product.findFirst({
+        where: { slug, isActive: true },
+        select: { id: true, rangeId: true },
+      }),
+      this.getDefaultLowStockThreshold(),
+    ]);
 
     if (!current) {
       throw new NotFoundException('Produit introuvable.');
@@ -244,7 +269,9 @@ export class CatalogService {
     });
 
     if (sameRange.length >= 4) {
-      return sameRange.slice(0, 4).map(serializeProductCard);
+      return sameRange
+        .slice(0, 4)
+        .map((p) => serializeProductCard(p, defaultThreshold));
     }
 
     const excludeIds = [current.id, ...sameRange.map((p) => p.id)];
@@ -261,6 +288,80 @@ export class CatalogService {
       },
     });
 
-    return [...sameRange, ...others].map(serializeProductCard);
+    return [...sameRange, ...others].map((p) =>
+      serializeProductCard(p, defaultThreshold),
+    );
+  }
+
+  async createRestockRequest(slug: string, dto: CreateRestockRequestDto) {
+    const product = await this.prisma.product.findFirst({
+      where: { slug, isActive: true },
+      select: { id: true, name: true, stock: true, isComingSoon: true },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Produit introuvable.');
+    }
+
+    if (!product.isComingSoon && product.stock > 0) {
+      throw new BadRequestException(
+        'Ce produit est actuellement en stock et disponible à la commande.',
+      );
+    }
+
+    const email = dto.email.trim().toLowerCase();
+    const customerName = dto.customerName?.trim() || null;
+
+    const existing = await this.prisma.restockRequest.findUnique({
+      where: {
+        productId_email: {
+          productId: product.id,
+          email,
+        },
+      },
+    });
+
+    if (existing && existing.notifiedAt === null) {
+      if (customerName && !existing.customerName) {
+        await this.prisma.restockRequest.update({
+          where: { id: existing.id },
+          data: { customerName },
+        });
+      }
+      return {
+        ok: true,
+        alreadySubscribed: true,
+        message: product.isComingSoon
+          ? 'Vous êtes déjà inscrit pour être prévenu de la sortie de ce produit.'
+          : 'Votre demande de retour est déjà enregistrée. Vous serez prévenu par e-mail dès son retour en stock.',
+      };
+    }
+
+    if (existing && existing.notifiedAt !== null) {
+      await this.prisma.restockRequest.update({
+        where: { id: existing.id },
+        data: {
+          notifiedAt: null,
+          customerName: customerName ?? existing.customerName,
+          createdAt: new Date(),
+        },
+      });
+    } else {
+      await this.prisma.restockRequest.create({
+        data: {
+          productId: product.id,
+          email,
+          customerName,
+        },
+      });
+    }
+
+    return {
+      ok: true,
+      alreadySubscribed: false,
+      message: product.isComingSoon
+        ? 'Merci ! Vous serez prévenu par e-mail dès que ce soin sera disponible.'
+        : 'Merci ! Votre demande de retour en stock est enregistrée. Vous serez prévenu par e-mail dès son réapprovisionnement.',
+    };
   }
 }

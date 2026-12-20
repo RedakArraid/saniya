@@ -234,4 +234,24 @@ export class MailService {
       { unsubscribeUrl },
     );
   }
+
+  async sendRestockNotification(
+    email: string,
+    customerName: string | null,
+    product: { name: string; slug: string; priceCents: number; volumeMl: number },
+  ) {
+    const productUrl = `${this.appUrl}/produit/${encodeURIComponent(product.slug)}`;
+    await this.sendTemplate(
+      email,
+      `${product.name} est de retour chez Saniya Beauty !`,
+      'restock-alert',
+      {
+        customerName,
+        productName: product.name,
+        volumeMl: product.volumeMl,
+        priceFormatted: formatPriceCents(product.priceCents),
+        productUrl,
+      },
+    );
+  }
 }

@@ -163,9 +163,9 @@ export class CartService {
       for (const anonItem of anonCart.items) {
         const product = await tx.product.findUnique({
           where: { id: anonItem.productId },
-          select: { stock: true, isActive: true },
+          select: { stock: true, isActive: true, isComingSoon: true },
         });
-        if (!product || !product.isActive || product.stock <= 0) continue;
+        if (!product || !product.isActive || product.isComingSoon || product.stock <= 0) continue;
 
         const existing = userCart.items.find(
           (it) => it.productId === anonItem.productId,
@@ -352,7 +352,9 @@ export class CartService {
       };
     }
 
-    const activeItems = cart.items.filter((it) => it.product && it.product.isActive);
+    const activeItems = cart.items.filter(
+      (it) => it.product && it.product.isActive && !it.product.isComingSoon,
+    );
     const items = activeItems.map((it) => ({
       productId: it.productId,
       slug: it.product.slug,
@@ -435,6 +437,11 @@ export class CartService {
     if (!product || !product.isActive) {
       throw new NotFoundException('Produit introuvable.');
     }
+    if (product.isComingSoon) {
+      throw new BadRequestException(
+        'Ce produit sera bientôt disponible et ne peut pas encore être commandé.',
+      );
+    }
 
     const cart = await this.resolveOrCreateCart(req, res, userId, true);
     if (!cart) {
@@ -499,6 +506,11 @@ export class CartService {
 
     if (!existing.product.isActive) {
       throw new NotFoundException('Ce produit n\'est plus disponible.');
+    }
+    if (existing.product.isComingSoon) {
+      throw new BadRequestException(
+        'Ce produit sera bientôt disponible et ne peut pas encore être commandé.',
+      );
     }
 
     if (dto.quantity > existing.product.stock) {

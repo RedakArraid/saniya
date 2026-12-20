@@ -107,13 +107,14 @@ export class OrdersService {
           where: {
             id: item.productId,
             isActive: true,
+            isComingSoon: false,
             stock: { gte: item.quantity },
           },
           select: { id: true },
         });
         if (!available) {
           throw new BadRequestException(
-            `Stock insuffisant pour ${item.name}.`,
+            `Ce produit (${item.name}) n'est pas encore disponible ou son stock est insuffisant.`,
           );
         }
       }

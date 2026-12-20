@@ -1,5 +1,5 @@
 import { ContactStatus, OrderStatus, PromoType } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsString,
   Min,
+  ValidateIf,
 } from 'class-validator';
 
 export class AdminCreateProductDto {
@@ -72,6 +73,23 @@ export class AdminCreateProductDto {
   stock: number;
 
   @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined
+      ? undefined
+      : value === null || value === ''
+        ? null
+        : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsInt()
+  @Min(0)
+  lowStockThreshold?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isComingSoon?: boolean;
+
+  @IsOptional()
   @IsBoolean()
   isBestSeller?: boolean;
 
@@ -105,6 +123,20 @@ export class AdminUpdateProductDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) priceCents?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) volumeMl?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) stock?: number;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined
+      ? undefined
+      : value === null || value === ''
+        ? null
+        : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsInt()
+  @Min(0)
+  lowStockThreshold?: number | null;
+  @IsOptional() @IsBoolean() isComingSoon?: boolean;
+  @IsOptional() @IsBoolean() notifyRestockSubscribers?: boolean;
   @IsOptional() @IsBoolean() isBestSeller?: boolean;
   @IsOptional() @IsBoolean() isActive?: boolean;
   @IsOptional() @IsArray() @IsString({ each: true }) needIds?: string[];
@@ -211,6 +243,7 @@ export class AdminUpdatePageDto {
 export class AdminUpdateSettingsDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) freeShippingThresholdCents?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) codFeeCents?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) lowStockThreshold?: number;
   @IsOptional() @IsString() contactEmail?: string;
   @IsOptional() @IsString() contactPhone?: string;
   @IsOptional() @IsString() contactHours?: string;

@@ -88,7 +88,11 @@ export interface ProductCard {
   imageUrl: string;
   range: { slug: string; name: string };
   isBestSeller: boolean;
+  isComingSoon?: boolean;
   stock: number;
+  lowStockThreshold?: number;
+  customLowStockThreshold?: number | null;
+  pendingRestockCount?: number;
   ratingAvg: number;
   ratingCount: number;
   isActive?: boolean;
@@ -309,6 +313,7 @@ export interface PublicSettings {
   facebookEnabled: boolean;
   freeShippingThresholdCents: number;
   codFeeCents: number;
+  lowStockThreshold?: number;
   contactEmail: string;
   contactPhone: string;
   contactHours: string;
@@ -400,6 +405,8 @@ export interface AdminStats {
   averageOrderCents: number;
   customersCount: number;
   pendingMessagesCount: number;
+  pendingRestockRequestsCount?: number;
+  defaultLowStockThreshold?: number;
   lowStockProducts: ProductCard[];
   topProducts: {
     productId: string;
@@ -440,4 +447,45 @@ export interface PromoCodeAdmin {
   maxUses?: number | null;
   usedCount: number;
   isActive: boolean;
+}
+
+export interface AdminRestockProductSummary {
+  id: string;
+  slug: string;
+  name: string;
+  imageUrl: string;
+  stock: number;
+  isComingSoon: boolean;
+  isActive: boolean;
+  lowStockThreshold: number;
+  customLowStockThreshold: number | null;
+  pendingCount: number;
+  notifiedCount: number;
+  totalCount: number;
+  lastRequestAt: string | null;
+}
+
+export interface AdminRestockRequestItem {
+  id: string;
+  productId: string;
+  email: string;
+  customerName: string | null;
+  notifiedAt: string | null;
+  createdAt: string;
+  product: {
+    id: string;
+    slug: string;
+    name: string;
+    imageUrl: string;
+    stock: number;
+    isComingSoon: boolean;
+    isActive: boolean;
+  };
+}
+
+export interface AdminRestockOverview {
+  defaultLowStockThreshold: number;
+  lowStockProducts: ProductCard[];
+  productsSummary: AdminRestockProductSummary[];
+  requests: AdminRestockRequestItem[];
 }

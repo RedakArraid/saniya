@@ -154,6 +154,23 @@ describe('CartService', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
+  it('rejects adding a coming-soon product to the cart', async () => {
+    prismaMock.product.findUnique.mockResolvedValue({
+      id: 'p-soon',
+      name: 'Nouvelle Chantilly',
+      stock: 50,
+      isActive: true,
+      isComingSoon: true,
+    });
+
+    const req = { cookies: { cart_token: 'tok' } } as any;
+    const res = { cookie: jest.fn(), clearCookie: jest.fn() } as any;
+
+    await expect(
+      service.addItem(req, res, { productId: 'p-soon', quantity: 1 }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
   it('resolves guest cart from X-Cart-Token fallback header and refreshes cookie', async () => {
     prismaMock.cart.findUnique.mockResolvedValue({
       id: 'cart-fallback',

@@ -1,5 +1,14 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class GetProductsQueryDto {
   @IsOptional()
@@ -46,4 +55,14 @@ export class GetProductsQueryDto {
   @Min(1)
   @Max(50)
   limit?: number = 12;
+}
+
+export class CreateRestockRequestDto {
+  @IsEmail({}, { message: 'Adresse e-mail invalide.' })
+  email: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  customerName?: string;
 }

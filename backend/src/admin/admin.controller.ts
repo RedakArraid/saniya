@@ -118,6 +118,23 @@ export class AdminController {
     return this.adminService.deleteProductImage(id, imageId);
   }
 
+  // Restock requests & alerts
+  @Get('restock-requests')
+  listRestockRequests() {
+    return this.adminService.listRestockRequests();
+  }
+
+  @Post('products/:id/notify-restock')
+  @HttpCode(HttpStatus.OK)
+  notifyProductRestock(@Param('id') id: string) {
+    return this.adminService.notifyProductRestock(id);
+  }
+
+  @Delete('restock-requests/:id')
+  deleteRestockRequest(@Param('id') id: string) {
+    return this.adminService.deleteRestockRequest(id);
+  }
+
   // Orders
   @Get('orders')
   listOrders(

@@ -7,22 +7,29 @@ export class FavoritesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(userId: string) {
-    const favs = await this.prisma.favorite.findMany({
-      where: {
-        userId,
-        product: { isActive: true },
-      },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        product: {
-          include: {
-            range: true,
-            images: { orderBy: { position: 'asc' }, take: 1 },
+    const [favs, settings] = await Promise.all([
+      this.prisma.favorite.findMany({
+        where: {
+          userId,
+          product: { isActive: true },
+        },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          product: {
+            include: {
+              range: true,
+              images: { orderBy: { position: 'asc' }, take: 1 },
+            },
           },
         },
-      },
-    });
-    return favs.map((f) => serializeProductCard(f.product));
+      }),
+      this.prisma.storeSettings.findUnique({
+        where: { id: 1 },
+        select: { lowStockThreshold: true },
+      }),
+    ]);
+    const defaultThreshold = settings?.lowStockThreshold ?? 5;
+    return favs.map((f) => serializeProductCard(f.product, defaultThreshold));
   }
 
   async add(userId: string, productId: string) {

@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Bell,
   CalendarCheck,
   CheckCircle2,
   ChevronLeft,
@@ -68,7 +69,7 @@ export function ProductDetailClient({
   initialReviews: PaginatedResponse<Review> | null;
 }) {
   const router = useRouter();
-  const { user, cart, addToCart, openCartDrawer, isFavorite, toggleFavorite } = useStore();
+  const { user, settings, cart, addToCart, openCartDrawer, isFavorite, toggleFavorite } = useStore();
   const queryClient = useQueryClient();
 
   const galleryImages = useMemo(() => {
@@ -90,21 +91,45 @@ export function ProductDetailClient({
   const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
 
+  // Restock / availability alert state
+  const [alertEmail, setAlertEmail] = useState('');
+  const [alertName, setAlertName] = useState('');
+  const [submittingAlert, setSubmittingAlert] = useState(false);
+  const [alertResult, setAlertResult] = useState<{
+    message: string;
+    alreadySubscribed?: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (user?.email && !alertEmail) {
+      setAlertEmail(user.email);
+    }
+    const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
+    if (fullName && !alertName) {
+      setAlertName(fullName);
+    }
+  }, [user, alertEmail, alertName]);
+
   const fav = isFavorite(product.id);
-  const outOfStock = product.stock <= 0;
+  const comingSoon = Boolean(product.isComingSoon);
+  const outOfStock = !comingSoon && product.stock <= 0;
+  const unavailable = comingSoon || outOfStock;
+  const threshold = product.lowStockThreshold ?? settings.lowStockThreshold ?? 5;
+  const lowStock = !unavailable && product.stock > 0 && product.stock <= threshold;
+  const encodedSlug = encodeURIComponent(product.slug);
 
   const reviewsQuery = useQuery({
     queryKey: ['product-reviews', product.slug, reviewPage],
     queryFn: () =>
       apiClient.get<PaginatedResponse<Review>>(
-        `/api/products/${product.slug}/reviews?page=${reviewPage}&limit=5`,
+        `/api/products/${encodedSlug}/reviews?page=${reviewPage}&limit=5`,
       ),
     initialData: reviewPage === 1 && initialReviews ? initialReviews : undefined,
     staleTime: 20_000,
   });
 
   const handleAdd = async () => {
-    if (outOfStock || adding || buyingNow) return;
+    if (unavailable || adding || buyingNow) return;
     setAdding(true);
     try {
       await addToCart(product.id, quantity);
@@ -114,13 +139,45 @@ export function ProductDetailClient({
   };
 
   const handleBuyNow = async () => {
-    if (outOfStock || adding || buyingNow) return;
+    if (unavailable || adding || buyingNow) return;
     setBuyingNow(true);
     try {
       await addToCart(product.id, quantity, { openDrawer: false });
       router.push('/commande');
     } finally {
       setBuyingNow(false);
+    }
+  };
+
+  const handleRestockSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!alertEmail.trim()) {
+      toast.error('Veuillez saisir votre adresse e-mail.');
+      return;
+    }
+    setSubmittingAlert(true);
+    try {
+      const res = await apiClient.post<{
+        ok: boolean;
+        alreadySubscribed?: boolean;
+        message: string;
+      }>(`/api/products/${encodedSlug}/restock-request`, {
+        email: alertEmail.trim(),
+        ...(alertName.trim() ? { customerName: alertName.trim() } : {}),
+      });
+      setAlertResult({
+        message: res.message,
+        alreadySubscribed: res.alreadySubscribed,
+      });
+      toast.success(res.message);
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Impossible d'enregistrer votre demande pour le moment.",
+      );
+    } finally {
+      setSubmittingAlert(false);
     }
   };
 
@@ -132,7 +189,7 @@ export function ProductDetailClient({
     }
     setSubmittingReview(true);
     try {
-      await apiClient.post(`/api/products/${product.slug}/reviews`, {
+      await apiClient.post(`/api/products/${encodedSlug}/reviews`, {
         rating,
         comment: comment.trim(),
       });
@@ -289,11 +346,15 @@ export function ProductDetailClient({
             <span className="text-3xl font-semibold text-brown">
               {formatPrice(product.priceCents)}
             </span>
-            {outOfStock ? (
+            {comingSoon ? (
+              <span className="rounded-full border border-caramel/50 bg-beige px-3 py-1 text-xs font-medium text-brown">
+                Bientôt disponible
+              </span>
+            ) : outOfStock ? (
               <span className="rounded-full bg-pink-range px-3 py-1 text-xs font-medium text-red-800">
                 Rupture de stock
               </span>
-            ) : product.stock <= 5 ? (
+            ) : lowStock ? (
               <span className="rounded-full bg-yellow-range px-3 py-1 text-xs font-medium text-brown">
                 Plus que {product.stock} en stock
               </span>
@@ -302,38 +363,123 @@ export function ProductDetailClient({
 
           <p className="mt-2 text-sm text-cocoa">Contenance : {product.volumeMl} ml</p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-4">
-            <QuantityStepper
-              value={quantity}
-              min={1}
-              max={Math.max(1, product.stock)}
-              disabled={outOfStock}
-              onChange={setQuantity}
-            />
-          </div>
+          {!unavailable && (
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <QuantityStepper
+                value={quantity}
+                min={1}
+                max={Math.max(1, product.stock)}
+                disabled={unavailable}
+                onChange={setQuantity}
+              />
+            </div>
+          )}
 
           <div className="mt-5 space-y-3">
-            <button
-              type="button"
-              disabled={outOfStock || adding || buyingNow}
-              onClick={handleAdd}
-              className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
-            >
-              <ShoppingCart className="h-5 w-5" strokeWidth={1.5} />
-              <span>
-                {outOfStock ? 'Rupture de stock' : adding ? 'Ajout en cours...' : 'Ajouter au panier'}
-              </span>
-            </button>
+            {unavailable ? (
+              <div
+                id="alerte-dispo"
+                className="scroll-mt-24 rounded-2xl border border-caramel/40 bg-beige/60 p-5 shadow-sm"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-offwhite text-brown shadow-sm">
+                    <Bell className="h-4 w-4" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-lg font-semibold text-brown">
+                      {comingSoon
+                        ? 'Bientôt disponible'
+                        : 'Produit momentanément épuisé'}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-cocoa sm:text-sm">
+                      {comingSoon
+                        ? 'Laissez votre e-mail pour être prévenu(e) en avant-première dès la mise en vente.'
+                        : 'Demandez le retour en stock : nous vous enverrons un e-mail dès son réapprovisionnement.'}
+                    </p>
+                  </div>
+                </div>
 
-            <button
-              type="button"
-              disabled={outOfStock || adding || buyingNow}
-              onClick={handleBuyNow}
-              className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-brown px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brown-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
-            >
-              <Lock className="h-4 w-4" strokeWidth={1.5} />
-              <span>{buyingNow ? 'Redirection...' : 'Acheter maintenant'}</span>
-            </button>
+                {alertResult ? (
+                  <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-sage/60 bg-green-pale px-4 py-3 text-sm text-green-dark">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.5} />
+                    <span>{alertResult.message}</span>
+                  </div>
+                ) : (
+                  <form onSubmit={handleRestockSubmit} className="mt-4 space-y-3">
+                    <div>
+                      <label
+                        htmlFor="restock-email"
+                        className="block text-xs font-semibold text-brown"
+                      >
+                        Adresse e-mail *
+                      </label>
+                      <input
+                        id="restock-email"
+                        type="email"
+                        required
+                        value={alertEmail}
+                        onChange={(e) => setAlertEmail(e.target.value)}
+                        placeholder="votre@email.com"
+                        className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="restock-name"
+                        className="block text-xs font-semibold text-brown"
+                      >
+                        Prénom ou nom (optionnel)
+                      </label>
+                      <input
+                        id="restock-name"
+                        type="text"
+                        maxLength={120}
+                        value={alertName}
+                        onChange={(e) => setAlertName(e.target.value)}
+                        placeholder="Votre prénom"
+                        className="mt-1 w-full rounded-xl border border-border bg-offwhite px-3.5 py-2.5 text-sm text-brown focus:border-green focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={submittingAlert}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:opacity-60"
+                    >
+                      <Bell className="h-4 w-4" strokeWidth={1.5} />
+                      <span>
+                        {submittingAlert
+                          ? 'Enregistrement...'
+                          : comingSoon
+                            ? 'Me prévenir de la sortie'
+                            : 'Demander le retour en stock'}
+                      </span>
+                    </button>
+                  </form>
+                )}
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={adding || buyingNow}
+                  onClick={handleAdd}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
+                >
+                  <ShoppingCart className="h-5 w-5" strokeWidth={1.5} />
+                  <span>{adding ? 'Ajout en cours...' : 'Ajouter au panier'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={adding || buyingNow}
+                  onClick={handleBuyNow}
+                  className="flex w-full items-center justify-center gap-2.5 rounded-lg bg-brown px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-brown-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50 sm:text-base"
+                >
+                  <Lock className="h-4 w-4" strokeWidth={1.5} />
+                  <span>{buyingNow ? 'Redirection...' : 'Acheter maintenant'}</span>
+                </button>
+              </>
+            )}
 
             {cart && cart.itemCount > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sage/60 bg-green-pale/70 px-4 py-2.5 text-xs">
@@ -605,7 +751,7 @@ export function ProductDetailClient({
                     <div className="mt-3 text-sm text-cocoa">
                       <p>Connectez-vous pour partager votre expérience avec ce soin.</p>
                       <Link
-                        href={`/compte/connexion?next=/produit/${product.slug}`}
+                        href={`/compte/connexion?next=/produit/${encodedSlug}`}
                         className="mt-4 inline-flex rounded-lg bg-green px-5 py-2 text-xs font-medium text-white hover:bg-green-dark"
                       >
                         Se connecter
@@ -690,24 +836,39 @@ export function ProductDetailClient({
               {formatPrice(product.priceCents * quantity)}
             </p>
           </div>
-          <button
-            type="button"
-            disabled={outOfStock || adding || buyingNow}
-            onClick={handleAdd}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-green px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50"
-          >
-            <ShoppingCart className="h-4 w-4" strokeWidth={1.5} />
-            <span>{outOfStock ? 'Épuisé' : adding ? '...' : 'Panier'}</span>
-          </button>
-          <button
-            type="button"
-            disabled={outOfStock || adding || buyingNow}
-            onClick={handleBuyNow}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brown px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brown-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50"
-          >
-            <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>{buyingNow ? '...' : 'Acheter'}</span>
-          </button>
+          {unavailable ? (
+            <button
+              type="button"
+              onClick={() =>
+                document.getElementById('alerte-dispo')?.scrollIntoView({ behavior: 'smooth' })
+              }
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brown px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brown-dark"
+            >
+              <Bell className="h-4 w-4" strokeWidth={1.5} />
+              <span>{comingSoon ? 'Me prévenir' : 'Demander le retour'}</span>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={adding || buyingNow}
+                onClick={handleAdd}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-green px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50"
+              >
+                <ShoppingCart className="h-4 w-4" strokeWidth={1.5} />
+                <span>{adding ? '...' : 'Panier'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={adding || buyingNow}
+                onClick={handleBuyNow}
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brown px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brown-dark disabled:cursor-not-allowed disabled:bg-border disabled:text-brown/50"
+              >
+                <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>{buyingNow ? '...' : 'Acheter'}</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

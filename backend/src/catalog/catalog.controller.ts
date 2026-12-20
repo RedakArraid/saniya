@@ -1,6 +1,19 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CatalogService } from './catalog.service';
-import { GetProductsQueryDto } from './dto/catalog.dto';
+import {
+  CreateRestockRequestDto,
+  GetProductsQueryDto,
+} from './dto/catalog.dto';
 
 @Controller()
 export class CatalogController {
@@ -34,5 +47,15 @@ export class CatalogController {
   @Get('products/:slug/related')
   getRelated(@Param('slug') slug: string) {
     return this.catalogService.getRelatedProducts(slug);
+  }
+
+  @Post('products/:slug/restock-request')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  createRestockRequest(
+    @Param('slug') slug: string,
+    @Body() dto: CreateRestockRequestDto,
+  ) {
+    return this.catalogService.createRestockRequest(slug, dto);
   }
 }

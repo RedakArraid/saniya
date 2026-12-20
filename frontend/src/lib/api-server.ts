@@ -11,6 +11,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
   facebookEnabled: false,
   freeShippingThresholdCents: 5900,
   codFeeCents: 190,
+  lowStockThreshold: 5,
   contactEmail: 'contact@saniyabeauty.com',
   contactPhone: '+33 7 82 46 02 61',
   contactHours: 'Du lundi au vendredi, de 9h à 18h',

@@ -6,7 +6,25 @@ import { Bell, Heart, ShoppingCart } from 'lucide-react';
 import { useStore } from '@/components/providers/StoreContext';
 import { formatPrice, cn } from '@/lib/format';
 import { getProductAccent } from '@/lib/product-colors';
-import type { ProductCard as ProductCardType } from '@/lib/types';
+import type { ActiveOffer, ProductCard as ProductCardType } from '@/lib/types';
+
+export function findProductOffer(
+  offers: ActiveOffer[] | undefined,
+  product: { id: string; range?: { slug?: string } },
+): ActiveOffer | null {
+  if (!offers?.length) return null;
+  return (
+    offers.find((o) => {
+      if (o.scope === 'PRODUCTS') {
+        return Array.isArray(o.productIds) && o.productIds.includes(product.id);
+      }
+      if (o.scope === 'RANGE') {
+        return Boolean(o.rangeSlug && o.rangeSlug === product.range?.slug);
+      }
+      return o.scope === 'ALL';
+    }) ?? null
+  );
+}
 
 export function ProductCard({
   product,
@@ -25,6 +43,7 @@ export function ProductCard({
   const lowStock = !comingSoon && product.stock > 0 && product.stock <= threshold;
   const accent = getProductAccent(product.slug, product.range?.slug);
   const productHref = `/produit/${encodeURIComponent(product.slug)}`;
+  const activeOffer = findProductOffer(settings.activeOffers, product);
 
   const handleAdd = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -80,6 +99,10 @@ export function ProductCard({
         ) : outOfStock ? (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-brown px-2.5 py-0.5 text-[11px] font-semibold text-white">
             Rupture de stock
+          </span>
+        ) : activeOffer ? (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-green px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">
+            {activeOffer.label}
           </span>
         ) : null}
 

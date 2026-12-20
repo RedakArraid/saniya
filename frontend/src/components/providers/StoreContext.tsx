@@ -333,6 +333,60 @@ export function StoreProvider({
     },
   });
 
+  // Capture ?promo=CODE from marketing links and auto-apply once cart has items
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('promo')?.trim().toUpperCase();
+    if (code) {
+      try {
+        window.sessionStorage.setItem('sb_pending_promo', code);
+      } catch {
+        // ignore storage errors
+      }
+      toast.success(`Code promo ${code} prêt — il sera appliqué à votre panier.`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const currentCart = cartQuery.data;
+    if (!currentCart || currentCart.itemCount <= 0) return;
+    let pending: string | null = null;
+    try {
+      pending = window.sessionStorage.getItem('sb_pending_promo');
+    } catch {
+      return;
+    }
+    if (!pending) return;
+    if (
+      currentCart.promo &&
+      !currentCart.promo.isAutoApplied &&
+      currentCart.promo.code === pending
+    ) {
+      try {
+        window.sessionStorage.removeItem('sb_pending_promo');
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    try {
+      window.sessionStorage.removeItem('sb_pending_promo');
+    } catch {
+      // ignore
+    }
+    apiClient
+      .post<Cart>('/api/cart/promo', { code: pending })
+      .then((updated) => {
+        syncCartState(updated);
+        toast.success(`Code promo ${pending} appliqué !`);
+      })
+      .catch(() => {
+        // Silently ignore if cart does not yet meet offer conditions
+      });
+  }, [cartQuery.data, syncCartState]);
+
   const favoriteIds = useMemo(() => {
     if (user) {
       return (favoritesQuery.data ?? []).map((p) => p.id);

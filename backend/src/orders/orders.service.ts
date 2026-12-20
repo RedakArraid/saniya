@@ -119,6 +119,31 @@ export class OrdersService {
         }
       }
 
+      if (formattedCart.promo?.code) {
+        const promoRecord = await tx.promoCode.findUnique({
+          where: { code: formattedCart.promo.code },
+          select: { code: true, maxUsesPerCustomer: true },
+        });
+        if (
+          promoRecord?.maxUsesPerCustomer !== null &&
+          promoRecord?.maxUsesPerCustomer !== undefined
+        ) {
+          const customerUses = await tx.order.count({
+            where: {
+              email: dto.email.trim().toLowerCase(),
+              promoCode: promoRecord.code,
+              status: { not: OrderStatus.CANCELLED },
+              paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.REFUNDED] },
+            },
+          });
+          if (customerUses >= promoRecord.maxUsesPerCustomer) {
+            throw new BadRequestException(
+              "Vous avez déjà atteint la limite d'utilisation pour cette offre.",
+            );
+          }
+        }
+      }
+
       // Generate SB{year}-{00000}
       const counter = await tx.orderCounter.upsert({
         where: { year },

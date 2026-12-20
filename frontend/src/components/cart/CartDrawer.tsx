@@ -185,6 +185,11 @@ export function CartDrawer() {
         {/* Footer */}
         {items.length > 0 && (
           <div className="border-t border-border bg-offwhite px-5 py-4">
+            {cart?.promoHint && (
+              <div className="mb-3 rounded-xl border border-caramel/50 bg-yellow-range/70 px-3.5 py-2 text-xs font-medium text-brown">
+                {cart.promoHint}
+              </div>
+            )}
             <div className="space-y-1.5 text-sm">
               <div className="flex justify-between text-brown">
                 <span>Sous-total</span>
@@ -192,7 +197,10 @@ export function CartDrawer() {
               </div>
               {cart && cart.discountCents > 0 && (
                 <div className="flex justify-between text-green-dark">
-                  <span>Remise ({cart.promo?.code})</span>
+                  <span>
+                    {cart.promo?.isAutoApplied ? 'Offre auto' : 'Remise'} (
+                    {cart.promo?.label || cart.promo?.code})
+                  </span>
                   <span className="font-semibold">
                     -{formatPrice(cart.discountCents)}
                   </span>

@@ -78,4 +78,28 @@ describe('MailService', () => {
     expect(html).toContain('16,90 €');
     expect(html).toContain('http://localhost:8088/produit/chantilly-de-mangue');
   });
+
+  it('renders marketing-campaign template with headline, paragraphs, promo and CTA', () => {
+    const html = service.render(
+      'marketing-campaign',
+      'Offre spéciale Saniya Beauty',
+      {
+        headline: '1 acheté = 1 offert sur la Gamme Corps',
+        bodyParagraphs: ['Profitez de notre offre du week-end.', 'Quantités limitées.'],
+        promoCode: 'DUO2026',
+        promoLabel: '1 acheté, 1 offert',
+        promoDescription: 'Sur toutes les chantillys corps',
+        ctaLabel: "J'en profite",
+        ctaUrl: 'http://localhost:8088/boutique?promo=DUO2026',
+        unsubscribeUrl: 'http://localhost:8088/api/newsletter/unsubscribe?token=abc',
+      },
+    );
+
+    expect(html).toContain('#493024');
+    expect(html).toContain('#626D48');
+    expect(html).toContain('1 acheté &#x3D; 1 offert sur la Gamme Corps');
+    expect(html).toContain('DUO2026');
+    expect(html).toContain('http://localhost:8088/boutique?promo=DUO2026');
+    expect(html).toContain('Se désinscrire');
+  });
 });

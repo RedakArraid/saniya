@@ -1,0 +1,26 @@
+<h1 style="margin:0 0 14px 0;font-size:24px;color:#493024;line-height:1.3;">{{headline}}</h1>
+{{#each bodyParagraphs}}
+<p style="margin:0 0 14px 0;color:#493024;font-size:15px;line-height:1.6;">{{this}}</p>
+{{/each}}
+{{#if promoCode}}
+<div style="background-color:#FAF7F0;border:1px dashed #626D48;border-radius:10px;padding:18px;text-align:center;margin:22px 0;">
+  {{#if promoLabel}}
+  <div style="font-size:14px;font-weight:700;color:#626D48;text-transform:uppercase;letter-spacing:0.5px;">{{promoLabel}}</div>
+  {{/if}}
+  {{#if promoDescription}}
+  <div style="font-size:13px;color:#795039;margin-top:4px;">{{promoDescription}}</div>
+  {{/if}}
+  <div style="font-size:12px;color:#795039;margin-top:8px;">Votre code privilège :</div>
+  <div style="font-size:22px;font-weight:700;color:#493024;letter-spacing:2px;margin-top:4px;">{{promoCode}}</div>
+</div>
+{{/if}}
+<div style="text-align:center;margin:26px 0;">
+  <a href="{{{ctaUrl}}}" style="display:inline-block;background-color:#626D48;color:#FFFFFF;text-decoration:none;padding:13px 30px;border-radius:8px;font-weight:600;font-size:15px;">
+    {{ctaLabel}}
+  </a>
+</div>
+{{#if unsubscribeUrl}}
+<p style="margin:18px 0 0 0;font-size:12px;color:#795039;text-align:center;">
+  Vous ne souhaitez plus recevoir nos offres ? <a href="{{{unsubscribeUrl}}}" style="color:#493024;">Se désinscrire</a>.
+</p>
+{{/if}}

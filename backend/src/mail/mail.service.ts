@@ -254,4 +254,47 @@ export class MailService {
       },
     );
   }
+
+  async sendMarketingCampaign(
+    to: string,
+    campaign: {
+      subject: string;
+      headline: string;
+      body: string;
+      ctaLabel: string;
+      ctaUrl: string;
+      promoCode?: string | null;
+    },
+    options?: {
+      promoLabel?: string | null;
+      promoDescription?: string | null;
+      unsubscribeToken?: string | null;
+    },
+  ) {
+    const rawUrl = (campaign.ctaUrl || '/boutique').trim();
+    let fullUrl = rawUrl.startsWith('http')
+      ? rawUrl
+      : `${this.appUrl}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
+    if (campaign.promoCode && !/[?&]promo=/i.test(fullUrl)) {
+      fullUrl += `${fullUrl.includes('?') ? '&' : '?'}promo=${encodeURIComponent(campaign.promoCode.trim().toUpperCase())}`;
+    }
+    const bodyParagraphs = (campaign.body || '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const unsubscribeUrl = options?.unsubscribeToken
+      ? `${this.appUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(options.unsubscribeToken)}`
+      : null;
+
+    await this.sendTemplate(to, campaign.subject, 'marketing-campaign', {
+      headline: campaign.headline,
+      bodyParagraphs,
+      ctaLabel: campaign.ctaLabel || 'Découvrir la boutique',
+      ctaUrl: fullUrl,
+      promoCode: campaign.promoCode?.trim().toUpperCase() || null,
+      promoLabel: options?.promoLabel ?? null,
+      promoDescription: options?.promoDescription ?? null,
+      unsubscribeUrl,
+    });
+  }
 }

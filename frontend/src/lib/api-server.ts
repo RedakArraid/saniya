@@ -24,6 +24,7 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
     facebook: 'https://facebook.com/saniyabeauty',
     youtube: 'https://youtube.com/@saniyabeauty',
   },
+  activeOffers: [],
 };
 
 export async function apiServerGet<T>(path: string): Promise<T | null> {

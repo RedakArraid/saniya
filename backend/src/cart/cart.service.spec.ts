@@ -36,6 +36,7 @@ describe('CartService', () => {
       },
       promoCode: {
         findUnique: jest.fn(),
+        findMany: jest.fn().mockResolvedValue([]),
       },
     };
     service = new CartService(prismaMock);
@@ -227,5 +228,173 @@ describe('CartService', () => {
       where: { anonymousToken: 'new-domain-tok' },
     });
     expect(cart.cartToken).toBe('new-domain-tok');
+  });
+
+  it('computes BUY_X_GET_Y (1 acheté, 1 offert) giving cheapest items free', async () => {
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-bogo',
+      promoCode: {
+        code: 'BOGO11',
+        type: PromoType.BUY_X_GET_Y,
+        value: 0,
+        buyQuantity: 1,
+        getQuantity: 1,
+        scope: 'ALL',
+        productIds: [],
+        minSubtotalCents: 0,
+        startsAt: null,
+        endsAt: null,
+        maxUses: null,
+        usedCount: 0,
+        isActive: true,
+      },
+      items: [
+        {
+          productId: 'p1',
+          quantity: 2,
+          product: {
+            slug: 'p1',
+            name: 'Soin A',
+            priceCents: 1000,
+            volumeMl: 200,
+            stock: 50,
+            rangeId: 'r1',
+            isActive: true,
+            isComingSoon: false,
+            images: [],
+          },
+        },
+        {
+          productId: 'p2',
+          quantity: 2,
+          product: {
+            slug: 'p2',
+            name: 'Soin B',
+            priceCents: 700,
+            volumeMl: 200,
+            stock: 50,
+            rangeId: 'r2',
+            isActive: true,
+            isComingSoon: false,
+            images: [],
+          },
+        },
+      ],
+    });
+
+    const cart = await service.formatCartById('cart-bogo');
+    // 4 items (700, 700, 1000, 1000) -> 2 cheapest free = 1400 discount
+    expect(cart.subtotalCents).toBe(3400);
+    expect(cart.discountCents).toBe(1400);
+    expect(cart.promo?.label).toBe('1 acheté, 1 offert');
+  });
+
+  it('computes BUY_X_GET_Y (2 achetés, 1 offert) and shows promoHint when 1 item missing', async () => {
+    prismaMock.promoCode.findMany.mockResolvedValue([
+      {
+        code: 'DUO3',
+        type: PromoType.BUY_X_GET_Y,
+        value: 0,
+        buyQuantity: 2,
+        getQuantity: 1,
+        scope: 'ALL',
+        productIds: [],
+        isAutoApply: true,
+        minSubtotalCents: 0,
+        startsAt: null,
+        endsAt: null,
+        maxUses: null,
+        usedCount: 0,
+        isActive: true,
+      },
+    ]);
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-hint',
+      promoCode: null,
+      items: [
+        {
+          productId: 'p1',
+          quantity: 2,
+          product: {
+            slug: 'p1',
+            name: 'Soin A',
+            priceCents: 950,
+            volumeMl: 200,
+            stock: 50,
+            rangeId: 'r1',
+            isActive: true,
+            isComingSoon: false,
+            images: [],
+          },
+        },
+      ],
+    });
+
+    const cart = await service.formatCartById('cart-hint');
+    expect(cart.promo).toBeNull();
+    expect(cart.discountCents).toBe(0);
+    expect(cart.promoHint).toContain('Ajoutez 1 article');
+  });
+
+  it('computes SALE_PRICE and respects RANGE scope', async () => {
+    prismaMock.promoCode.findMany.mockResolvedValue([
+      {
+        code: 'PURE790',
+        type: PromoType.SALE_PRICE,
+        value: 790,
+        scope: 'RANGE',
+        rangeId: 'range-corps',
+        productIds: [],
+        isAutoApply: true,
+        minSubtotalCents: 0,
+        startsAt: null,
+        endsAt: null,
+        maxUses: null,
+        usedCount: 0,
+        isActive: true,
+      },
+    ]);
+    prismaMock.cart.findUnique.mockResolvedValue({
+      id: 'cart-sale',
+      promoCode: null,
+      items: [
+        {
+          productId: 'p1',
+          quantity: 2,
+          product: {
+            slug: 'p1',
+            name: 'Chantilly Corps',
+            priceCents: 950,
+            volumeMl: 200,
+            stock: 50,
+            rangeId: 'range-corps',
+            isActive: true,
+            isComingSoon: false,
+            images: [],
+          },
+        },
+        {
+          productId: 'p2',
+          quantity: 1,
+          product: {
+            slug: 'p2',
+            name: 'Chantilly Cheveux',
+            priceCents: 1200,
+            volumeMl: 200,
+            stock: 50,
+            rangeId: 'range-cheveux',
+            isActive: true,
+            isComingSoon: false,
+            images: [],
+          },
+        },
+      ],
+    });
+
+    const cart = await service.formatCartById('cart-sale');
+    // Only p1 (range-corps) discounted: (950 - 790) * 2 = 320
+    expect(cart.discountCents).toBe(320);
+    expect(cart.promo?.isAutoApplied).toBe(true);
+    expect(cart.promo?.code).toBe('PURE790');
   });
 });

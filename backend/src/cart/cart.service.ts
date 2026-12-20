@@ -6,12 +6,21 @@ import {
 import { PromoType } from '@prisma/client';
 import * as crypto from 'crypto';
 import { Request, Response } from 'express';
+import { formatPromoLabel } from '../common/utils/format';
 import { PrismaService } from '../prisma/prisma.service';
 import { AddCartItemDto, ApplyPromoDto, UpdateCartItemDto } from './dto/cart.dto';
 
 const COOKIE_SUFFIX = process.env.COOKIE_SUFFIX || '';
 export const CART_COOKIE_NAME = `cart_token${COOKIE_SUFFIX}`;
 const CART_COOKIE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+
+export interface CartItemWithRange {
+  productId: string;
+  rangeId?: string;
+  unitPriceCents: number;
+  quantity: number;
+  lineTotalCents: number;
+}
 
 export interface CartResponse {
   items: {
@@ -24,6 +33,7 @@ export interface CartResponse {
     quantity: number;
     lineTotalCents: number;
     stock: number;
+    rangeId?: string;
   }[];
   itemCount: number;
   subtotalCents: number;
@@ -32,7 +42,13 @@ export interface CartResponse {
     code: string;
     type: PromoType;
     value: number;
+    label: string;
+    description?: string | null;
+    isAutoApplied?: boolean;
+    buyQuantity?: number | null;
+    getQuantity?: number | null;
   } | null;
+  promoHint?: string | null;
   shippingEstimateCents: number;
   freeShippingRemainingCents: number;
   freeShippingThresholdCents: number;
@@ -244,10 +260,22 @@ export class CartService {
     return cart;
   }
 
-  isPromoCurrentlyValid(promo: any, subtotalCents: number): {
-    valid: boolean;
-    reason?: string;
-  } {
+  getEligibleItems<T extends CartItemWithRange>(promo: any, items: T[]): T[] {
+    const scope = promo?.scope || 'ALL';
+    if (scope === 'RANGE' && promo?.rangeId) {
+      return items.filter((it) => it.rangeId === promo.rangeId);
+    }
+    if (
+      scope === 'PRODUCTS' &&
+      Array.isArray(promo?.productIds) &&
+      promo.productIds.length > 0
+    ) {
+      return items.filter((it) => promo.productIds.includes(it.productId));
+    }
+    return items;
+  }
+
+  private isPromoWithinLimits(promo: any): { valid: boolean; reason?: string } {
     if (!promo || !promo.isActive) {
       return { valid: false, reason: 'Ce code promo n\'est plus actif.' };
     }
@@ -258,47 +286,143 @@ export class CartService {
     if (promo.endsAt && promo.endsAt < now) {
       return { valid: false, reason: 'Ce code promo a expiré.' };
     }
-    if (promo.maxUses !== null && promo.usedCount >= promo.maxUses) {
+    if (promo.maxUses !== null && promo.maxUses !== undefined && promo.usedCount >= promo.maxUses) {
       return {
         valid: false,
         reason: 'Ce code promo a atteint sa limite d\'utilisation.',
       };
     }
-    if (subtotalCents < promo.minSubtotalCents) {
-      const minEur = (promo.minSubtotalCents / 100).toFixed(2).replace('.', ',');
+    return { valid: true };
+  }
+
+  isPromoCurrentlyValid(
+    promo: any,
+    subtotalCents: number,
+    items: CartItemWithRange[] = [],
+  ): {
+    valid: boolean;
+    reason?: string;
+  } {
+    const limitCheck = this.isPromoWithinLimits(promo);
+    if (!limitCheck.valid) return limitCheck;
+
+    if (subtotalCents < (promo.minSubtotalCents ?? 0)) {
+      const minEur = ((promo.minSubtotalCents ?? 0) / 100).toFixed(2).replace('.', ',');
       return {
         valid: false,
         reason: `Ce code promo nécessite un montant minimum de ${minEur} €.`,
       };
     }
+
+    if (items.length > 0) {
+      const eligible = this.getEligibleItems(promo, items);
+      if (promo.scope && promo.scope !== 'ALL' && eligible.length === 0) {
+        return {
+          valid: false,
+          reason: "Cette offre ne s'applique à aucun article de votre panier.",
+        };
+      }
+      if (promo.type === PromoType.BUY_X_GET_Y) {
+        const buyQty = Math.max(1, promo.buyQuantity ?? 1);
+        const getQty = Math.max(1, promo.getQuantity ?? 1);
+        const totalUnits = eligible.reduce((s, it) => s + it.quantity, 0);
+        if (totalUnits < buyQty + getQty) {
+          return {
+            valid: false,
+            reason: `Ajoutez au moins ${buyQty + getQty} articles éligibles pour profiter de l'offre ${buyQty} acheté${buyQty > 1 ? 's' : ''}, ${getQty} offert${getQty > 1 ? 's' : ''}.`,
+          };
+        }
+      }
+    }
+
     return { valid: true };
   }
 
   computeDiscount(
     promo: any,
     subtotalCents: number,
+    items: CartItemWithRange[] = [],
   ): { discountCents: number; hasFreeShippingPromo: boolean } {
     if (!promo) return { discountCents: 0, hasFreeShippingPromo: false };
-    const { valid } = this.isPromoCurrentlyValid(promo, subtotalCents);
+    const { valid } = this.isPromoCurrentlyValid(promo, subtotalCents, items);
     if (!valid) return { discountCents: 0, hasFreeShippingPromo: false };
+
+    const eligible = items.length > 0 ? this.getEligibleItems(promo, items) : [];
+    const eligibleSubtotal =
+      items.length > 0
+        ? eligible.reduce((s, it) => s + it.lineTotalCents, 0)
+        : subtotalCents;
 
     if (promo.type === PromoType.PERCENT) {
       const discount = Math.min(
-        subtotalCents,
-        Math.round((subtotalCents * promo.value) / 100),
+        eligibleSubtotal,
+        Math.round((eligibleSubtotal * promo.value) / 100),
       );
       return { discountCents: discount, hasFreeShippingPromo: false };
     }
     if (promo.type === PromoType.FIXED) {
       return {
-        discountCents: Math.min(subtotalCents, promo.value),
+        discountCents: Math.min(eligibleSubtotal, promo.value),
         hasFreeShippingPromo: false,
       };
     }
     if (promo.type === PromoType.FREE_SHIPPING) {
       return { discountCents: 0, hasFreeShippingPromo: true };
     }
+    if (promo.type === PromoType.SALE_PRICE) {
+      if (items.length === 0) {
+        return { discountCents: 0, hasFreeShippingPromo: false };
+      }
+      const discount = eligible.reduce(
+        (sum, it) => sum + Math.max(0, it.unitPriceCents - promo.value) * it.quantity,
+        0,
+      );
+      return { discountCents: discount, hasFreeShippingPromo: false };
+    }
+    if (promo.type === PromoType.BUY_X_GET_Y) {
+      if (items.length === 0) {
+        return { discountCents: 0, hasFreeShippingPromo: false };
+      }
+      const unitPrices: number[] = [];
+      for (const it of eligible) {
+        for (let i = 0; i < it.quantity; i += 1) {
+          unitPrices.push(it.unitPriceCents);
+        }
+      }
+      unitPrices.sort((a, b) => a - b);
+      const buyQty = Math.max(1, promo.buyQuantity ?? 1);
+      const getQty = Math.max(1, promo.getQuantity ?? 1);
+      const groupSize = buyQty + getQty;
+      const freeUnits = Math.floor(unitPrices.length / groupSize) * getQty;
+      const discount = unitPrices
+        .slice(0, freeUnits)
+        .reduce((sum, price) => sum + price, 0);
+      return { discountCents: discount, hasFreeShippingPromo: false };
+    }
     return { discountCents: 0, hasFreeShippingPromo: false };
+  }
+
+  private computePromoHint(
+    candidates: any[],
+    items: CartItemWithRange[],
+  ): string | null {
+    if (items.length === 0) return null;
+    for (const promo of candidates) {
+      if (promo?.type !== PromoType.BUY_X_GET_Y) continue;
+      if (!this.isPromoWithinLimits(promo).valid) continue;
+      const eligible = this.getEligibleItems(promo, items);
+      const totalUnits = eligible.reduce((s, it) => s + it.quantity, 0);
+      if (totalUnits <= 0) continue;
+      const buyQty = Math.max(1, promo.buyQuantity ?? 1);
+      const getQty = Math.max(1, promo.getQuantity ?? 1);
+      const groupSize = buyQty + getQty;
+      const remainder = totalUnits % groupSize;
+      if (remainder >= buyQty) {
+        const missing = groupSize - remainder;
+        return `Ajoutez ${missing} article${missing > 1 ? 's' : ''} éligible${missing > 1 ? 's' : ''} pour profiter de l'offre ${buyQty} acheté${buyQty > 1 ? 's' : ''}, ${getQty} offert${getQty > 1 ? 's' : ''} !`;
+      }
+    }
+    return null;
   }
 
   async formatCartById(cartId: string | null): Promise<CartResponse> {
@@ -312,6 +436,7 @@ export class CartService {
         subtotalCents: 0,
         discountCents: 0,
         promo: null,
+        promoHint: null,
         shippingEstimateCents: 0,
         freeShippingRemainingCents: freeShippingThresholdCents,
         freeShippingThresholdCents,
@@ -344,6 +469,7 @@ export class CartService {
         subtotalCents: 0,
         discountCents: 0,
         promo: null,
+        promoHint: null,
         shippingEstimateCents: 0,
         freeShippingRemainingCents: freeShippingThresholdCents,
         freeShippingThresholdCents,
@@ -365,18 +491,55 @@ export class CartService {
       quantity: it.quantity,
       lineTotalCents: it.product.priceCents * it.quantity,
       stock: it.product.stock,
+      rangeId: it.product.rangeId,
     }));
 
     const itemCount = items.reduce((sum, it) => sum + it.quantity, 0);
     const subtotalCents = items.reduce((sum, it) => sum + it.lineTotalCents, 0);
 
-    const promoValid =
-      cart.promoCode &&
-      this.isPromoCurrentlyValid(cart.promoCode, subtotalCents).valid;
+    const autoPromos =
+      typeof this.prisma.promoCode?.findMany === 'function'
+        ? ((await this.prisma.promoCode.findMany({
+            where: { isActive: true, isAutoApply: true },
+          })) ?? [])
+        : [];
 
-    const { discountCents, hasFreeShippingPromo } = promoValid
-      ? this.computeDiscount(cart.promoCode, subtotalCents)
-      : { discountCents: 0, hasFreeShippingPromo: false };
+    let appliedPromo: any = null;
+    let isAutoApplied = false;
+    let discountCents = 0;
+    let hasFreeShippingPromo = false;
+
+    if (
+      cart.promoCode &&
+      this.isPromoCurrentlyValid(cart.promoCode, subtotalCents, items).valid
+    ) {
+      appliedPromo = cart.promoCode;
+      isAutoApplied = false;
+      const calc = this.computeDiscount(cart.promoCode, subtotalCents, items);
+      discountCents = calc.discountCents;
+      hasFreeShippingPromo = calc.hasFreeShippingPromo;
+    } else if (itemCount > 0 && autoPromos.length > 0) {
+      let bestSavings = 0;
+      for (const p of autoPromos) {
+        if (!this.isPromoCurrentlyValid(p, subtotalCents, items).valid) continue;
+        const calc = this.computeDiscount(p, subtotalCents, items);
+        const effectiveSavings =
+          calc.discountCents + (calc.hasFreeShippingPromo ? defaultShippingCents : 0);
+        if (effectiveSavings > bestSavings) {
+          bestSavings = effectiveSavings;
+          appliedPromo = p;
+          isAutoApplied = true;
+          discountCents = calc.discountCents;
+          hasFreeShippingPromo = calc.hasFreeShippingPromo;
+        }
+      }
+    }
+
+    const hintCandidates = [
+      ...(cart.promoCode ? [cart.promoCode] : []),
+      ...autoPromos,
+    ];
+    const promoHint = this.computePromoHint(hintCandidates, items);
 
     const afterDiscountCents = Math.max(0, subtotalCents - discountCents);
 
@@ -404,14 +567,19 @@ export class CartService {
       itemCount,
       subtotalCents,
       discountCents,
-      promo:
-        promoValid && cart.promoCode
-          ? {
-              code: cart.promoCode.code,
-              type: cart.promoCode.type,
-              value: cart.promoCode.value,
-            }
-          : null,
+      promo: appliedPromo
+        ? {
+            code: appliedPromo.code,
+            type: appliedPromo.type,
+            value: appliedPromo.value,
+            label: formatPromoLabel(appliedPromo),
+            description: appliedPromo.description ?? null,
+            isAutoApplied,
+            buyQuantity: appliedPromo.buyQuantity ?? null,
+            getQuantity: appliedPromo.getQuantity ?? null,
+          }
+        : null,
+      promoHint,
       shippingEstimateCents,
       freeShippingRemainingCents,
       freeShippingThresholdCents,
@@ -586,7 +754,11 @@ export class CartService {
       );
     }
 
-    const check = this.isPromoCurrentlyValid(promo, currentCart.subtotalCents);
+    const check = this.isPromoCurrentlyValid(
+      promo,
+      currentCart.subtotalCents,
+      currentCart.items,
+    );
     if (!check.valid) {
       throw new BadRequestException(check.reason || 'Code promo inapplicable.');
     }

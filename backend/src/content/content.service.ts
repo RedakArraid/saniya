@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
-import { resolvePaymentMode } from '../common/utils/format';
+import { formatPromoLabel, resolvePaymentMode } from '../common/utils/format';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -12,9 +12,44 @@ export class ContentService {
   ) {}
 
   async getPublicSettings() {
-    const settings = await this.prisma.storeSettings.findUnique({
-      where: { id: 1 },
-    });
+    const now = new Date();
+    const [settings, bannerPromos] = await Promise.all([
+      this.prisma.storeSettings.findUnique({
+        where: { id: 1 },
+      }),
+      this.prisma.promoCode.findMany({
+        where: {
+          isActive: true,
+          showBanner: true,
+          AND: [
+            { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+            { OR: [{ endsAt: null }, { endsAt: { gte: now } }] },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          range: { select: { slug: true, name: true } },
+        },
+      }),
+    ]);
+
+    const activeOffers = bannerPromos
+      .filter((p) => p.maxUses === null || p.usedCount < p.maxUses)
+      .map((p) => ({
+        id: p.id,
+        code: p.code,
+        description: p.description ?? null,
+        type: p.type,
+        value: p.value,
+        buyQuantity: p.buyQuantity ?? null,
+        getQuantity: p.getQuantity ?? null,
+        scope: p.scope,
+        rangeSlug: p.range?.slug ?? null,
+        rangeName: p.range?.name ?? null,
+        productIds: p.productIds ?? [],
+        isAutoApply: p.isAutoApply,
+        label: formatPromoLabel(p),
+      }));
 
     const paymentMode = resolvePaymentMode(this.config);
 
@@ -50,6 +85,7 @@ export class ContentService {
         settings?.bannerRightText ??
         'Soins naturels | Beurres végétaux purs',
       socialLinks: settings?.socialLinks ?? {},
+      activeOffers,
     };
   }
 

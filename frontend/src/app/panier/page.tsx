@@ -204,7 +204,10 @@ export default function PanierPage() {
 
                   {cart && cart.discountCents > 0 && (
                     <div className="flex justify-between text-green-dark">
-                      <span>Remise ({cart.promo?.code})</span>
+                      <span>
+                        {cart.promo?.isAutoApplied ? 'Offre auto' : 'Remise'} (
+                        {cart.promo?.label || cart.promo?.code})
+                      </span>
                       <span className="font-semibold">-{formatPrice(cart.discountCents)}</span>
                     </div>
                   )}
@@ -238,13 +241,22 @@ export default function PanierPage() {
                   </p>
                 </div>
 
+                {cart?.promoHint && (
+                  <div className="mt-4 rounded-xl border border-caramel/50 bg-yellow-range/70 px-3.5 py-2.5 text-xs font-medium text-brown">
+                    {cart.promoHint}
+                  </div>
+                )}
+
                 {/* Promo code */}
                 <div className="mt-5 border-t border-border/70 pt-4">
-                  {cart?.promo ? (
+                  {cart?.promo && !cart.promo.isAutoApplied ? (
                     <div className="flex items-center justify-between rounded-xl border border-green/40 bg-offwhite px-3.5 py-2.5 text-xs">
                       <div className="flex items-center gap-2 font-semibold text-green-dark">
                         <Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
-                        <span>Code {cart.promo.code} appliqué</span>
+                        <span>
+                          Code {cart.promo.code} appliqué
+                          {cart.promo.label ? ` (${cart.promo.label})` : ''}
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -257,23 +269,33 @@ export default function PanierPage() {
                       </button>
                     </div>
                   ) : (
-                    <form onSubmit={handlePromoSubmit} className="flex gap-2">
-                      <input
-                        type="text"
-                        aria-label="Code promo"
-                        value={promoCodeInput}
-                        onChange={(e) => setPromoCodeInput(e.target.value)}
-                        placeholder="Code promo (ex: BIENVENUE10)"
-                        className="min-w-0 flex-1 rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown placeholder:text-cocoa/60 focus:border-green focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        disabled={applyingPromo || !promoCodeInput.trim()}
-                        className="shrink-0 rounded-lg bg-brown px-3 py-2 text-xs font-medium text-white hover:bg-brown-dark disabled:opacity-50"
-                      >
-                        {applyingPromo ? '...' : 'Appliquer'}
-                      </button>
-                    </form>
+                    <div className="space-y-2">
+                      {cart?.promo?.isAutoApplied && (
+                        <div className="flex items-center gap-2 rounded-xl border border-green/40 bg-green-pale/70 px-3.5 py-2 text-xs font-semibold text-green-dark">
+                          <Tag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                          <span>
+                            Offre automatique appliquée : {cart.promo.label || cart.promo.code}
+                          </span>
+                        </div>
+                      )}
+                      <form onSubmit={handlePromoSubmit} className="flex gap-2">
+                        <input
+                          type="text"
+                          aria-label="Code promo"
+                          value={promoCodeInput}
+                          onChange={(e) => setPromoCodeInput(e.target.value)}
+                          placeholder="Code promo (ex: BIENVENUE10)"
+                          className="min-w-0 flex-1 rounded-lg border border-border bg-offwhite px-3 py-2 text-xs text-brown placeholder:text-cocoa/60 focus:border-green focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={applyingPromo || !promoCodeInput.trim()}
+                          className="shrink-0 rounded-lg bg-brown px-3 py-2 text-xs font-medium text-white hover:bg-brown-dark disabled:opacity-50"
+                        >
+                          {applyingPromo ? '...' : 'Appliquer'}
+                        </button>
+                      </form>
+                    </div>
                   )}
                 </div>
 

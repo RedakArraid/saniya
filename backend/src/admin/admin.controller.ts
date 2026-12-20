@@ -29,10 +29,13 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { AdminService } from './admin.service';
 import {
   AdminCreateArticleDto,
+  AdminCreateCampaignDto,
   AdminCreateFaqDto,
   AdminCreateProductDto,
   AdminCreatePromoDto,
+  AdminTestCampaignDto,
   AdminUpdateArticleDto,
+  AdminUpdateCampaignDto,
   AdminUpdateFaqDto,
   AdminUpdateMessageDto,
   AdminUpdateOrderStatusDto,
@@ -277,6 +280,45 @@ export class AdminController {
   @Delete('promos/:id')
   deletePromo(@Param('id') id: string) {
     return this.adminService.deletePromo(id);
+  }
+
+  // Marketing Campaigns
+  @Get('campaigns')
+  listCampaigns() {
+    return this.adminService.listCampaigns();
+  }
+
+  @Post('campaigns')
+  createCampaign(@Body() dto: AdminCreateCampaignDto) {
+    return this.adminService.createCampaign(dto);
+  }
+
+  @Patch('campaigns/:id')
+  updateCampaign(
+    @Param('id') id: string,
+    @Body() dto: AdminUpdateCampaignDto,
+  ) {
+    return this.adminService.updateCampaign(id, dto);
+  }
+
+  @Delete('campaigns/:id')
+  deleteCampaign(@Param('id') id: string) {
+    return this.adminService.deleteCampaign(id);
+  }
+
+  @Post('campaigns/:id/test')
+  @HttpCode(HttpStatus.OK)
+  testCampaign(
+    @Param('id') id: string,
+    @Body() dto: AdminTestCampaignDto,
+  ) {
+    return this.adminService.testCampaign(id, dto.email);
+  }
+
+  @Post('campaigns/:id/send')
+  @HttpCode(HttpStatus.OK)
+  sendCampaign(@Param('id') id: string) {
+    return this.adminService.sendCampaign(id);
   }
 
   // Pages

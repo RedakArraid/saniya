@@ -19,6 +19,7 @@ import {
   ShoppingCart,
   Sparkles,
   Star,
+  Tag,
   Waves,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -36,6 +37,7 @@ import { QuantityStepper } from '@/components/ui/QuantityStepper';
 import { StarRating } from '@/components/ui/StarRating';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { ProductCarousel } from '@/components/ui/ProductCarousel';
+import { findProductOffer } from '@/components/ui/ProductCard';
 
 function HighlightIcon({ name }: { name: string }) {
   const cls = 'h-6 w-6 text-brown/85';
@@ -117,6 +119,7 @@ export function ProductDetailClient({
   const threshold = product.lowStockThreshold ?? settings.lowStockThreshold ?? 5;
   const lowStock = !unavailable && product.stock > 0 && product.stock <= threshold;
   const encodedSlug = encodeURIComponent(product.slug);
+  const activeOffer = findProductOffer(settings.activeOffers, product);
 
   const reviewsQuery = useQuery({
     queryKey: ['product-reviews', product.slug, reviewPage],
@@ -362,6 +365,21 @@ export function ProductDetailClient({
           </div>
 
           <p className="mt-2 text-sm text-cocoa">Contenance : {product.volumeMl} ml</p>
+
+          {activeOffer && !unavailable && (
+            <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-sage/60 bg-green-pale/80 px-3.5 py-2.5 text-xs text-green-dark">
+              <Tag className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
+              <div>
+                <p className="font-semibold">Offre en cours : {activeOffer.label}</p>
+                <p className="mt-0.5 text-brown/80">
+                  {activeOffer.isAutoApply
+                    ? 'Appliquée automatiquement dans votre panier.'
+                    : `Utilisez le code ${activeOffer.code} dans votre panier.`}
+                  {activeOffer.description ? ` — ${activeOffer.description}` : ''}
+                </p>
+              </div>
+            </div>
+          )}
 
           {!unavailable && (
             <div className="mt-5 flex flex-wrap items-center gap-4">

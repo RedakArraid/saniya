@@ -53,6 +53,25 @@ enum PromoType {
   PERCENT
   FIXED
   FREE_SHIPPING
+  SALE_PRICE
+  BUY_X_GET_Y
+}
+
+enum PromoScope {
+  ALL
+  RANGE
+  PRODUCTS
+}
+
+enum CampaignAudience {
+  ALL
+  NEWSLETTER
+  CUSTOMERS
+}
+
+enum CampaignStatus {
+  DRAFT
+  SENT
 }
 
 model User {
@@ -134,7 +153,8 @@ model Range {
   theme    String
   position Int    @default(0)
 
-  products Product[]
+  products   Product[]
+  promoCodes PromoCode[]
 }
 
 model Need {
@@ -261,21 +281,47 @@ model Favorite {
 }
 
 model PromoCode {
-  id               String    @id @default(cuid())
-  code             String    @unique
-  description      String?
-  type             PromoType
-  value            Int
-  minSubtotalCents Int       @default(0)
-  startsAt         DateTime?
-  endsAt           DateTime?
-  maxUses          Int?
-  usedCount        Int       @default(0)
-  isActive         Boolean   @default(true)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                 String     @id @default(cuid())
+  code               String     @unique
+  description        String?
+  type               PromoType
+  value              Int
+  buyQuantity        Int?
+  getQuantity        Int?
+  scope              PromoScope @default(ALL)
+  rangeId            String?
+  productIds         String[]   @default([])
+  isAutoApply        Boolean    @default(false)
+  showBanner         Boolean    @default(false)
+  minSubtotalCents   Int        @default(0)
+  startsAt           DateTime?
+  endsAt             DateTime?
+  maxUses            Int?
+  maxUsesPerCustomer Int?
+  usedCount          Int        @default(0)
+  isActive           Boolean    @default(true)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
 
+  range Range? @relation(fields: [rangeId], references: [id], onDelete: SetNull)
   carts Cart[]
+}
+
+model MarketingCampaign {
+  id        String           @id @default(cuid())
+  name      String
+  subject   String
+  headline  String
+  body      String
+  ctaLabel  String           @default("Découvrir la boutique")
+  ctaUrl    String           @default("/boutique")
+  promoCode String?
+  audience  CampaignAudience @default(ALL)
+  status    CampaignStatus   @default(DRAFT)
+  sentCount Int              @default(0)
+  sentAt    DateTime?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
 }
 
 model Cart {

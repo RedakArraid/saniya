@@ -857,7 +857,13 @@ export default function CommandePage() {
                   ))}
                 </div>
 
-                {!cart.promo && (
+                {cart.promoHint && (
+                  <div className="mt-3 rounded-xl border border-caramel/50 bg-yellow-range/70 px-3 py-2 text-xs font-medium text-brown">
+                    {cart.promoHint}
+                  </div>
+                )}
+
+                {(!cart.promo || cart.promo.isAutoApplied) && (
                   <div className="mt-3 flex gap-2 border-t border-border/60 pt-3">
                     <input
                       type="text"
@@ -888,7 +894,10 @@ export default function CommandePage() {
                   </div>
                   {discountCents > 0 && (
                     <div className="flex justify-between text-green-dark">
-                      <span>Remise</span>
+                      <span>
+                        {cart.promo?.isAutoApplied ? 'Offre auto' : 'Remise'} (
+                        {cart.promo?.label || cart.promo?.code})
+                      </span>
                       <span className="font-semibold">-{formatPrice(discountCents)}</span>
                     </div>
                   )}

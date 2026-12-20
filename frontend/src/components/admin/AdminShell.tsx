@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Megaphone,
   Menu,
   MessageSquare,
   Package,
@@ -36,7 +37,8 @@ const ADMIN_LINKS = [
   { href: '/admin/articles', label: 'Articles', icon: BookOpen },
   { href: '/admin/faq', label: 'FAQ', icon: HelpCircle },
   { href: '/admin/pages', label: 'Pages légales', icon: FileText },
-  { href: '/admin/promos', label: 'Codes promo', icon: Tag },
+  { href: '/admin/promos', label: 'Coupons & Promos', icon: Tag },
+  { href: '/admin/campagnes', label: 'Campagnes', icon: Megaphone },
   { href: '/admin/reglages', label: 'Réglages', icon: Settings },
 ];
 

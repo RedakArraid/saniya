@@ -1,9 +1,16 @@
-import { ContactStatus, OrderStatus, PromoType } from '@prisma/client';
+import {
+  CampaignAudience,
+  ContactStatus,
+  OrderStatus,
+  PromoScope,
+  PromoType,
+} from '@prisma/client';
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
   IsDateString,
+  IsEmail,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -213,13 +220,52 @@ export class AdminUpdateFaqDto {
 
 export class AdminCreatePromoDto {
   @IsString() @IsNotEmpty() code: string;
-  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsString() description?: string | null;
   @IsEnum(PromoType) type: PromoType;
   @Type(() => Number) @IsInt() @Min(0) value: number;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  buyQuantity?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  getQuantity?: number | null;
+  @IsOptional() @IsEnum(PromoScope) scope?: PromoScope;
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  rangeId?: string | null;
+  @IsOptional() @IsArray() @IsString({ each: true }) productIds?: string[];
+  @IsOptional() @IsBoolean() isAutoApply?: boolean;
+  @IsOptional() @IsBoolean() showBanner?: boolean;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) minSubtotalCents?: number;
   @IsOptional() @IsDateString() startsAt?: string | null;
   @IsOptional() @IsDateString() endsAt?: string | null;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) maxUses?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  maxUses?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  maxUsesPerCustomer?: number | null;
   @IsOptional() @IsBoolean() isActive?: boolean;
 }
 
@@ -228,11 +274,77 @@ export class AdminUpdatePromoDto {
   @IsOptional() @IsString() description?: string | null;
   @IsOptional() @IsEnum(PromoType) type?: PromoType;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) value?: number;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  buyQuantity?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  getQuantity?: number | null;
+  @IsOptional() @IsEnum(PromoScope) scope?: PromoScope;
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  rangeId?: string | null;
+  @IsOptional() @IsArray() @IsString({ each: true }) productIds?: string[];
+  @IsOptional() @IsBoolean() isAutoApply?: boolean;
+  @IsOptional() @IsBoolean() showBanner?: boolean;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) minSubtotalCents?: number;
   @IsOptional() @IsDateString() startsAt?: string | null;
   @IsOptional() @IsDateString() endsAt?: string | null;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) maxUses?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  maxUses?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsInt()
+  @Min(1)
+  maxUsesPerCustomer?: number | null;
   @IsOptional() @IsBoolean() isActive?: boolean;
+}
+
+export class AdminCreateCampaignDto {
+  @IsString() @IsNotEmpty() name: string;
+  @IsString() @IsNotEmpty() subject: string;
+  @IsString() @IsNotEmpty() headline: string;
+  @IsString() @IsNotEmpty() body: string;
+  @IsOptional() @IsString() ctaLabel?: string;
+  @IsOptional() @IsString() ctaUrl?: string;
+  @IsOptional() @IsString() promoCode?: string | null;
+  @IsOptional() @IsEnum(CampaignAudience) audience?: CampaignAudience;
+}
+
+export class AdminUpdateCampaignDto {
+  @IsOptional() @IsString() @IsNotEmpty() name?: string;
+  @IsOptional() @IsString() @IsNotEmpty() subject?: string;
+  @IsOptional() @IsString() @IsNotEmpty() headline?: string;
+  @IsOptional() @IsString() @IsNotEmpty() body?: string;
+  @IsOptional() @IsString() ctaLabel?: string;
+  @IsOptional() @IsString() ctaUrl?: string;
+  @IsOptional() @IsString() promoCode?: string | null;
+  @IsOptional() @IsEnum(CampaignAudience) audience?: CampaignAudience;
+}
+
+export class AdminTestCampaignDto {
+  @IsEmail({}, { message: 'Adresse e-mail invalide.' })
+  email: string;
 }
 
 export class AdminUpdatePageDto {

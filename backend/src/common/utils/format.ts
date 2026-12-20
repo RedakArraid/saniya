@@ -43,6 +43,31 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   CANCELLED: 'Annulée',
 };
 
+export function formatPromoLabel(promo: {
+  type: string;
+  value: number;
+  buyQuantity?: number | null;
+  getQuantity?: number | null;
+}): string {
+  switch (promo.type) {
+    case 'PERCENT':
+      return `-${promo.value} %`;
+    case 'FIXED':
+      return `-${formatPriceCents(promo.value)}`;
+    case 'FREE_SHIPPING':
+      return 'Livraison offerte';
+    case 'SALE_PRICE':
+      return `Prix promo ${formatPriceCents(promo.value)}`;
+    case 'BUY_X_GET_Y': {
+      const x = Math.max(1, promo.buyQuantity ?? 1);
+      const y = Math.max(1, promo.getQuantity ?? 1);
+      return `${x} acheté${x > 1 ? 's' : ''}, ${y} offert${y > 1 ? 's' : ''}`;
+    }
+    default:
+      return 'Promotion';
+  }
+}
+
 export function resolvePaymentMode(config: {
   get<T = string>(key: string): T | undefined;
 }): string {

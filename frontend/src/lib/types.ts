@@ -10,7 +10,15 @@ export type OrderStatus =
 
 export type PaymentMethod = 'CARD' | 'PAYPAL' | 'CASH_ON_DELIVERY';
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
-export type PromoType = 'PERCENT' | 'FIXED' | 'FREE_SHIPPING';
+export type PromoType =
+  | 'PERCENT'
+  | 'FIXED'
+  | 'FREE_SHIPPING'
+  | 'SALE_PRICE'
+  | 'BUY_X_GET_Y';
+export type PromoScope = 'ALL' | 'RANGE' | 'PRODUCTS';
+export type CampaignAudience = 'ALL' | 'NEWSLETTER' | 'CUSTOMERS';
+export type CampaignStatus = 'DRAFT' | 'SENT';
 export type ContactSubject = 'ORDER' | 'PRODUCT' | 'DELIVERY' | 'PARTNERSHIP' | 'OTHER';
 export type ContactStatus = 'NEW' | 'READ' | 'ARCHIVED';
 
@@ -146,6 +154,27 @@ export interface PromoInfo {
   code: string;
   type: PromoType;
   value: number;
+  label?: string;
+  description?: string | null;
+  isAutoApplied?: boolean;
+  buyQuantity?: number | null;
+  getQuantity?: number | null;
+}
+
+export interface ActiveOffer {
+  id: string;
+  code: string;
+  description?: string | null;
+  type: PromoType;
+  value: number;
+  buyQuantity?: number | null;
+  getQuantity?: number | null;
+  scope: PromoScope;
+  rangeSlug?: string | null;
+  rangeName?: string | null;
+  productIds: string[];
+  isAutoApply: boolean;
+  label: string;
 }
 
 export interface CartItem {
@@ -166,6 +195,7 @@ export interface Cart {
   subtotalCents: number;
   discountCents: number;
   promo: PromoInfo | null;
+  promoHint?: string | null;
   shippingEstimateCents: number;
   freeShippingRemainingCents: number;
   freeShippingThresholdCents: number;
@@ -326,6 +356,7 @@ export interface PublicSettings {
     facebook?: string;
     youtube?: string;
   };
+  activeOffers?: ActiveOffer[];
 }
 
 export interface ArticleCategory {
@@ -441,12 +472,47 @@ export interface PromoCodeAdmin {
   description?: string | null;
   type: PromoType;
   value: number;
+  buyQuantity?: number | null;
+  getQuantity?: number | null;
+  scope?: PromoScope;
+  rangeId?: string | null;
+  range?: { id: string; slug: string; name: string } | null;
+  productIds?: string[];
+  isAutoApply?: boolean;
+  showBanner?: boolean;
   minSubtotalCents: number;
   startsAt?: string | null;
   endsAt?: string | null;
   maxUses?: number | null;
+  maxUsesPerCustomer?: number | null;
   usedCount: number;
   isActive: boolean;
+}
+
+export interface MarketingCampaign {
+  id: string;
+  name: string;
+  subject: string;
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  promoCode?: string | null;
+  audience: CampaignAudience;
+  status: CampaignStatus;
+  sentCount: number;
+  sentAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminCampaignsResponse {
+  campaigns: MarketingCampaign[];
+  audienceStats: {
+    newsletterCount: number;
+    customersCount: number;
+    totalUniqueCount: number;
+  };
 }
 
 export interface AdminRestockProductSummary {

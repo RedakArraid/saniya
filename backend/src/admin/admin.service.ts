@@ -5,16 +5,21 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  CampaignAudience,
+  CampaignStatus,
   ContactStatus,
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
   Prisma,
+  PromoScope,
+  PromoType,
   UserRole,
 } from '@prisma/client';
 import * as fs from 'fs';
 import { join } from 'path';
 import Stripe from 'stripe';
+import { formatPromoLabel } from '../common/utils/format';
 import {
   serializeOrderDetail,
   serializeOrderSummary,
@@ -26,10 +31,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ReviewsService } from '../reviews/reviews.service';
 import {
   AdminCreateArticleDto,
+  AdminCreateCampaignDto,
   AdminCreateFaqDto,
   AdminCreateProductDto,
   AdminCreatePromoDto,
   AdminUpdateArticleDto,
+  AdminUpdateCampaignDto,
   AdminUpdateFaqDto,
   AdminUpdateMessageDto,
   AdminUpdateOrderStatusDto,
@@ -969,26 +976,52 @@ export class AdminService {
 
   // Promos
   async listPromos() {
-    return this.prisma.promoCode.findMany({ orderBy: { createdAt: 'desc' } });
+    return this.prisma.promoCode.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        range: { select: { id: true, slug: true, name: true } },
+      },
+    });
   }
 
   async createPromo(dto: AdminCreatePromoDto) {
+    const scope = dto.scope ?? PromoScope.ALL;
+    const isBogo = dto.type === PromoType.BUY_X_GET_Y;
     return this.prisma.promoCode.create({
       data: {
         code: dto.code.trim().toUpperCase(),
         description: dto.description?.trim() || null,
         type: dto.type,
-        value: dto.value,
+        value: dto.type === PromoType.FREE_SHIPPING || isBogo ? 0 : dto.value,
+        buyQuantity: isBogo ? Math.max(1, dto.buyQuantity ?? 1) : null,
+        getQuantity: isBogo ? Math.max(1, dto.getQuantity ?? 1) : null,
+        scope,
+        rangeId: scope === PromoScope.RANGE ? dto.rangeId || null : null,
+        productIds: scope === PromoScope.PRODUCTS ? (dto.productIds ?? []) : [],
+        isAutoApply: dto.isAutoApply ?? false,
+        showBanner: dto.showBanner ?? false,
         minSubtotalCents: dto.minSubtotalCents ?? 0,
         startsAt: dto.startsAt ? new Date(dto.startsAt) : null,
         endsAt: dto.endsAt ? new Date(dto.endsAt) : null,
         maxUses: dto.maxUses ?? null,
+        maxUsesPerCustomer: dto.maxUsesPerCustomer ?? null,
         isActive: dto.isActive ?? true,
+      },
+      include: {
+        range: { select: { id: true, slug: true, name: true } },
       },
     });
   }
 
   async updatePromo(id: string, dto: AdminUpdatePromoDto) {
+    const existing = await this.prisma.promoCode.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException('Code promo introuvable.');
+    }
+    const nextType = dto.type ?? existing.type;
+    const nextScope = dto.scope ?? existing.scope;
+    const isBogo = nextType === PromoType.BUY_X_GET_Y;
+
     return this.prisma.promoCode.update({
       where: { id },
       data: {
@@ -999,7 +1032,49 @@ export class AdminService {
           ? { description: dto.description ? dto.description.trim() : null }
           : {}),
         ...(dto.type !== undefined ? { type: dto.type } : {}),
-        ...(dto.value !== undefined ? { value: dto.value } : {}),
+        ...(dto.value !== undefined || dto.type !== undefined
+          ? {
+              value:
+                nextType === PromoType.FREE_SHIPPING || isBogo
+                  ? 0
+                  : (dto.value ?? existing.value),
+            }
+          : {}),
+        ...(dto.buyQuantity !== undefined || dto.type !== undefined
+          ? {
+              buyQuantity: isBogo
+                ? Math.max(1, dto.buyQuantity ?? existing.buyQuantity ?? 1)
+                : null,
+            }
+          : {}),
+        ...(dto.getQuantity !== undefined || dto.type !== undefined
+          ? {
+              getQuantity: isBogo
+                ? Math.max(1, dto.getQuantity ?? existing.getQuantity ?? 1)
+                : null,
+            }
+          : {}),
+        ...(dto.scope !== undefined ? { scope: nextScope } : {}),
+        ...(dto.scope !== undefined || dto.rangeId !== undefined
+          ? {
+              rangeId:
+                nextScope === PromoScope.RANGE
+                  ? (dto.rangeId !== undefined ? dto.rangeId : existing.rangeId) || null
+                  : null,
+            }
+          : {}),
+        ...(dto.scope !== undefined || dto.productIds !== undefined
+          ? {
+              productIds:
+                nextScope === PromoScope.PRODUCTS
+                  ? (dto.productIds ?? existing.productIds ?? [])
+                  : [],
+            }
+          : {}),
+        ...(dto.isAutoApply !== undefined
+          ? { isAutoApply: dto.isAutoApply }
+          : {}),
+        ...(dto.showBanner !== undefined ? { showBanner: dto.showBanner } : {}),
         ...(dto.minSubtotalCents !== undefined
           ? { minSubtotalCents: dto.minSubtotalCents }
           : {}),
@@ -1010,7 +1085,13 @@ export class AdminService {
           ? { endsAt: dto.endsAt ? new Date(dto.endsAt) : null }
           : {}),
         ...(dto.maxUses !== undefined ? { maxUses: dto.maxUses } : {}),
+        ...(dto.maxUsesPerCustomer !== undefined
+          ? { maxUsesPerCustomer: dto.maxUsesPerCustomer }
+          : {}),
         ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      },
+      include: {
+        range: { select: { id: true, slug: true, name: true } },
       },
     });
   }
@@ -1018,6 +1099,208 @@ export class AdminService {
   async deletePromo(id: string) {
     await this.prisma.promoCode.delete({ where: { id } });
     return { ok: true };
+  }
+
+  // Marketing Campaigns
+  private async resolveCampaignRecipients(audience: CampaignAudience) {
+    const recipients = new Map<string, { unsubscribeToken?: string | null }>();
+
+    if (
+      audience === CampaignAudience.NEWSLETTER ||
+      audience === CampaignAudience.ALL
+    ) {
+      const subs = await this.prisma.newsletterSubscriber.findMany({
+        select: { email: true, unsubscribeToken: true },
+      });
+      for (const s of subs) {
+        const email = s.email.trim().toLowerCase();
+        if (email) {
+          recipients.set(email, { unsubscribeToken: s.unsubscribeToken });
+        }
+      }
+    }
+
+    if (
+      audience === CampaignAudience.CUSTOMERS ||
+      audience === CampaignAudience.ALL
+    ) {
+      const users = await this.prisma.user.findMany({
+        where: { role: UserRole.CUSTOMER, isAnonymized: false },
+        select: { email: true },
+      });
+      for (const u of users) {
+        const email = u.email.trim().toLowerCase();
+        if (email && !recipients.has(email)) {
+          recipients.set(email, { unsubscribeToken: null });
+        }
+      }
+    }
+
+    return recipients;
+  }
+
+  private async getCampaignPromoMeta(promoCode?: string | null) {
+    if (!promoCode?.trim()) {
+      return { promoLabel: null, promoDescription: null };
+    }
+    const promo = await this.prisma.promoCode.findUnique({
+      where: { code: promoCode.trim().toUpperCase() },
+    });
+    if (!promo) {
+      return { promoLabel: null, promoDescription: null };
+    }
+    return {
+      promoLabel: formatPromoLabel(promo),
+      promoDescription: promo.description ?? null,
+    };
+  }
+
+  async listCampaigns() {
+    const [campaigns, newsletterSubs, customers] = await Promise.all([
+      this.prisma.marketingCampaign.findMany({
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.newsletterSubscriber.findMany({ select: { email: true } }),
+      this.prisma.user.findMany({
+        where: { role: UserRole.CUSTOMER, isAnonymized: false },
+        select: { email: true },
+      }),
+    ]);
+
+    const uniqueEmails = new Set<string>();
+    for (const s of newsletterSubs) uniqueEmails.add(s.email.trim().toLowerCase());
+    for (const c of customers) uniqueEmails.add(c.email.trim().toLowerCase());
+
+    return {
+      campaigns,
+      audienceStats: {
+        newsletterCount: newsletterSubs.length,
+        customersCount: customers.length,
+        totalUniqueCount: uniqueEmails.size,
+      },
+    };
+  }
+
+  async createCampaign(dto: AdminCreateCampaignDto) {
+    return this.prisma.marketingCampaign.create({
+      data: {
+        name: dto.name.trim(),
+        subject: dto.subject.trim(),
+        headline: dto.headline.trim(),
+        body: dto.body.trim(),
+        ctaLabel: dto.ctaLabel?.trim() || 'Découvrir la boutique',
+        ctaUrl: dto.ctaUrl?.trim() || '/boutique',
+        promoCode: dto.promoCode?.trim()
+          ? dto.promoCode.trim().toUpperCase()
+          : null,
+        audience: dto.audience ?? CampaignAudience.ALL,
+        status: CampaignStatus.DRAFT,
+      },
+    });
+  }
+
+  async updateCampaign(id: string, dto: AdminUpdateCampaignDto) {
+    const existing = await this.prisma.marketingCampaign.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new NotFoundException('Campagne introuvable.');
+    }
+    if (existing.status === CampaignStatus.SENT) {
+      throw new BadRequestException(
+        'Une campagne déjà envoyée ne peut plus être modifiée. Dupliquez-la pour en créer une nouvelle.',
+      );
+    }
+
+    return this.prisma.marketingCampaign.update({
+      where: { id },
+      data: {
+        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.subject !== undefined ? { subject: dto.subject.trim() } : {}),
+        ...(dto.headline !== undefined
+          ? { headline: dto.headline.trim() }
+          : {}),
+        ...(dto.body !== undefined ? { body: dto.body.trim() } : {}),
+        ...(dto.ctaLabel !== undefined
+          ? { ctaLabel: dto.ctaLabel.trim() || 'Découvrir la boutique' }
+          : {}),
+        ...(dto.ctaUrl !== undefined
+          ? { ctaUrl: dto.ctaUrl.trim() || '/boutique' }
+          : {}),
+        ...(dto.promoCode !== undefined
+          ? {
+              promoCode: dto.promoCode?.trim()
+                ? dto.promoCode.trim().toUpperCase()
+                : null,
+            }
+          : {}),
+        ...(dto.audience !== undefined ? { audience: dto.audience } : {}),
+      },
+    });
+  }
+
+  async deleteCampaign(id: string) {
+    const existing = await this.prisma.marketingCampaign.findUnique({
+      where: { id },
+    });
+    if (!existing) {
+      throw new NotFoundException('Campagne introuvable.');
+    }
+    await this.prisma.marketingCampaign.delete({ where: { id } });
+    return { ok: true };
+  }
+
+  async testCampaign(id: string, email: string) {
+    const campaign = await this.prisma.marketingCampaign.findUnique({
+      where: { id },
+    });
+    if (!campaign) {
+      throw new NotFoundException('Campagne introuvable.');
+    }
+    const meta = await this.getCampaignPromoMeta(campaign.promoCode);
+    await this.mail.sendMarketingCampaign(email.trim().toLowerCase(), campaign, {
+      ...meta,
+      unsubscribeToken: null,
+    });
+    return { ok: true };
+  }
+
+  async sendCampaign(id: string) {
+    const campaign = await this.prisma.marketingCampaign.findUnique({
+      where: { id },
+    });
+    if (!campaign) {
+      throw new NotFoundException('Campagne introuvable.');
+    }
+    if (campaign.status === CampaignStatus.SENT) {
+      throw new BadRequestException('Cette campagne a déjà été envoyée.');
+    }
+
+    const recipients = await this.resolveCampaignRecipients(campaign.audience);
+    if (recipients.size === 0) {
+      throw new BadRequestException(
+        'Aucun destinataire trouvé pour cette audience.',
+      );
+    }
+
+    const meta = await this.getCampaignPromoMeta(campaign.promoCode);
+    for (const [email, info] of recipients.entries()) {
+      await this.mail.sendMarketingCampaign(email, campaign, {
+        ...meta,
+        unsubscribeToken: info.unsubscribeToken ?? null,
+      });
+    }
+
+    const updated = await this.prisma.marketingCampaign.update({
+      where: { id },
+      data: {
+        status: CampaignStatus.SENT,
+        sentCount: recipients.size,
+        sentAt: new Date(),
+      },
+    });
+
+    return { ok: true, sentCount: recipients.size, campaign: updated };
   }
 
   // Pages

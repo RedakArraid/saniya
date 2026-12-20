@@ -38,6 +38,7 @@ export class CatalogService {
                 include: {
                   range: true,
                   images: { orderBy: { position: 'asc' }, take: 1 },
+                  variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
                 },
               },
             }
@@ -203,6 +204,7 @@ export class CatalogService {
         include: {
           range: true,
           images: { orderBy: { position: 'asc' }, take: 1 },
+          variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
         },
       }),
       this.prisma.product.count({ where }),
@@ -224,6 +226,7 @@ export class CatalogService {
         include: {
           range: true,
           images: { orderBy: { position: 'asc' } },
+          variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
           needs: { include: { need: true } },
           ingredients: {
             orderBy: { position: 'asc' },
@@ -265,6 +268,7 @@ export class CatalogService {
       include: {
         range: true,
         images: { orderBy: { position: 'asc' }, take: 1 },
+        variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
       },
     });
 
@@ -285,6 +289,7 @@ export class CatalogService {
       include: {
         range: true,
         images: { orderBy: { position: 'asc' }, take: 1 },
+        variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
       },
     });
 

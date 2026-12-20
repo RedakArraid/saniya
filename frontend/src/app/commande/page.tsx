@@ -839,7 +839,10 @@ export default function CommandePage() {
 
                 <div className="mt-4 divide-y divide-border/60">
                   {cart.items.map((item) => (
-                    <div key={item.productId} className="flex items-center gap-3 py-3">
+                    <div
+                      key={item.id || `${item.productId}-${item.variantId || 'base'}`}
+                      className="flex items-center gap-3 py-3"
+                    >
                       <img
                         src={item.imageUrl}
                         alt={item.name}
@@ -847,6 +850,11 @@ export default function CommandePage() {
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-brown">{item.name}</p>
+                        {item.variantName && (
+                          <p className="text-[11px] font-medium text-green-dark">
+                            {item.variantName}
+                          </p>
+                        )}
                         <p className="text-xs text-cocoa">{item.volumeMl} ml</p>
                       </div>
                       <span className="text-xs text-cocoa">x{item.quantity}</span>

@@ -18,7 +18,79 @@ import {
   IsString,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+
+export class AdminProductVariantDto {
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  optionType: string;
+
+  @IsString()
+  @IsNotEmpty()
+  optionValue: string;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  colorHex?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  sku?: string | null;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  priceCents: number;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsInt()
+  @Min(0)
+  salePriceCents?: number | null;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsInt()
+  @Min(1)
+  volumeMl?: number | null;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  stock: number;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== undefined)
+  @IsString()
+  imageUrl?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  position?: number;
+}
 
 export class AdminCreateProductDto {
   @IsString()
@@ -68,6 +140,25 @@ export class AdminCreateProductDto {
   @IsInt()
   @Min(0)
   priceCents: number;
+
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsInt()
+  @Min(0)
+  salePriceCents?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  showUnitPrice?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminProductVariantDto)
+  variants?: AdminProductVariantDto[];
 
   @Type(() => Number)
   @IsInt()
@@ -128,6 +219,20 @@ export class AdminUpdateProductDto {
   @IsOptional() @IsString() usage?: string;
   @IsOptional() highlights?: any;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) priceCents?: number;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === undefined ? undefined : value === null || value === '' ? null : Number(value),
+  )
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsInt()
+  @Min(0)
+  salePriceCents?: number | null;
+  @IsOptional() @IsBoolean() showUnitPrice?: boolean;
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminProductVariantDto)
+  variants?: AdminProductVariantDto[];
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) volumeMl?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) stock?: number;
   @IsOptional()

@@ -6,7 +6,7 @@ import {
 import { PromoType } from '@prisma/client';
 import * as crypto from 'crypto';
 import { Request, Response } from 'express';
-import { formatPromoLabel } from '../common/utils/format';
+import { formatPromoLabel, getEffectivePriceCents } from '../common/utils/format';
 import { PrismaService } from '../prisma/prisma.service';
 import { AddCartItemDto, ApplyPromoDto, UpdateCartItemDto } from './dto/cart.dto';
 
@@ -24,12 +24,17 @@ export interface CartItemWithRange {
 
 export interface CartResponse {
   items: {
+    id: string;
     productId: string;
+    variantId?: string | null;
+    variantName?: string | null;
     slug: string;
     name: string;
     imageUrl: string;
     volumeMl: number;
+    originalUnitPriceCents: number;
     unitPriceCents: number;
+    isOnSale?: boolean;
     quantity: number;
     lineTotalCents: number;
     stock: number;
@@ -181,13 +186,26 @@ export class CartService {
           where: { id: anonItem.productId },
           select: { stock: true, isActive: true, isComingSoon: true },
         });
-        if (!product || !product.isActive || product.isComingSoon || product.stock <= 0) continue;
+        if (!product || !product.isActive || product.isComingSoon) continue;
+
+        let availableStock = product.stock;
+        if (anonItem.variantId) {
+          const variant = await tx.productVariant.findUnique({
+            where: { id: anonItem.variantId },
+            select: { stock: true, isActive: true },
+          });
+          if (!variant || !variant.isActive) continue;
+          availableStock = variant.stock;
+        }
+        if (availableStock <= 0) continue;
 
         const existing = userCart.items.find(
-          (it) => it.productId === anonItem.productId,
+          (it) =>
+            it.productId === anonItem.productId &&
+            (it.variantId ?? null) === (anonItem.variantId ?? null),
         );
         const mergedQty = Math.min(
-          product.stock,
+          availableStock,
           (existing?.quantity ?? 0) + anonItem.quantity,
         );
         if (existing) {
@@ -200,6 +218,7 @@ export class CartService {
             data: {
               cartId: userCart.id,
               productId: anonItem.productId,
+              variantId: anonItem.variantId ?? null,
               quantity: mergedQty,
             },
           });
@@ -452,6 +471,7 @@ export class CartService {
         items: {
           orderBy: { createdAt: 'asc' },
           include: {
+            variant: true,
             product: {
               include: {
                 images: { orderBy: { position: 'asc' }, take: 1 },
@@ -479,20 +499,47 @@ export class CartService {
     }
 
     const activeItems = cart.items.filter(
-      (it) => it.product && it.product.isActive && !it.product.isComingSoon,
+      (it) =>
+        it.product &&
+        it.product.isActive &&
+        !it.product.isComingSoon &&
+        (!it.variantId || (it.variant && it.variant.isActive)),
     );
-    const items = activeItems.map((it) => ({
-      productId: it.productId,
-      slug: it.product.slug,
-      name: it.product.name,
-      imageUrl: it.product.images[0]?.url ?? '/images/placeholder.png',
-      volumeMl: it.product.volumeMl,
-      unitPriceCents: it.product.priceCents,
-      quantity: it.quantity,
-      lineTotalCents: it.product.priceCents * it.quantity,
-      stock: it.product.stock,
-      rangeId: it.product.rangeId,
-    }));
+    const items = activeItems.map((it) => {
+      const basePriceCents = it.variant
+        ? it.variant.priceCents
+        : it.product.priceCents;
+      const salePriceCents = it.variant
+        ? it.variant.salePriceCents
+        : it.product.salePriceCents;
+      const unitPriceCents = getEffectivePriceCents(
+        basePriceCents,
+        salePriceCents,
+      );
+      const variantName = it.variant
+        ? `${it.variant.optionType} : ${it.variant.optionValue}`
+        : null;
+      return {
+        id: it.id,
+        productId: it.productId,
+        variantId: it.variantId ?? null,
+        variantName,
+        slug: it.product.slug,
+        name: it.product.name,
+        imageUrl:
+          it.variant?.imageUrl ||
+          it.product.images[0]?.url ||
+          '/images/placeholder.png',
+        volumeMl: it.variant?.volumeMl ?? it.product.volumeMl,
+        originalUnitPriceCents: basePriceCents,
+        unitPriceCents,
+        isOnSale: unitPriceCents < basePriceCents,
+        quantity: it.quantity,
+        lineTotalCents: unitPriceCents * it.quantity,
+        stock: it.variant ? it.variant.stock : it.product.stock,
+        rangeId: it.product.rangeId,
+      };
+    });
 
     const itemCount = items.reduce((sum, it) => sum + it.quantity, 0);
     const subtotalCents = items.reduce((sum, it) => sum + it.lineTotalCents, 0);
@@ -616,16 +663,45 @@ export class CartService {
       throw new BadRequestException('Impossible de créer le panier.');
     }
 
-    const existing = await this.prisma.cartItem.findUnique({
+    let resolvedVariant: any = null;
+    if (dto.variantId) {
+      resolvedVariant = await this.prisma.productVariant.findFirst({
+        where: { id: dto.variantId, productId: product.id, isActive: true },
+      });
+      if (!resolvedVariant) {
+        throw new NotFoundException('Variante introuvable.');
+      }
+    } else if (typeof this.prisma.productVariant?.findMany === 'function') {
+      const activeVariants =
+        (await this.prisma.productVariant.findMany({
+          where: { productId: product.id, isActive: true },
+          orderBy: { position: 'asc' },
+        })) ?? [];
+      if (activeVariants.length > 0) {
+        resolvedVariant =
+          activeVariants.find((v: any) => v.stock > 0) ?? activeVariants[0];
+      }
+    }
+
+    const availableStock = resolvedVariant
+      ? resolvedVariant.stock
+      : product.stock;
+
+    const existing = await this.prisma.cartItem.findFirst({
       where: {
-        cartId_productId: { cartId: cart.id, productId: product.id },
+        cartId: cart.id,
+        productId: product.id,
+        variantId: resolvedVariant?.id ?? null,
       },
     });
 
     const newQuantity = (existing?.quantity ?? 0) + dto.quantity;
-    if (newQuantity > product.stock) {
+    if (newQuantity > availableStock) {
+      const label = resolvedVariant
+        ? `${product.name} (${resolvedVariant.optionValue})`
+        : product.name;
       throw new BadRequestException(
-        `Stock insuffisant pour ${product.name} (disponible : ${product.stock}).`,
+        `Stock insuffisant pour ${label} (disponible : ${availableStock}).`,
       );
     }
 
@@ -639,6 +715,7 @@ export class CartService {
         data: {
           cartId: cart.id,
           productId: product.id,
+          variantId: resolvedVariant?.id ?? null,
           quantity: newQuantity,
         },
       });
@@ -650,7 +727,7 @@ export class CartService {
   async updateItem(
     req: Request,
     res: Response,
-    productId: string,
+    itemIdOrProductId: string,
     dto: UpdateCartItemDto,
     userId?: string,
   ): Promise<CartResponse> {
@@ -659,9 +736,15 @@ export class CartService {
       throw new NotFoundException('Panier introuvable.');
     }
 
-    const existing = await this.prisma.cartItem.findUnique({
-      where: { cartId_productId: { cartId: cart.id, productId } },
-      include: { product: true },
+    const existing = await this.prisma.cartItem.findFirst({
+      where: {
+        cartId: cart.id,
+        OR: [
+          { id: itemIdOrProductId },
+          { productId: itemIdOrProductId, variantId: null },
+        ],
+      },
+      include: { product: true, variant: true },
     });
     if (!existing) {
       throw new NotFoundException('Article absent du panier.');
@@ -680,10 +763,17 @@ export class CartService {
         'Ce produit sera bientôt disponible et ne peut pas encore être commandé.',
       );
     }
+    if (existing.variantId && (!existing.variant || !existing.variant.isActive)) {
+      throw new NotFoundException('Cette variante n\'est plus disponible.');
+    }
 
-    if (dto.quantity > existing.product.stock) {
+    const availableStock = existing.variant
+      ? existing.variant.stock
+      : existing.product.stock;
+
+    if (dto.quantity > availableStock) {
       throw new BadRequestException(
-        `Stock insuffisant pour ${existing.product.name} (disponible : ${existing.product.stock}).`,
+        `Stock insuffisant pour ${existing.product.name} (disponible : ${availableStock}).`,
       );
     }
 
@@ -698,7 +788,7 @@ export class CartService {
   async removeItem(
     req: Request,
     res: Response,
-    productId: string,
+    itemIdOrProductId: string,
     userId?: string,
   ): Promise<CartResponse> {
     const cart = await this.resolveOrCreateCart(req, res, userId, false);
@@ -706,7 +796,13 @@ export class CartService {
       return this.formatCartById(null);
     }
     await this.prisma.cartItem.deleteMany({
-      where: { cartId: cart.id, productId },
+      where: {
+        cartId: cart.id,
+        OR: [
+          { id: itemIdOrProductId },
+          { productId: itemIdOrProductId },
+        ],
+      },
     });
     return this.formatCartById(cart.id);
   }

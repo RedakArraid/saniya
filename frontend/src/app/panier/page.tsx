@@ -98,14 +98,17 @@ export default function PanierPage() {
                 </div>
 
                 <div className="divide-y divide-border/60">
-                  {items.map((item) => (
+                  {items.map((item) => {
+                    const lineKey = item.id || `${item.productId}-${item.variantId || 'base'}`;
+                    const targetId = item.id || item.productId;
+                    return (
                     <div
-                      key={item.productId}
+                      key={lineKey}
                       className="grid items-center gap-4 px-4 py-4 sm:grid-cols-12 sm:px-6"
                     >
                       <div className="flex items-center gap-4 sm:col-span-5">
                         <Link
-                          href={`/produit/${item.slug}`}
+                          href={`/produit/${encodeURIComponent(item.slug)}`}
                           className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-[#FBEBEC] p-1"
                         >
                           <img
@@ -116,11 +119,16 @@ export default function PanierPage() {
                         </Link>
                         <div className="min-w-0">
                           <Link
-                            href={`/produit/${item.slug}`}
+                            href={`/produit/${encodeURIComponent(item.slug)}`}
                             className="font-semibold text-brown hover:text-green"
                           >
                             {item.name}
                           </Link>
+                          {item.variantName && (
+                            <p className="text-xs font-medium text-green-dark">
+                              {item.variantName}
+                            </p>
+                          )}
                           <p className="mt-0.5 text-xs text-cocoa">{item.volumeMl} ml</p>
                           <p className="mt-1 text-xs font-semibold text-brown sm:hidden">
                             {formatPrice(item.unitPriceCents)} · Total :{' '}
@@ -130,7 +138,18 @@ export default function PanierPage() {
                       </div>
 
                       <div className="hidden whitespace-nowrap text-center text-sm font-semibold text-brown sm:col-span-2 sm:block">
-                        {formatPrice(item.unitPriceCents)}
+                        {item.isOnSale && item.originalUnitPriceCents ? (
+                          <div className="flex flex-col items-center leading-tight">
+                            <span className="text-xs font-normal text-cocoa line-through">
+                              {formatPrice(item.originalUnitPriceCents)}
+                            </span>
+                            <span className="text-green-dark">
+                              {formatPrice(item.unitPriceCents)}
+                            </span>
+                          </div>
+                        ) : (
+                          formatPrice(item.unitPriceCents)
+                        )}
                       </div>
 
                       <div className="flex items-center justify-between gap-3 sm:col-span-3 sm:justify-center">
@@ -139,12 +158,12 @@ export default function PanierPage() {
                           value={item.quantity}
                           min={1}
                           max={Math.max(1, item.stock)}
-                          onChange={(next) => updateCartItem(item.productId, next)}
+                          onChange={(next) => updateCartItem(targetId, next)}
                         />
                         <button
                           type="button"
                           aria-label={`Supprimer ${item.name}`}
-                          onClick={() => removeCartItem(item.productId)}
+                          onClick={() => removeCartItem(targetId)}
                           className="rounded-lg p-1.5 text-brown/60 hover:bg-pink-range hover:text-red-700 sm:hidden"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.5} />
@@ -158,14 +177,15 @@ export default function PanierPage() {
                         <button
                           type="button"
                           aria-label={`Supprimer ${item.name}`}
-                          onClick={() => removeCartItem(item.productId)}
+                          onClick={() => removeCartItem(targetId)}
                           className="rounded-lg p-1.5 text-brown/60 transition hover:bg-pink-range hover:text-red-700"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

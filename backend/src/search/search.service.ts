@@ -27,6 +27,7 @@ export class SearchService {
         include: {
           range: true,
           images: { orderBy: { position: 'asc' }, take: 1 },
+          variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
         },
       }),
       this.prisma.article.findMany({

@@ -85,11 +85,36 @@ export interface Ingredient {
   imageUrl: string;
 }
 
+export interface ProductVariant {
+  id: string;
+  name: string;
+  optionType: string;
+  optionValue: string;
+  colorHex?: string | null;
+  sku?: string | null;
+  priceCents: number;
+  salePriceCents?: number | null;
+  effectivePriceCents: number;
+  isOnSale: boolean;
+  volumeMl?: number | null;
+  stock: number;
+  imageUrl?: string | null;
+  isActive: boolean;
+  position: number;
+}
+
 export interface ProductCard {
   id: string;
   slug: string;
   name: string;
   priceCents: number;
+  salePriceCents?: number | null;
+  effectivePriceCents?: number;
+  isOnSale?: boolean;
+  showUnitPrice?: boolean;
+  hasVariants?: boolean;
+  minEffectivePriceCents?: number;
+  variants?: ProductVariant[];
   volumeMl: number;
   labelTagline: string;
   labelTarget: string;
@@ -178,12 +203,17 @@ export interface ActiveOffer {
 }
 
 export interface CartItem {
+  id?: string;
   productId: string;
+  variantId?: string | null;
+  variantName?: string | null;
   slug: string;
   name: string;
   imageUrl: string;
   volumeMl: number;
+  originalUnitPriceCents?: number;
   unitPriceCents: number;
+  isOnSale?: boolean;
   quantity: number;
   lineTotalCents: number;
   stock: number;
@@ -257,6 +287,8 @@ export interface ShippingMethod {
 
 export interface OrderItemSummary {
   productId?: string | null;
+  variantId?: string | null;
+  variantName?: string | null;
   productName: string;
   volumeMl: number;
   imageUrl: string;

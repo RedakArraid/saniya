@@ -19,6 +19,7 @@ export class FavoritesService {
             include: {
               range: true,
               images: { orderBy: { position: 'asc' }, take: 1 },
+              variants: { where: { isActive: true }, orderBy: { position: 'asc' } },
             },
           },
         },

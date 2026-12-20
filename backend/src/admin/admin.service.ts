@@ -195,6 +195,7 @@ export class AdminService {
         include: {
           range: true,
           images: { orderBy: { position: 'asc' } },
+          variants: { orderBy: { position: 'asc' } },
           needs: { include: { need: true } },
           ingredients: {
             orderBy: { position: 'asc' },
@@ -224,7 +225,43 @@ export class AdminService {
     }));
   }
 
+  private normalizeSalePrice(
+    priceCents: number,
+    salePriceCents?: number | null,
+  ): number | null {
+    if (
+      salePriceCents === null ||
+      salePriceCents === undefined ||
+      salePriceCents < 0 ||
+      salePriceCents >= priceCents
+    ) {
+      return null;
+    }
+    return salePriceCents;
+  }
+
   async createProduct(dto: AdminCreateProductDto) {
+    const normalizedVariants = (dto.variants ?? []).map((v, idx) => ({
+      name: (v.name?.trim() || `${v.optionType.trim()} : ${v.optionValue.trim()}`),
+      optionType: v.optionType.trim(),
+      optionValue: v.optionValue.trim(),
+      colorHex: v.colorHex?.trim() || null,
+      sku: v.sku?.trim() || null,
+      priceCents: v.priceCents,
+      salePriceCents: this.normalizeSalePrice(v.priceCents, v.salePriceCents),
+      volumeMl: v.volumeMl ?? null,
+      stock: v.stock,
+      imageUrl: v.imageUrl?.trim() || null,
+      isActive: v.isActive ?? true,
+      position: v.position ?? idx,
+    }));
+    const computedStock =
+      normalizedVariants.length > 0
+        ? normalizedVariants
+            .filter((v) => v.isActive)
+            .reduce((sum, v) => sum + v.stock, 0)
+        : dto.stock;
+
     const [product, defaultThreshold] = await Promise.all([
       this.prisma.product.create({
         data: {
@@ -240,12 +277,21 @@ export class AdminService {
           usage: dto.usage.trim(),
           highlights: dto.highlights ?? [],
           priceCents: dto.priceCents,
+          salePriceCents: this.normalizeSalePrice(dto.priceCents, dto.salePriceCents),
+          showUnitPrice: dto.showUnitPrice ?? false,
           volumeMl: dto.volumeMl,
-          stock: dto.stock,
+          stock: computedStock,
           lowStockThreshold: dto.lowStockThreshold ?? null,
           isComingSoon: dto.isComingSoon ?? false,
           isBestSeller: dto.isBestSeller ?? false,
           isActive: dto.isActive ?? true,
+          ...(normalizedVariants.length
+            ? {
+                variants: {
+                  create: normalizedVariants,
+                },
+              }
+            : {}),
           ...(dto.needIds?.length
             ? {
                 needs: {
@@ -267,6 +313,7 @@ export class AdminService {
         include: {
           range: true,
           images: { orderBy: { position: 'asc' } },
+          variants: { orderBy: { position: 'asc' } },
           needs: { include: { need: true } },
           ingredients: {
             orderBy: { position: 'asc' },
@@ -292,6 +339,8 @@ export class AdminService {
       throw new NotFoundException('Produit introuvable.');
     }
 
+    const effectiveBasePrice = dto.priceCents ?? existing.priceCents;
+
     const updated = await this.prisma.$transaction(async (tx) => {
       if (dto.needIds !== undefined) {
         await tx.productNeed.deleteMany({ where: { productId: id } });
@@ -312,6 +361,56 @@ export class AdminService {
               position: idx,
             })),
           });
+        }
+      }
+
+      let syncedStock: number | undefined;
+      if (dto.variants !== undefined) {
+        const keepIds = dto.variants
+          .map((v) => v.id)
+          .filter((vid): vid is string => Boolean(vid));
+
+        await tx.productVariant.deleteMany({
+          where: {
+            productId: id,
+            ...(keepIds.length > 0 ? { id: { notIn: keepIds } } : {}),
+          },
+        });
+
+        for (let idx = 0; idx < dto.variants.length; idx += 1) {
+          const v = dto.variants[idx];
+          const data = {
+            name: v.name?.trim() || `${v.optionType.trim()} : ${v.optionValue.trim()}`,
+            optionType: v.optionType.trim(),
+            optionValue: v.optionValue.trim(),
+            colorHex: v.colorHex?.trim() || null,
+            sku: v.sku?.trim() || null,
+            priceCents: v.priceCents,
+            salePriceCents: this.normalizeSalePrice(v.priceCents, v.salePriceCents),
+            volumeMl: v.volumeMl ?? null,
+            stock: v.stock,
+            imageUrl: v.imageUrl?.trim() || null,
+            isActive: v.isActive ?? true,
+            position: v.position ?? idx,
+          };
+          if (v.id) {
+            await tx.productVariant.update({
+              where: { id: v.id },
+              data,
+            });
+          } else {
+            await tx.productVariant.create({
+              data: { productId: id, ...data },
+            });
+          }
+        }
+
+        const activeVariants = await tx.productVariant.findMany({
+          where: { productId: id, isActive: true },
+          select: { stock: true },
+        });
+        if (activeVariants.length > 0) {
+          syncedStock = activeVariants.reduce((sum, v) => sum + v.stock, 0);
         }
       }
 
@@ -344,8 +443,25 @@ export class AdminService {
           ...(dto.priceCents !== undefined
             ? { priceCents: dto.priceCents }
             : {}),
+          ...(dto.salePriceCents !== undefined || dto.priceCents !== undefined
+            ? {
+                salePriceCents: this.normalizeSalePrice(
+                  effectiveBasePrice,
+                  dto.salePriceCents !== undefined
+                    ? dto.salePriceCents
+                    : existing.salePriceCents,
+                ),
+              }
+            : {}),
+          ...(dto.showUnitPrice !== undefined
+            ? { showUnitPrice: dto.showUnitPrice }
+            : {}),
           ...(dto.volumeMl !== undefined ? { volumeMl: dto.volumeMl } : {}),
-          ...(dto.stock !== undefined ? { stock: dto.stock } : {}),
+          ...(syncedStock !== undefined
+            ? { stock: syncedStock }
+            : dto.stock !== undefined
+              ? { stock: dto.stock }
+              : {}),
           ...(dto.lowStockThreshold !== undefined
             ? { lowStockThreshold: dto.lowStockThreshold }
             : {}),
@@ -360,6 +476,7 @@ export class AdminService {
         include: {
           range: true,
           images: { orderBy: { position: 'asc' } },
+          variants: { orderBy: { position: 'asc' } },
           needs: { include: { need: true } },
           ingredients: {
             orderBy: { position: 'asc' },

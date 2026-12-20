@@ -103,19 +103,40 @@ export class OrdersService {
     const createdOrder = await this.prisma.$transaction(async (tx) => {
       // Vérifier la disponibilité du stock (sans bloquer tant que le paiement n'est pas validé)
       for (const item of formattedCart.items) {
-        const available = await tx.product.findFirst({
-          where: {
-            id: item.productId,
-            isActive: true,
-            isComingSoon: false,
-            stock: { gte: item.quantity },
-          },
-          select: { id: true },
-        });
-        if (!available) {
-          throw new BadRequestException(
-            `Ce produit (${item.name}) n'est pas encore disponible ou son stock est insuffisant.`,
-          );
+        if (item.variantId) {
+          const productOk = await tx.product.findFirst({
+            where: { id: item.productId, isActive: true, isComingSoon: false },
+            select: { id: true },
+          });
+          const variantOk = await tx.productVariant.findFirst({
+            where: {
+              id: item.variantId,
+              productId: item.productId,
+              isActive: true,
+              stock: { gte: item.quantity },
+            },
+            select: { id: true },
+          });
+          if (!productOk || !variantOk) {
+            throw new BadRequestException(
+              `Cette variante (${item.name}${item.variantName ? ` — ${item.variantName}` : ''}) n'est plus disponible ou son stock est insuffisant.`,
+            );
+          }
+        } else {
+          const available = await tx.product.findFirst({
+            where: {
+              id: item.productId,
+              isActive: true,
+              isComingSoon: false,
+              stock: { gte: item.quantity },
+            },
+            select: { id: true },
+          });
+          if (!available) {
+            throw new BadRequestException(
+              `Ce produit (${item.name}) n'est pas encore disponible ou son stock est insuffisant.`,
+            );
+          }
         }
       }
 
@@ -185,6 +206,8 @@ export class OrdersService {
           items: {
             create: formattedCart.items.map((it) => ({
               productId: it.productId,
+              variantId: it.variantId ?? null,
+              variantName: it.variantName ?? null,
               productName: it.name,
               volumeMl: it.volumeMl,
               imageUrl: it.imageUrl,
@@ -349,7 +372,30 @@ export class OrdersService {
       });
 
       for (const item of updated.items) {
-        if (item.productId) {
+        if (item.variantId && item.productId) {
+          const variant = await tx.productVariant.findUnique({
+            where: { id: item.variantId },
+            select: { stock: true },
+          });
+          if (variant) {
+            await tx.productVariant.update({
+              where: { id: item.variantId },
+              data: { stock: Math.max(0, variant.stock - item.quantity) },
+            });
+          }
+          const activeVariants = await tx.productVariant.findMany({
+            where: { productId: item.productId, isActive: true },
+            select: { stock: true },
+          });
+          const totalStock = activeVariants.reduce((sum, v) => sum + v.stock, 0);
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stock: totalStock,
+              salesCount: { increment: item.quantity },
+            },
+          });
+        } else if (item.productId) {
           const prod = await tx.product.findUnique({
             where: { id: item.productId },
             select: { stock: true },

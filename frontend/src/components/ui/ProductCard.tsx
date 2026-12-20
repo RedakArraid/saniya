@@ -44,6 +44,20 @@ export function ProductCard({
   const accent = getProductAccent(product.slug, product.range?.slug);
   const productHref = `/produit/${encodeURIComponent(product.slug)}`;
   const activeOffer = findProductOffer(settings.activeOffers, product);
+  const activeVariants = (product.variants ?? []).filter((v) => v.isActive !== false);
+  const hasMultipleVariants = activeVariants.length > 1;
+  const effectivePrice = product.effectivePriceCents ?? product.priceCents;
+  const isOnSale = Boolean(product.isOnSale && effectivePrice < product.priceCents);
+  const salePct = isOnSale
+    ? Math.max(1, Math.round(((product.priceCents - effectivePrice) / product.priceCents) * 100))
+    : 0;
+  const displayPrice = hasMultipleVariants
+    ? (product.minEffectivePriceCents ?? effectivePrice)
+    : effectivePrice;
+  const unitPricePer100Ml =
+    product.showUnitPrice && product.volumeMl > 0
+      ? Math.round((displayPrice / product.volumeMl) * 100)
+      : null;
 
   const handleAdd = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -104,6 +118,10 @@ export function ProductCard({
           <span className="absolute left-2.5 top-2.5 rounded-full bg-green px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">
             {activeOffer.label}
           </span>
+        ) : isOnSale && !hasMultipleVariants ? (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-cocoa px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">
+            -{salePct} %
+          </span>
         ) : null}
 
         {lowStock && (
@@ -125,9 +143,33 @@ export function ProductCard({
         {product.name}
       </Link>
 
-      <p className="mt-0.5 text-base font-semibold text-brown sm:text-lg">
-        {formatPrice(product.priceCents)}
-      </p>
+      <div className="mt-0.5 flex flex-wrap items-baseline justify-center gap-1.5">
+        {hasMultipleVariants ? (
+          <p className="text-base font-semibold text-brown sm:text-lg">
+            <span className="mr-1 text-xs font-normal text-cocoa">À partir de</span>
+            {formatPrice(displayPrice)}
+          </p>
+        ) : isOnSale ? (
+          <>
+            <span className="text-xs text-cocoa line-through sm:text-sm">
+              {formatPrice(product.priceCents)}
+            </span>
+            <span className="text-base font-semibold text-green-dark sm:text-lg">
+              {formatPrice(effectivePrice)}
+            </span>
+          </>
+        ) : (
+          <p className="text-base font-semibold text-brown sm:text-lg">
+            {formatPrice(product.priceCents)}
+          </p>
+        )}
+      </div>
+
+      {unitPricePer100Ml !== null && (
+        <p className="text-[11px] text-cocoa">
+          {formatPrice(unitPricePer100Ml)} / 100 ml
+        </p>
+      )}
 
       {comingSoon ? (
         <Link
@@ -150,6 +192,16 @@ export function ProductCard({
         >
           <Bell className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
           <span>Demander le retour</span>
+        </Link>
+      ) : hasMultipleVariants ? (
+        <Link
+          href={productHref}
+          className={cn(
+            'mt-2.5 inline-flex w-full max-w-[200px] items-center justify-center whitespace-nowrap rounded-lg bg-green py-2 text-[11px] font-medium text-white shadow-sm transition hover:bg-green-dark sm:text-[13px]',
+            compact ? 'gap-1.5 px-2.5 sm:px-3' : 'gap-1.5 px-2.5 sm:gap-2 sm:px-4',
+          )}
+        >
+          <span>Choisir une option</span>
         </Link>
       ) : (
         <button

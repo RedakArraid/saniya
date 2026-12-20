@@ -1,4 +1,4 @@
-import { SHIPPING_METHOD_LABELS } from './format';
+import { getEffectivePriceCents, SHIPPING_METHOD_LABELS } from './format';
 
 export function serializeUser(user: any) {
   return {
@@ -13,6 +13,27 @@ export function serializeUser(user: any) {
   };
 }
 
+export function serializeProductVariant(v: any) {
+  const effectivePriceCents = getEffectivePriceCents(v.priceCents, v.salePriceCents);
+  return {
+    id: v.id,
+    name: v.name,
+    optionType: v.optionType,
+    optionValue: v.optionValue,
+    colorHex: v.colorHex ?? null,
+    sku: v.sku ?? null,
+    priceCents: v.priceCents,
+    salePriceCents: v.salePriceCents ?? null,
+    effectivePriceCents,
+    isOnSale: effectivePriceCents < v.priceCents,
+    volumeMl: v.volumeMl ?? null,
+    stock: v.stock,
+    imageUrl: v.imageUrl ?? null,
+    isActive: Boolean(v.isActive),
+    position: v.position ?? 0,
+  };
+}
+
 export function serializeProductCard(product: any, defaultLowStockThreshold = 5) {
   const images = Array.isArray(product.images) ? product.images : [];
   const mainImage = images[0]?.url ?? '/images/placeholder.png';
@@ -20,11 +41,33 @@ export function serializeProductCard(product: any, defaultLowStockThreshold = 5)
     product.lowStockThreshold === null || product.lowStockThreshold === undefined
       ? null
       : Number(product.lowStockThreshold);
+  const rawVariants = Array.isArray(product.variants) ? product.variants : [];
+  const variants = rawVariants.map(serializeProductVariant);
+  const activeVariants = variants.filter((v: any) => v.isActive);
+  const effectivePriceCents = getEffectivePriceCents(
+    product.priceCents,
+    product.salePriceCents,
+  );
+  const hasVariants = activeVariants.length > 0;
+  const minEffectivePriceCents = hasVariants
+    ? Math.min(...activeVariants.map((v: any) => v.effectivePriceCents))
+    : effectivePriceCents;
+  const effectiveStock = hasVariants
+    ? activeVariants.reduce((sum: number, v: any) => sum + (v.stock ?? 0), 0)
+    : product.stock;
+
   return {
     id: product.id,
     slug: product.slug,
     name: product.name,
     priceCents: product.priceCents,
+    salePriceCents: product.salePriceCents ?? null,
+    effectivePriceCents,
+    isOnSale: effectivePriceCents < product.priceCents,
+    showUnitPrice: Boolean(product.showUnitPrice),
+    hasVariants,
+    minEffectivePriceCents,
+    variants,
     volumeMl: product.volumeMl,
     labelTagline: product.labelTagline,
     labelTarget: product.labelTarget,
@@ -34,7 +77,7 @@ export function serializeProductCard(product: any, defaultLowStockThreshold = 5)
       : undefined,
     isBestSeller: Boolean(product.isBestSeller),
     isComingSoon: Boolean(product.isComingSoon),
-    stock: product.stock,
+    stock: effectiveStock,
     lowStockThreshold: customThreshold ?? defaultLowStockThreshold,
     customLowStockThreshold: customThreshold,
     ratingAvg: product.ratingAvg,
@@ -90,6 +133,8 @@ export function serializeOrderSummary(order: any) {
     createdAt: order.createdAt,
     items: (order.items ?? []).map((item: any) => ({
       productId: item.productId,
+      variantId: item.variantId ?? null,
+      variantName: item.variantName ?? null,
       productName: item.productName,
       volumeMl: item.volumeMl,
       imageUrl: item.imageUrl,

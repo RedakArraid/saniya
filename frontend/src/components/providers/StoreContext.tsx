@@ -34,7 +34,7 @@ interface StoreContextValue {
   addToCart: (
     productId: string,
     quantity?: number,
-    options?: { openDrawer?: boolean },
+    options?: { openDrawer?: boolean; variantId?: string },
   ) => Promise<void>;
   updateCartItem: (productId: string, quantity: number) => Promise<void>;
   removeCartItem: (productId: string) => Promise<void>;
@@ -249,8 +249,20 @@ export function StoreProvider({
   }, [queryClient]);
 
   const addMutation = useMutation({
-    mutationFn: ({ productId, quantity }: { productId: string; quantity: number }) =>
-      apiClient.post<Cart>('/api/cart/items', { productId, quantity }),
+    mutationFn: ({
+      productId,
+      quantity,
+      variantId,
+    }: {
+      productId: string;
+      quantity: number;
+      variantId?: string;
+    }) =>
+      apiClient.post<Cart>('/api/cart/items', {
+        productId,
+        quantity,
+        ...(variantId ? { variantId } : {}),
+      }),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: ['cart'] });
     },
@@ -442,7 +454,11 @@ export function StoreProvider({
     openCartDrawer,
     closeCartDrawer,
     addToCart: async (productId, quantity = 1, options) => {
-      await addMutation.mutateAsync({ productId, quantity });
+      await addMutation.mutateAsync({
+        productId,
+        quantity,
+        variantId: options?.variantId,
+      });
       if (options?.openDrawer !== false) {
         setIsCartDrawerOpen(true);
       }

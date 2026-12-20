@@ -125,10 +125,13 @@ export function CartDrawer() {
             </div>
           ) : (
             <div className="divide-y divide-border/70">
-              {items.map((item) => (
-                <div key={item.productId} className="flex gap-3.5 py-4">
+              {items.map((item) => {
+                const lineKey = item.id || `${item.productId}-${item.variantId || 'base'}`;
+                const targetId = item.id || item.productId;
+                return (
+                <div key={lineKey} className="flex gap-3.5 py-4">
                   <Link
-                    href={`/produit/${item.slug}`}
+                    href={`/produit/${encodeURIComponent(item.slug)}`}
                     onClick={closeCartDrawer}
                     className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-[#FBEBEC] p-1"
                   >
@@ -143,20 +146,37 @@ export function CartDrawer() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <Link
-                          href={`/produit/${item.slug}`}
+                          href={`/produit/${encodeURIComponent(item.slug)}`}
                           onClick={closeCartDrawer}
                           className="block truncate text-sm font-semibold text-brown hover:text-green"
                         >
                           {item.name}
                         </Link>
+                        {item.variantName && (
+                          <p className="text-[11px] font-medium text-green-dark">
+                            {item.variantName}
+                          </p>
+                        )}
                         <p className="text-xs text-cocoa">
-                          {item.volumeMl} ml · {formatPrice(item.unitPriceCents)}
+                          {item.volumeMl} ml ·{' '}
+                          {item.isOnSale && item.originalUnitPriceCents ? (
+                            <>
+                              <span className="mr-1 line-through opacity-75">
+                                {formatPrice(item.originalUnitPriceCents)}
+                              </span>
+                              <span className="font-semibold text-green-dark">
+                                {formatPrice(item.unitPriceCents)}
+                              </span>
+                            </>
+                          ) : (
+                            formatPrice(item.unitPriceCents)
+                          )}
                         </p>
                       </div>
                       <button
                         type="button"
                         aria-label={`Supprimer ${item.name}`}
-                        onClick={() => removeCartItem(item.productId)}
+                        onClick={() => removeCartItem(targetId)}
                         className="rounded-lg p-1 text-brown/60 transition hover:bg-pink-range hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" strokeWidth={1.5} />
@@ -169,7 +189,7 @@ export function CartDrawer() {
                         value={item.quantity}
                         min={1}
                         max={Math.max(1, item.stock)}
-                        onChange={(next) => updateCartItem(item.productId, next)}
+                        onChange={(next) => updateCartItem(targetId, next)}
                       />
                       <span className="text-sm font-semibold text-brown">
                         {formatPrice(item.lineTotalCents)}
@@ -177,7 +197,8 @@ export function CartDrawer() {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

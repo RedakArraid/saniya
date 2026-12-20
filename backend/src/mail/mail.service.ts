@@ -132,7 +132,9 @@ export class MailService {
 
   async sendOrderConfirmation(order: any) {
     const items = (order.items ?? []).map((it: any) => ({
-      productName: it.productName,
+      productName: it.variantName
+        ? `${it.productName} (${it.variantName})`
+        : it.productName,
       volumeMl: it.volumeMl,
       quantity: it.quantity,
       lineTotalFormatted: formatPriceCents(it.unitPriceCents * it.quantity),

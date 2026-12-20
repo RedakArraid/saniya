@@ -112,7 +112,10 @@ export class InvoiceService {
 
       for (const item of order.items ?? []) {
         const lineTotal = item.unitPriceCents * item.quantity;
-        doc.text(item.productName, 60, y, { width: 220 });
+        const displayName = item.variantName
+          ? `${item.productName} (${item.variantName})`
+          : item.productName;
+        doc.text(displayName, 60, y, { width: 220 });
         doc.text(`${item.volumeMl} ml`, 285, y, { width: 60, align: 'center' });
         doc.text(String(item.quantity), 350, y, { width: 40, align: 'center' });
         doc.text(formatPriceCents(item.unitPriceCents), 395, y, {

@@ -1,9 +1,13 @@
-import { IsInt, IsNotEmpty, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class AddCartItemDto {
   @IsString({ message: 'Identifiant produit invalide.' })
   @IsNotEmpty({ message: 'Identifiant produit requis.' })
   productId: string;
+
+  @IsOptional()
+  @IsString({ message: 'Identifiant variante invalide.' })
+  variantId?: string;
 
   @IsInt({ message: 'La quantité doit être un entier.' })
   @Min(1, { message: 'La quantité doit être au moins 1.' })

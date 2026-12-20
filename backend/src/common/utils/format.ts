@@ -43,6 +43,21 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   CANCELLED: 'Annulée',
 };
 
+export function getEffectivePriceCents(
+  priceCents: number,
+  salePriceCents?: number | null,
+): number {
+  if (
+    salePriceCents !== null &&
+    salePriceCents !== undefined &&
+    salePriceCents >= 0 &&
+    salePriceCents < priceCents
+  ) {
+    return salePriceCents;
+  }
+  return priceCents;
+}
+
 export function formatPromoLabel(promo: {
   type: string;
   value: number;

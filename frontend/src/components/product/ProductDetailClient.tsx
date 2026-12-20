@@ -112,14 +112,62 @@ export function ProductDetailClient({
     }
   }, [user, alertEmail, alertName]);
 
+  const activeVariants = useMemo(
+    () => (product.variants ?? []).filter((v) => v.isActive !== false),
+    [product.variants],
+  );
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(() => {
+    const inStock = activeVariants.find((v) => v.stock > 0);
+    return (inStock ?? activeVariants[0])?.id ?? null;
+  });
+  const selectedVariant = useMemo(
+    () => activeVariants.find((v) => v.id === selectedVariantId) ?? null,
+    [activeVariants, selectedVariantId],
+  );
+  const variantsByType = useMemo(() => {
+    const map = new Map<string, typeof activeVariants>();
+    for (const v of activeVariants) {
+      const key = v.optionType || 'Option';
+      const arr = map.get(key) ?? [];
+      arr.push(v);
+      map.set(key, arr);
+    }
+    return Array.from(map.entries());
+  }, [activeVariants]);
+
   const fav = isFavorite(product.id);
   const comingSoon = Boolean(product.isComingSoon);
-  const outOfStock = !comingSoon && product.stock <= 0;
+  const displayPriceCents = selectedVariant ? selectedVariant.priceCents : product.priceCents;
+  const displaySalePriceCents = selectedVariant
+    ? selectedVariant.salePriceCents
+    : product.salePriceCents;
+  const displayEffectivePriceCents =
+    displaySalePriceCents !== null &&
+    displaySalePriceCents !== undefined &&
+    displaySalePriceCents >= 0 &&
+    displaySalePriceCents < displayPriceCents
+      ? displaySalePriceCents
+      : displayPriceCents;
+  const displayIsOnSale = displayEffectivePriceCents < displayPriceCents;
+  const displaySalePct = displayIsOnSale
+    ? Math.max(1, Math.round(((displayPriceCents - displayEffectivePriceCents) / displayPriceCents) * 100))
+    : 0;
+  const displayVolumeMl = selectedVariant?.volumeMl ?? product.volumeMl;
+  const displayStock = selectedVariant ? selectedVariant.stock : product.stock;
+  const outOfStock = !comingSoon && displayStock <= 0;
   const unavailable = comingSoon || outOfStock;
   const threshold = product.lowStockThreshold ?? settings.lowStockThreshold ?? 5;
-  const lowStock = !unavailable && product.stock > 0 && product.stock <= threshold;
+  const lowStock = !unavailable && displayStock > 0 && displayStock <= threshold;
   const encodedSlug = encodeURIComponent(product.slug);
   const activeOffer = findProductOffer(settings.activeOffers, product);
+  const unitPricePer100Ml =
+    product.showUnitPrice && displayVolumeMl > 0
+      ? Math.round((displayEffectivePriceCents / displayVolumeMl) * 100)
+      : null;
+  const unitPricePerLiter =
+    product.showUnitPrice && displayVolumeMl > 0
+      ? Math.round((displayEffectivePriceCents / displayVolumeMl) * 1000)
+      : null;
 
   const reviewsQuery = useQuery({
     queryKey: ['product-reviews', product.slug, reviewPage],
@@ -135,7 +183,9 @@ export function ProductDetailClient({
     if (unavailable || adding || buyingNow) return;
     setAdding(true);
     try {
-      await addToCart(product.id, quantity);
+      await addToCart(product.id, quantity, {
+        variantId: selectedVariant?.id,
+      });
     } finally {
       setAdding(false);
     }
@@ -145,7 +195,10 @@ export function ProductDetailClient({
     if (unavailable || adding || buyingNow) return;
     setBuyingNow(true);
     try {
-      await addToCart(product.id, quantity, { openDrawer: false });
+      await addToCart(product.id, quantity, {
+        openDrawer: false,
+        variantId: selectedVariant?.id,
+      });
       router.push('/commande');
     } finally {
       setBuyingNow(false);
@@ -345,10 +398,24 @@ export function ProductDetailClient({
             <StarRating rating={product.ratingAvg} count={product.ratingCount} size="md" />
           </button>
 
-          <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-semibold text-brown">
-              {formatPrice(product.priceCents)}
-            </span>
+          <div className="mt-4 flex flex-wrap items-baseline gap-3">
+            {displayIsOnSale ? (
+              <>
+                <span className="text-3xl font-semibold text-green-dark">
+                  {formatPrice(displayEffectivePriceCents)}
+                </span>
+                <span className="text-lg text-cocoa line-through">
+                  {formatPrice(displayPriceCents)}
+                </span>
+                <span className="rounded-full bg-cocoa px-2.5 py-0.5 text-xs font-semibold text-white">
+                  -{displaySalePct} %
+                </span>
+              </>
+            ) : (
+              <span className="text-3xl font-semibold text-brown">
+                {formatPrice(displayPriceCents)}
+              </span>
+            )}
             {comingSoon ? (
               <span className="rounded-full border border-caramel/50 bg-beige px-3 py-1 text-xs font-medium text-brown">
                 Bientôt disponible
@@ -359,12 +426,69 @@ export function ProductDetailClient({
               </span>
             ) : lowStock ? (
               <span className="rounded-full bg-yellow-range px-3 py-1 text-xs font-medium text-brown">
-                Plus que {product.stock} en stock
+                Plus que {displayStock} en stock
               </span>
             ) : null}
           </div>
 
-          <p className="mt-2 text-sm text-cocoa">Contenance : {product.volumeMl} ml</p>
+          {unitPricePer100Ml !== null && unitPricePerLiter !== null && (
+            <p className="mt-1 text-xs text-cocoa">
+              Soit {formatPrice(unitPricePer100Ml)} / 100 ml ({formatPrice(unitPricePerLiter)} / L)
+            </p>
+          )}
+
+          <p className="mt-2 text-sm text-cocoa">Contenance : {displayVolumeMl} ml</p>
+
+          {/* Variant Selector */}
+          {variantsByType.length > 0 && (
+            <div className="mt-4 space-y-3">
+              {variantsByType.map(([optionType, vars]) => (
+                <div key={optionType}>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brown">
+                    {optionType}
+                    {selectedVariant?.optionType === optionType && (
+                      <span className="ml-1.5 font-normal normal-case text-cocoa">
+                        : {selectedVariant.optionValue}
+                      </span>
+                    )}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {vars.map((v) => {
+                      const active = v.id === selectedVariant?.id;
+                      const soldOut = v.stock <= 0;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedVariantId(v.id);
+                            setQuantity(1);
+                          }}
+                          className={cn(
+                            'inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition',
+                            active
+                              ? 'border-2 border-green bg-green-pale/70 text-brown shadow-sm'
+                              : 'border-border bg-offwhite text-brown hover:border-brown/50',
+                            soldOut && 'opacity-55',
+                          )}
+                        >
+                          {v.colorHex && (
+                            <span
+                              aria-hidden="true"
+                              className="h-4 w-4 rounded-full border border-brown/25 shadow-inner"
+                              style={{ backgroundColor: v.colorHex }}
+                            />
+                          )}
+                          <span>{v.optionValue}</span>
+                          {soldOut && <span className="text-[10px] text-red-700">(Épuisé)</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           {activeOffer && !unavailable && (
             <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-sage/60 bg-green-pale/80 px-3.5 py-2.5 text-xs text-green-dark">
@@ -386,7 +510,7 @@ export function ProductDetailClient({
               <QuantityStepper
                 value={quantity}
                 min={1}
-                max={Math.max(1, product.stock)}
+                max={Math.max(1, displayStock)}
                 disabled={unavailable}
                 onChange={setQuantity}
               />
@@ -851,7 +975,7 @@ export function ProductDetailClient({
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-cocoa">{product.name}</p>
             <p className="text-base font-bold text-brown">
-              {formatPrice(product.priceCents * quantity)}
+              {formatPrice(displayEffectivePriceCents * quantity)}
             </p>
           </div>
           {unavailable ? (

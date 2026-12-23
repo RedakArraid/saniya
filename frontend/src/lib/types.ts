@@ -233,6 +233,29 @@ export interface Cart {
   cartToken?: string | null;
 }
 
+export interface BoxtalShippingOffer {
+  code: string;
+  operatorCode: string;
+  carrierLabel: string;
+  serviceLabel: string;
+  deliveryType: 'HOME' | 'RELAY';
+  network?: string;
+  priceCents: number;
+  priceExclTaxCents: number;
+  estimatedDeliveryDate?: string | null;
+  delayLabel: string;
+}
+
+export interface ShippingOffersResponse {
+  source: 'boxtal' | 'fallback';
+  pricingMode?: 'flat' | 'boxtal' | 'fallback';
+  zone?: 'FR_METRO' | 'EUROPE' | 'WORLD';
+  europePriceCents?: number;
+  isFreeShipping: boolean;
+  freeShippingThresholdCents: number;
+  offers: BoxtalShippingOffer[];
+}
+
 export interface Quote {
   subtotalCents: number;
   discountCents: number;
@@ -242,6 +265,11 @@ export interface Quote {
   totalCents: number;
   freeShippingThresholdCents: number;
   isFreeShipping: boolean;
+  boxtalOfferCode?: string | null;
+  boxtalOfferLabel?: string | null;
+  shippingSource?: 'boxtal' | 'fallback';
+  pricingMode?: 'flat' | 'boxtal' | 'fallback';
+  zone?: 'FR_METRO' | 'EUROPE' | 'WORLD';
 }
 
 export interface ShippingAddress {

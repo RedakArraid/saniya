@@ -145,7 +145,7 @@ export class CartService {
     });
     return {
       freeShippingThresholdCents: settings?.freeShippingThresholdCents ?? 5900,
-      defaultShippingCents: homeMethod?.priceCents ?? 490,
+      defaultShippingCents: homeMethod?.priceCents ?? 690,
     };
   }
 

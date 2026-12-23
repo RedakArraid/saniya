@@ -46,6 +46,24 @@ export class CheckoutController {
     });
   }
 
+  @Get('checkout/shipping-offers')
+  @UseGuards(OptionalJwtAuthGuard)
+  getShippingOffers(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Query('country') country?: string,
+    @Query('postalCode') postalCode?: string,
+    @Query('city') city?: string,
+    @CurrentUser() user?: AuthUser,
+  ) {
+    return this.checkoutService.getShippingOffers(
+      req,
+      res,
+      { country, postalCode, city },
+      user?.id,
+    );
+  }
+
   @Post('checkout/quote')
   @HttpCode(HttpStatus.OK)
   @UseGuards(OptionalJwtAuthGuard)

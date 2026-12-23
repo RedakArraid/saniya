@@ -237,7 +237,7 @@ export default function PanierPage() {
                     <span className="font-semibold text-brown">
                       {cart?.shippingEstimateCents === 0
                         ? 'Offerte'
-                        : formatPrice(cart?.shippingEstimateCents ?? 490)}
+                        : formatPrice(cart?.shippingEstimateCents ?? 690)}
                     </span>
                   </div>
                 </div>

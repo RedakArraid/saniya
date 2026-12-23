@@ -232,7 +232,7 @@ export function CartDrawer() {
                 <span className="font-medium text-brown">
                   {cart?.shippingEstimateCents === 0
                     ? 'Offerte'
-                    : formatPrice(cart?.shippingEstimateCents ?? 490)}
+                    : formatPrice(cart?.shippingEstimateCents ?? 690)}
                 </span>
               </div>
               <div className="flex items-baseline justify-between border-t border-border/70 pt-2">

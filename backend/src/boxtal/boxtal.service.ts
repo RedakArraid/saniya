@@ -16,6 +16,7 @@ import {
   BOXTAL_BASE_URLS,
   BOXTAL_DEFAULT_NETWORKS,
   BOXTAL_NETWORK_ALIASES,
+  BOXTAL_NETWORK_DEFAULT_OFFER,
   BOXTAL_NETWORK_LABELS,
   BOXTAL_OFFER_PRESETS,
 } from './boxtal.constants';
@@ -36,6 +37,50 @@ export interface NormalizedRelayPoint {
   longitude?: number;
   hours?: string;
 }
+
+export interface BoxtalShippingOffer {
+  code: string;
+  operatorCode: string;
+  carrierLabel: string;
+  serviceLabel: string;
+  deliveryType: 'HOME' | 'RELAY';
+  network?: string;
+  priceCents: number;
+  priceExclTaxCents: number;
+  estimatedDeliveryDate?: string | null;
+  delayLabel: string;
+}
+
+const COUNTRY_CALLING_CODES: Record<string, string> = {
+  FR: '+33',
+  BE: '+32',
+  CH: '+41',
+  LU: '+352',
+  DE: '+49',
+  ES: '+34',
+  IT: '+39',
+  NL: '+31',
+  AT: '+43',
+  PT: '+351',
+  GB: '+44',
+  IE: '+353',
+  DK: '+45',
+  SE: '+46',
+  NO: '+47',
+  PL: '+48',
+  CI: '+225',
+};
+
+const KEEP_LEADING_ZERO_COUNTRIES = new Set(['IT', 'CI']);
+
+const SUPPORTED_RELAY_NETWORKS = new Set([
+  'MONR',
+  'POFR',
+  'CHRP',
+  'COPR',
+  'SOGP',
+  'UPSE',
+]);
 
 const WEEKDAY_FR: Record<string, string> = {
   MONDAY: 'Lun',
@@ -61,6 +106,11 @@ export class BoxtalService {
   private cachedToken: { value: string; expiresAt: number } | null = null;
   private cachedContentCategory: { id: string; description: string } | null =
     null;
+  private readonly autoCreatingOrders = new Set<string>();
+  private readonly quoteCache = new Map<
+    string,
+    { expiresAt: number; offers: BoxtalShippingOffer[] }
+  >();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -226,7 +276,23 @@ export class BoxtalService {
   private extractBoxtalError(payload: any, status: number): string {
     if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
       const messages = payload.errors
-        .map((e: any) => e?.message || e?.code)
+        .map((e: any) => {
+          const base = e?.message || e?.code;
+          if (!base) return null;
+          if (Array.isArray(e?.parameters) && e.parameters.length > 0) {
+            const details = e.parameters
+              .map((p: any) => {
+                const field = p?.field ? `${p.field}: ` : '';
+                const val = p?.value || p?.message || p?.code || '';
+                return `${field}${val}`.trim();
+              })
+              .filter(Boolean);
+            if (details.length > 0) {
+              return `${base} (${details.join(', ')})`;
+            }
+          }
+          return base;
+        })
         .filter(Boolean);
       if (messages.length > 0) {
         return `Boxtal (${status}) : ${messages.join(' ; ')}`;
@@ -247,14 +313,23 @@ export class BoxtalService {
     return { street: clean };
   }
 
-  private formatPhoneE164(phone: string, country = 'FR'): string {
+  formatPhoneE164(phone: string, country = 'FR'): string {
     const cleaned = phone.replace(/[^\d+]/g, '');
+    if (!cleaned) return '+33600000000';
     if (cleaned.startsWith('+')) return cleaned;
     if (cleaned.startsWith('00')) return `+${cleaned.slice(2)}`;
-    if (country === 'FR' && cleaned.startsWith('0') && cleaned.length === 10) {
-      return `+33${cleaned.slice(1)}`;
+    const code = (country || 'FR').trim().toUpperCase();
+    const dial = COUNTRY_CALLING_CODES[code] || '+33';
+    if (KEEP_LEADING_ZERO_COUNTRIES.has(code)) {
+      return `${dial}${cleaned}`;
     }
-    return cleaned || '+33600000000';
+    if (cleaned.startsWith('0')) {
+      return `${dial}${cleaned.slice(1)}`;
+    }
+    if (cleaned.length >= 6) {
+      return `${dial}${cleaned}`;
+    }
+    return '+33600000000';
   }
 
   formatOpeningDays(openingDays?: any): string | undefined {
@@ -428,6 +503,331 @@ export class BoxtalService {
       description: String(match.label || 'Produits cosmétiques'),
     };
     return this.cachedContentCategory;
+  }
+
+  private decodeXmlEntities(raw: string): string {
+    return raw
+      .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) =>
+        String.fromCharCode(parseInt(hex, 16)),
+      )
+      .replace(/&apos;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+  }
+
+  private extractXmlTag(block: string, tag: string): string {
+    const match = block.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`));
+    return match ? this.decodeXmlEntities(match[1]).trim() : '';
+  }
+
+  private formatEstimatedDelayFr(isoDate?: string | null): string {
+    if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) {
+      return '2 à 5 jours ouvrés';
+    }
+    const parsed = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+    if (Number.isNaN(parsed.getTime())) {
+      return '2 à 5 jours ouvrés';
+    }
+    const formatted = parsed.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+    return `Livraison estimée le ${formatted}`;
+  }
+
+  parseCotationXml(xml: string): BoxtalShippingOffer[] {
+    if (!xml || typeof xml !== 'string') return [];
+
+    const rawOffers: Array<
+      BoxtalShippingOffer & { collectionType: string }
+    > = [];
+    const seen = new Set<string>();
+
+    for (const match of xml.matchAll(/<offer>([\s\S]*?)<\/offer>/g)) {
+      const block = match[1];
+      const opBlock = this.extractXmlTag(block, 'operator');
+      const srvBlock = this.extractXmlTag(block, 'service');
+      const priceBlock = this.extractXmlTag(block, 'price');
+      const delBlock = this.extractXmlTag(block, 'delivery');
+      const colBlock = this.extractXmlTag(block, 'collection');
+
+      const operatorCode = this.extractXmlTag(opBlock, 'code').toUpperCase();
+      const operatorLabel = this.extractXmlTag(opBlock, 'label') || operatorCode;
+      const serviceCode = this.extractXmlTag(srvBlock, 'code');
+      const serviceLabel = this.extractXmlTag(srvBlock, 'label') || serviceCode;
+      if (!operatorCode || !serviceCode) continue;
+
+      if (/retour|return/i.test(`${serviceCode} ${serviceLabel}`)) {
+        continue;
+      }
+
+      const code = `${operatorCode}-${serviceCode}`;
+      if (seen.has(code)) continue;
+
+      const ttcRaw = parseFloat(this.extractXmlTag(priceBlock, 'tax-inclusive'));
+      const htRaw = parseFloat(this.extractXmlTag(priceBlock, 'tax-exclusive'));
+      const priceCents = Number.isFinite(ttcRaw) ? Math.round(ttcRaw * 100) : 0;
+      if (priceCents <= 0) continue;
+      const priceExclTaxCents = Number.isFinite(htRaw)
+        ? Math.round(htRaw * 100)
+        : priceCents;
+
+      const delTypeBlock = this.extractXmlTag(delBlock, 'type');
+      const delTypeCode = this.extractXmlTag(delTypeBlock, 'code').toUpperCase();
+      const deliveryType: 'HOME' | 'RELAY' =
+        delTypeCode === 'PICKUP_POINT' ? 'RELAY' : 'HOME';
+
+      const colTypeBlock = this.extractXmlTag(colBlock, 'type');
+      const collectionType = this.extractXmlTag(colTypeBlock, 'code').toUpperCase();
+
+      const estimatedDeliveryDate = this.extractXmlTag(delBlock, 'date') || null;
+      const normalizedNetwork =
+        BOXTAL_NETWORK_ALIASES[operatorCode] || operatorCode;
+
+      if (deliveryType === 'RELAY' && !SUPPORTED_RELAY_NETWORKS.has(normalizedNetwork)) {
+        continue;
+      }
+
+      seen.add(code);
+      rawOffers.push({
+        code,
+        operatorCode,
+        carrierLabel:
+          deliveryType === 'RELAY'
+            ? BOXTAL_NETWORK_LABELS[normalizedNetwork] || operatorLabel
+            : operatorLabel,
+        serviceLabel,
+        deliveryType,
+        ...(deliveryType === 'RELAY' ? { network: normalizedNetwork } : {}),
+        priceCents,
+        priceExclTaxCents,
+        estimatedDeliveryDate,
+        delayLabel: this.formatEstimatedDelayFr(estimatedDeliveryDate),
+        collectionType,
+      });
+    }
+
+    const finalize = (deliveryType: 'HOME' | 'RELAY'): BoxtalShippingOffer[] => {
+      const group = rawOffers.filter((o) => o.deliveryType === deliveryType);
+      const nonCompany = group.filter((o) => o.collectionType !== 'COMPANY');
+      const picked = nonCompany.length > 0 ? nonCompany : group;
+      return picked
+        .sort((a, b) => a.priceCents - b.priceCents)
+        .slice(0, 5)
+        .map(({ collectionType: _ignored, ...offer }) => offer);
+    };
+
+    return [...finalize('RELAY'), ...finalize('HOME')];
+  }
+
+  async getShippingQuotes(params: {
+    country: string;
+    postalCode: string;
+    city?: string;
+    itemCount?: number;
+  }): Promise<BoxtalShippingOffer[]> {
+    const country = (params.country || 'FR').trim().toUpperCase();
+    const postalCode = (params.postalCode || '').trim();
+    const city = (params.city || '').trim();
+    if (!this.isConfigured() || !this.getSenderConfig().isComplete) {
+      return [];
+    }
+    if (postalCode.length < 4) {
+      return [];
+    }
+
+    const sender = this.getSenderConfig();
+    const qty = Math.max(1, Math.round(params.itemCount ?? 1));
+    const weightKg = Number(Math.max(0.3, 0.15 + qty * 0.28).toFixed(2));
+    const cacheKey = `${this.getEnvMode()}|${country}|${postalCode}|${city.toLowerCase()}|${weightKg}`;
+    const now = Date.now();
+    const cached = this.quoteCache.get(cacheKey);
+    if (cached && now < cached.expiresAt) {
+      return cached.offers;
+    }
+
+    try {
+      const accessKey = this.config.get<string>('BOXTAL_ACCESS_KEY')!.trim();
+      const secretKey = this.config.get<string>('BOXTAL_SECRET_KEY')!.trim();
+      const basicAuth = Buffer.from(`${accessKey}:${secretKey}`).toString(
+        'base64',
+      );
+      const qs = new URLSearchParams({
+        'expediteur.pays': sender.country,
+        'expediteur.code_postal': sender.postalCode,
+        'expediteur.ville': sender.city,
+        'expediteur.type': 'entreprise',
+        'destinataire.pays': country,
+        'destinataire.code_postal': postalCode,
+        ...(city ? { 'destinataire.ville': city } : {}),
+        'destinataire.type': 'particulier',
+        'colis_1.poids': String(weightKg),
+        'colis_1.longueur': '22',
+        'colis_1.largeur': '16',
+        'colis_1.hauteur': '10',
+        code_contenu: '30100',
+      });
+
+      const res = await fetch(
+        `${this.getBaseUrl()}/api/v1/cotation?${qs.toString()}`,
+        {
+          headers: {
+            Accept: 'application/xml',
+            Authorization: `Basic ${basicAuth}`,
+          },
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+      if (!res.ok) {
+        this.logger.warn(`Boxtal cotation HTTP ${res.status}`);
+        return [];
+      }
+      const xml = await res.text();
+      const offers = this.parseCotationXml(xml);
+
+      if (this.quoteCache.size >= 200) {
+        const oldestKey = this.quoteCache.keys().next().value;
+        if (oldestKey) this.quoteCache.delete(oldestKey);
+      }
+      this.quoteCache.set(cacheKey, {
+        expiresAt: now + 10 * 60 * 1000,
+        offers,
+      });
+      return offers;
+    } catch (err) {
+      this.logger.warn(
+        `Erreur cotation Boxtal: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return [];
+    }
+  }
+
+  isAutoCreateEnabled(): boolean {
+    const raw = (this.config.get<string>('BOXTAL_AUTO_CREATE') || '')
+      .trim()
+      .toLowerCase();
+    if (raw === 'false' || raw === '0') {
+      return false;
+    }
+    return this.isConfigured() && this.getSenderConfig().isComplete;
+  }
+
+  resolveDefaultOfferForOrder(order: {
+    shippingMethodCode: string;
+    relayPoint?: any;
+  }): string {
+    if (order.shippingMethodCode?.trim().toUpperCase() === 'RELAY') {
+      const network = String(order.relayPoint?.network || '')
+        .trim()
+        .toUpperCase();
+      return (
+        BOXTAL_NETWORK_DEFAULT_OFFER[network] ||
+        this.config.get<string>('BOXTAL_DEFAULT_RELAY_OFFER')?.trim() ||
+        'MONR-CpourToi'
+      );
+    }
+    return (
+      this.config.get<string>('BOXTAL_DEFAULT_HOME_OFFER')?.trim() ||
+      'POFR-ColissimoAccess'
+    );
+  }
+
+  async autoCreateShipmentForOrder(orderNumber: string) {
+    const cleanNumber = orderNumber.trim();
+    if (!cleanNumber || !this.isAutoCreateEnabled()) {
+      return null;
+    }
+    if (this.autoCreatingOrders.has(cleanNumber)) {
+      return null;
+    }
+
+    this.autoCreatingOrders.add(cleanNumber);
+    try {
+      const order = await this.prisma.order.findUnique({
+        where: { number: cleanNumber },
+        select: {
+          id: true,
+          number: true,
+          status: true,
+          paymentStatus: true,
+          shippingMethodCode: true,
+          relayPoint: true,
+          boxtalOrderId: true,
+          boxtalOfferCode: true,
+        },
+      });
+      if (
+        !order ||
+        order.boxtalOrderId ||
+        order.paymentStatus !== 'PAID'
+      ) {
+        return null;
+      }
+
+      const relay = (order.relayPoint as Record<string, any> | null) || null;
+      const isRelay = order.shippingMethodCode?.trim().toUpperCase() === 'RELAY';
+      if (isRelay && !relay?.code && !relay?.id) {
+        this.logger.warn(
+          `Création automatique Boxtal ignorée pour ${order.number} : point relais manquant.`,
+        );
+        return null;
+      }
+
+      const customerOffer = order.boxtalOfferCode?.trim() || '';
+      let shippingOfferCode = this.resolveDefaultOfferForOrder(order);
+      if (customerOffer) {
+        if (isRelay) {
+          const offerPrefix = customerOffer.split('-')[0].toUpperCase();
+          const offerNet = BOXTAL_NETWORK_ALIASES[offerPrefix] || offerPrefix;
+          const relayNetRaw = String(relay?.network || '').trim().toUpperCase();
+          const relayNet = BOXTAL_NETWORK_ALIASES[relayNetRaw] || relayNetRaw;
+          if (!relayNet || offerNet === relayNet) {
+            shippingOfferCode = customerOffer;
+          }
+        } else {
+          shippingOfferCode = customerOffer;
+        }
+      }
+      const labelType =
+        this.config.get<string>('BOXTAL_DEFAULT_LABEL_TYPE')?.trim() ===
+        'PDF_10x15'
+          ? 'PDF_10x15'
+          : 'PDF_A4';
+
+      const created = await this.createShipmentForOrder(order.number, {
+        shippingOfferCode,
+        labelType,
+      });
+      this.logger.log(
+        `Expédition Boxtal auto-créée pour ${order.number} (${shippingOfferCode} -> ${created.boxtalOrderId})`,
+      );
+      return created;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.logger.error(
+        `Création automatique Boxtal échouée pour ${cleanNumber}: ${msg}`,
+      );
+      await this.prisma.order
+        .update({
+          where: { number: cleanNumber },
+          data: {
+            statusHistory: {
+              create: {
+                status: OrderStatus.CONFIRMED,
+                note: `Création automatique Boxtal échouée (${msg.slice(0, 220)}) — création manuelle possible dans l'admin.`,
+              },
+            },
+          },
+        })
+        .catch(() => null);
+      return null;
+    } finally {
+      this.autoCreatingOrders.delete(cleanNumber);
+    }
   }
 
   async createShipmentForOrder(

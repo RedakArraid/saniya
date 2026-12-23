@@ -1,5 +1,5 @@
 import { PaymentMethod } from '@prisma/client';
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CheckoutQuoteDto {
   @IsString({ message: 'Mode de livraison invalide.' })
@@ -12,4 +12,16 @@ export class CheckoutQuoteDto {
   @IsString({ message: 'Pays invalide.' })
   @IsNotEmpty({ message: 'Pays requis.' })
   country: string;
+
+  @IsOptional()
+  @IsString()
+  postalCode?: string;
+
+  @IsOptional()
+  @IsString()
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  boxtalOfferCode?: string;
 }

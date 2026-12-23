@@ -30,6 +30,16 @@ export interface RelaySearchInput {
   networks?: string[];
 }
 
+const EUROPE_COUNTRY_CODES = new Set([
+  'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES',
+  'FI', 'GB', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV',
+  'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+]);
+
+const EUROPE_FLAT_SHIPPING_CENTS = 990;
+
+export type ShippingZone = 'FR_METRO' | 'EUROPE' | 'WORLD';
+
 @Injectable()
 export class CheckoutService {
   constructor(
@@ -122,6 +132,72 @@ export class CheckoutService {
     }));
   }
 
+  private resolvePricingZone(country: string, postalCode?: string): ShippingZone {
+    const c = (country || 'FR').trim().toUpperCase();
+    const cp = (postalCode || '').trim();
+    if (c === 'FR') {
+      return /^9[78]\d{3}$/.test(cp) ? 'WORLD' : 'FR_METRO';
+    }
+    if (EUROPE_COUNTRY_CODES.has(c)) {
+      return 'EUROPE';
+    }
+    return 'WORLD';
+  }
+
+  async getShippingOffers(
+    req: Request,
+    res: Response,
+    params: { country?: string; postalCode?: string; city?: string },
+    userId?: string,
+  ) {
+    const cart = await this.cartService.getCart(req, res, userId);
+    const settings = await this.prisma.storeSettings.findUnique({
+      where: { id: 1 },
+    });
+    const freeShippingThresholdCents =
+      settings?.freeShippingThresholdCents ?? 5900;
+    const afterDiscountCents = Math.max(
+      0,
+      cart.subtotalCents - cart.discountCents,
+    );
+    const hasFreeShippingPromo = cart.promo?.type === PromoType.FREE_SHIPPING;
+    const country = (params.country || 'FR').trim().toUpperCase();
+    const postalCode = (params.postalCode || '').trim();
+    const zone = this.resolvePricingZone(country, postalCode);
+    const isFranceMetro = zone === 'FR_METRO';
+    const isFreeShipping =
+      cart.itemCount > 0 &&
+      ((afterDiscountCents >= freeShippingThresholdCents && isFranceMetro) ||
+        hasFreeShippingPromo);
+
+    const offers =
+      this.boxtalService?.isConfigured() && postalCode.length >= 4
+        ? await this.boxtalService.getShippingQuotes({
+            country,
+            postalCode,
+            city: params.city,
+            itemCount: Math.max(1, cart.itemCount),
+          })
+        : [];
+
+    const pricingMode: 'flat' | 'boxtal' | 'fallback' =
+      zone === 'WORLD'
+        ? offers.length > 0
+          ? 'boxtal'
+          : 'fallback'
+        : 'flat';
+
+    return {
+      source: offers.length > 0 ? ('boxtal' as const) : ('fallback' as const),
+      pricingMode,
+      zone,
+      europePriceCents: EUROPE_FLAT_SHIPPING_CENTS,
+      isFreeShipping,
+      freeShippingThresholdCents,
+      offers,
+    };
+  }
+
   async computeQuote(
     cart: {
       itemCount: number;
@@ -150,15 +226,65 @@ export class CheckoutService {
       cart.subtotalCents - cart.discountCents,
     );
     const hasFreeShippingPromo = cart.promo?.type === PromoType.FREE_SHIPPING;
-    const isFrance = dto.country.trim().toUpperCase() === 'FR';
+    const country = dto.country.trim().toUpperCase();
+    const postalCode = (dto.postalCode || '').trim();
+    const zone = this.resolvePricingZone(country, postalCode);
+    const isFranceMetro = zone === 'FR_METRO';
 
     const isFreeShipping =
       cart.itemCount > 0 &&
-      ((afterDiscountCents >= freeShippingThresholdCents && isFrance) ||
+      ((afterDiscountCents >= freeShippingThresholdCents && isFranceMetro) ||
         hasFreeShippingPromo);
 
-    const shippingCents =
-      cart.itemCount === 0 ? 0 : isFreeShipping ? 0 : method.priceCents;
+    const baseRateCents =
+      zone === 'FR_METRO' ? method.priceCents : EUROPE_FLAT_SHIPPING_CENTS;
+
+    let shippingCents =
+      cart.itemCount === 0 ? 0 : isFreeShipping ? 0 : baseRateCents;
+    let shippingMethodName =
+      zone === 'EUROPE'
+        ? `${method.name} — Europe`
+        : `${method.name} (${method.delay})`;
+    let boxtalOfferCode: string | null = null;
+    let boxtalOfferLabel: string | null = null;
+    let shippingSource: 'boxtal' | 'fallback' = 'fallback';
+    let pricingMode: 'flat' | 'boxtal' | 'fallback' =
+      zone === 'WORLD' ? 'fallback' : 'flat';
+
+    if (this.boxtalService?.isConfigured() && postalCode.length >= 4) {
+      const targetDeliveryType = method.code === 'RELAY' ? 'RELAY' : 'HOME';
+      const offers = await this.boxtalService.getShippingQuotes({
+        country,
+        postalCode,
+        city: dto.city,
+        itemCount: Math.max(1, cart.itemCount),
+      });
+      const matching = offers.filter(
+        (o) => o.deliveryType === targetDeliveryType,
+      );
+      if (matching.length > 0) {
+        const requestedCode = dto.boxtalOfferCode?.trim().toLowerCase();
+        const selectedOffer =
+          (requestedCode
+            ? matching.find((o) => o.code.toLowerCase() === requestedCode)
+            : undefined) ?? matching[0];
+
+        boxtalOfferCode = selectedOffer.code;
+        boxtalOfferLabel = `${selectedOffer.carrierLabel} — ${selectedOffer.serviceLabel}`;
+        shippingSource = 'boxtal';
+
+        if (zone === 'WORLD') {
+          pricingMode = 'boxtal';
+          shippingMethodName = `${selectedOffer.carrierLabel} — ${selectedOffer.serviceLabel} (${selectedOffer.delayLabel})`;
+          shippingCents =
+            cart.itemCount === 0
+              ? 0
+              : isFreeShipping
+                ? 0
+                : selectedOffer.priceCents;
+        }
+      }
+    }
 
     const codFeeCents =
       cart.itemCount > 0 && dto.paymentMethod === PaymentMethod.CASH_ON_DELIVERY
@@ -176,7 +302,12 @@ export class CheckoutService {
       totalCents,
       freeShippingThresholdCents,
       isFreeShipping,
-      shippingMethodName: `${method.name} (${method.delay})`,
+      shippingMethodName,
+      boxtalOfferCode,
+      boxtalOfferLabel,
+      shippingSource,
+      pricingMode,
+      zone,
     };
   }
 

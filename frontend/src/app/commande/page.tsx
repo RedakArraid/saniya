@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,11 +21,13 @@ import { COUNTRIES, formatPrice, cn } from '@/lib/format';
 import { useStore } from '@/components/providers/StoreContext';
 import type {
   Address,
+  BoxtalShippingOffer,
   CreateOrderResponse,
   PaymentMethod,
   Quote,
   RelayPoint,
   ShippingMethod,
+  ShippingOffersResponse,
 } from '@/lib/types';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { PageHero } from '@/components/ui/PageHero';
@@ -33,7 +35,35 @@ import { Stepper } from '@/components/ui/Stepper';
 import { ReassuranceBar } from '@/components/ui/ReassuranceBar';
 import { PaymentBadges } from '@/components/ui/AfricaIcon';
 
-function StripePaymentForm({
+const EUROPE_COUNTRY_CODES = new Set([
+  'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES',
+  'FI', 'GB', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV',
+  'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+]);
+
+const EUROPE_FLAT_SHIPPING_CENTS = 990;
+
+const STRIPE_APPEARANCE = {
+  theme: 'stripe' as const,
+  variables: {
+    colorPrimary: '#626D48',
+    colorBackground: '#FFFDF9',
+    colorText: '#493024',
+    colorDanger: '#DC2626',
+    fontFamily: 'Manrope, system-ui, sans-serif',
+    borderRadius: '8px',
+  },
+};
+
+const PAYMENT_ELEMENT_OPTIONS = {
+  layout: 'tabs' as const,
+  wallets: {
+    applePay: 'auto' as const,
+    googlePay: 'auto' as const,
+  },
+};
+
+const StripePaymentForm = React.memo(function StripePaymentForm({
   orderNumber,
   guestAccessToken,
   totalCents,
@@ -47,10 +77,11 @@ function StripePaymentForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [submitting, setSubmitting] = useState(false);
+  const [ready, setReady] = useState(false);
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!stripe || !elements) return;
+    if (!stripe || !elements || !ready) return;
     setSubmitting(true);
     try {
       const { error } = await stripe.confirmPayment({
@@ -81,18 +112,15 @@ function StripePaymentForm({
       <h3 className="font-serif text-lg font-semibold text-brown">
         Finaliser votre paiement sécurisé
       </h3>
-      <PaymentElement
-        options={{
-          layout: 'tabs',
-          wallets: {
-            applePay: 'auto',
-            googlePay: 'auto',
-          },
-        }}
-      />
+      <div className="min-h-[240px]">
+        <PaymentElement
+          options={PAYMENT_ELEMENT_OPTIONS}
+          onReady={() => setReady(true)}
+        />
+      </div>
       <button
         type="submit"
-        disabled={!stripe || submitting}
+        disabled={!stripe || !elements || !ready || submitting}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-green px-6 py-3.5 text-sm font-medium text-white hover:bg-green-dark disabled:opacity-60"
       >
         <Lock className="h-4 w-4" strokeWidth={1.5} />
@@ -100,7 +128,7 @@ function StripePaymentForm({
       </button>
     </form>
   );
-}
+});
 
 export default function CommandePage() {
   const router = useRouter();
@@ -121,11 +149,15 @@ export default function CommandePage() {
 
   // Delivery & Payment
   const [shippingMethodCode, setShippingMethodCode] = useState('HOME');
+  const [debouncedPostalCode, setDebouncedPostalCode] = useState('');
+  const [debouncedCity, setDebouncedCity] = useState('');
   const [relaySearchCp, setRelaySearchCp] = useState('');
   const [relayNetworkFilter, setRelayNetworkFilter] = useState('');
+  const [relayFilterTouched, setRelayFilterTouched] = useState(false);
   const [relayPoints, setRelayPoints] = useState<RelayPoint[]>([]);
   const [selectedRelay, setSelectedRelay] = useState<RelayPoint | null>(null);
   const [loadingRelays, setLoadingRelays] = useState(false);
+  const lastRelayFetchKeyRef = useRef<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CARD');
 
   // Mock CB fields
@@ -142,7 +174,9 @@ export default function CommandePage() {
     orderNumber: string;
     guestAccessToken: string;
     clientSecret: string;
+    totalCents: number;
   } | null>(null);
+  const paymentStepRef = useRef<HTMLDivElement>(null);
   const [pendingMockOrder, setPendingMockOrder] = useState<{
     orderNumber: string;
     guestAccessToken: string;
@@ -197,22 +231,117 @@ export default function CommandePage() {
     setPhone(addr.phone);
   };
 
-  // Dynamic Quote
+  // Debounce postal code / city for live Boxtal quotes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedPostalCode(postalCode.trim());
+      setDebouncedCity(city.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [postalCode, city]);
+
+  // Live Boxtal shipping offers
+  const shippingOffersQuery = useQuery({
+    queryKey: [
+      'shipping-offers',
+      country,
+      debouncedPostalCode,
+      debouncedCity,
+      cart?.itemCount,
+      cart?.subtotalCents,
+      cart?.discountCents,
+      cart?.promo?.code,
+    ],
+    queryFn: () => {
+      const qs = new URLSearchParams({
+        country,
+        postalCode: debouncedPostalCode,
+      });
+      if (debouncedCity) qs.set('city', debouncedCity);
+      return apiClient.get<ShippingOffersResponse>(
+        `/api/checkout/shipping-offers?${qs.toString()}`,
+      );
+    },
+    enabled: Boolean(
+      cart && cart.items.length > 0 && debouncedPostalCode.length >= 4 && !stripePending,
+    ),
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const homeBoxtalOffers = useMemo(
+    () =>
+      (shippingOffersQuery.data?.offers ?? []).filter((o) => o.deliveryType === 'HOME'),
+    [shippingOffersQuery.data?.offers],
+  );
+  const relayBoxtalOffers = useMemo(
+    () =>
+      (shippingOffersQuery.data?.offers ?? []).filter((o) => o.deliveryType === 'RELAY'),
+    [shippingOffersQuery.data?.offers],
+  );
+  const normalizeRelayNetwork = (raw?: string) => {
+    const code = (raw || '').trim().toUpperCase().replace(/_NETWORK$/, '');
+    return code === 'COLI' ? 'POFR' : code;
+  };
+
+  const optimalHomeOffer: BoxtalShippingOffer | undefined = homeBoxtalOffers[0];
+  const optimalRelayOffer: BoxtalShippingOffer | undefined = useMemo(() => {
+    if (relayBoxtalOffers.length === 0) return undefined;
+    const selectedNet = normalizeRelayNetwork(selectedRelay?.network);
+    if (selectedNet) {
+      const matched = relayBoxtalOffers.find(
+        (o) => normalizeRelayNetwork(o.network || o.operatorCode) === selectedNet,
+      );
+      if (matched) return matched;
+    }
+    return relayBoxtalOffers[0];
+  }, [relayBoxtalOffers, selectedRelay?.network]);
+
+  const shippingZone: 'FR_METRO' | 'EUROPE' | 'WORLD' =
+    country === 'FR'
+      ? /^9[78]\d{3}$/.test(postalCode.trim())
+        ? 'WORLD'
+        : 'FR_METRO'
+      : EUROPE_COUNTRY_CODES.has(country)
+        ? 'EUROPE'
+        : 'WORLD';
+  const isFranceMetro = shippingZone === 'FR_METRO';
+  const useLiveBoxtalPrice = shippingZone === 'WORLD';
+
+  const selectedBoxtalOffer: BoxtalShippingOffer | undefined =
+    shippingMethodCode === 'RELAY' ? optimalRelayOffer : optimalHomeOffer;
+  const selectedBoxtalOfferCode = selectedBoxtalOffer?.code ?? '';
+
+  // Dynamic Quote (server-side locked price)
   const quoteQuery = useQuery({
-    queryKey: ['checkout-quote', shippingMethodCode, paymentMethod, country, cart?.subtotalCents, cart?.discountCents, cart?.promo?.code],
+    queryKey: [
+      'checkout-quote',
+      shippingMethodCode,
+      paymentMethod,
+      country,
+      debouncedPostalCode,
+      debouncedCity,
+      selectedBoxtalOfferCode,
+      cart?.subtotalCents,
+      cart?.discountCents,
+      cart?.promo?.code,
+    ],
     queryFn: () =>
       apiClient.post<Quote>('/api/checkout/quote', {
         shippingMethodCode,
         paymentMethod,
         country,
+        ...(debouncedPostalCode.length >= 4 ? { postalCode: debouncedPostalCode } : {}),
+        ...(debouncedCity ? { city: debouncedCity } : {}),
+        ...(selectedBoxtalOfferCode ? { boxtalOfferCode: selectedBoxtalOfferCode } : {}),
       }),
-    enabled: Boolean(cart && cart.items.length > 0),
+    enabled: Boolean(cart && cart.items.length > 0 && !stripePending),
     retry: false,
   });
 
   const shippingMethods = shippingMethodsQuery.data ?? [
-    { code: 'HOME', name: 'Livraison à domicile', delay: '2 à 5 jours ouvrés', priceCents: 490 },
-    { code: 'RELAY', name: 'Point relais', delay: '2 à 4 jours ouvrés', priceCents: 390 },
+    { code: 'HOME', name: 'Livraison à domicile', delay: '2 à 5 jours ouvrés', priceCents: 690 },
+    { code: 'RELAY', name: 'Point relais', delay: '2 à 4 jours ouvrés', priceCents: 490 },
   ];
 
   const RELAY_CARRIER_FILTERS = [
@@ -220,7 +349,8 @@ export default function CommandePage() {
     { code: 'MONR', label: 'Mondial Relay' },
     { code: 'POFR', label: 'Colissimo' },
     { code: 'CHRP', label: 'Chronopost' },
-    { code: 'SOGP', label: 'Relais Colis' },
+    { code: 'COPR', label: 'Colis Privé' },
+    { code: 'UPSE', label: 'UPS' },
   ];
 
   const loadRelayPoints = async (cpRaw: string, networkFilter = relayNetworkFilter) => {
@@ -229,6 +359,8 @@ export default function CommandePage() {
       toast.error('Veuillez saisir un code postal.');
       return;
     }
+    const fetchKey = `${country}|${cp}|${city.trim().toLowerCase()}|${networkFilter}`;
+    lastRelayFetchKeyRef.current = fetchKey;
     setLoadingRelays(true);
     try {
       const qs = new URLSearchParams({ postalCode: cp, country });
@@ -252,19 +384,35 @@ export default function CommandePage() {
   const handleFetchRelays = () => loadRelayPoints(relaySearchCp || postalCode, relayNetworkFilter);
 
   useEffect(() => {
-    if (shippingMethodCode === 'RELAY' && postalCode.length >= 4 && relayPoints.length === 0) {
-      setRelaySearchCp(postalCode);
-      const qs = new URLSearchParams({ postalCode, country });
-      if (city.trim()) qs.set('city', city.trim());
-      apiClient
-        .get<RelayPoint[]>(`/api/relay-points?${qs.toString()}`)
-        .then((pts) => {
-          setRelayPoints(pts);
-          if (pts.length > 0) setSelectedRelay(pts[0]);
-        })
-        .catch(() => {});
+    if (shippingMethodCode !== 'RELAY') return;
+    const targetCp = (relaySearchCp || debouncedPostalCode || postalCode).trim();
+    if (targetCp.length < 4) return;
+    // Wait briefly if offers are still being fetched for the first time
+    if (shippingOffersQuery.isFetching && relayBoxtalOffers.length === 0 && !relayFilterTouched) {
+      return;
     }
-  }, [shippingMethodCode, postalCode, city, country, relayPoints.length]);
+
+    const desiredNetwork = relayFilterTouched
+      ? relayNetworkFilter
+      : relayBoxtalOffers[0]?.network || '';
+    const fetchKey = `${country}|${targetCp}|${city.trim().toLowerCase()}|${desiredNetwork}`;
+    if (lastRelayFetchKeyRef.current === fetchKey) return;
+
+    if (!relaySearchCp) setRelaySearchCp(targetCp);
+    if (relayNetworkFilter !== desiredNetwork) setRelayNetworkFilter(desiredNetwork);
+    loadRelayPoints(targetCp, desiredNetwork);
+  }, [
+    shippingMethodCode,
+    debouncedPostalCode,
+    postalCode,
+    relaySearchCp,
+    city,
+    country,
+    relayBoxtalOffers,
+    shippingOffersQuery.isFetching,
+    relayFilterTouched,
+    relayNetworkFilter,
+  ]);
 
   const stripePromise = useMemo(() => {
     if (settings.paymentMode === 'stripe' && settings.stripePublishableKey) {
@@ -273,13 +421,40 @@ export default function CommandePage() {
     return null;
   }, [settings.paymentMode, settings.stripePublishableKey]);
 
+  const elementsOptions = useMemo(
+    () =>
+      stripePending
+        ? {
+            clientSecret: stripePending.clientSecret,
+            locale: 'fr' as const,
+            appearance: STRIPE_APPEARANCE,
+          }
+        : undefined,
+    [stripePending?.clientSecret],
+  );
+
+  // Scroll cleanly to Step 2 payment form right below the sticky header when entering Stripe step
+  useEffect(() => {
+    if (!stripePending) return;
+    const raf = window.requestAnimationFrame(() => {
+      const el = paymentStepRef.current;
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY - 88;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'instant' as ScrollBehavior });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [stripePending?.orderNumber]);
+
   const stripeMissingKeys =
     settings.paymentMode === 'stripe' && !settings.stripePublishableKey;
 
   const showPaypal = settings.paymentMode === 'mock' || settings.paypalEnabled;
   const totalToPay = quoteQuery.data?.totalCents ?? cart?.totalCents ?? 0;
   const subtotal = quoteQuery.data?.subtotalCents ?? cart?.subtotalCents ?? 0;
-  const shippingCents = quoteQuery.data?.shippingCents ?? cart?.shippingEstimateCents ?? 490;
+  const shippingCents = quoteQuery.data?.shippingCents ?? cart?.shippingEstimateCents ?? 690;
   const discountCents = quoteQuery.data?.discountCents ?? cart?.discountCents ?? 0;
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
@@ -327,6 +502,7 @@ export default function CommandePage() {
         },
         shippingMethodCode,
         relayPoint: shippingMethodCode === 'RELAY' ? selectedRelay : undefined,
+        ...(selectedBoxtalOfferCode ? { boxtalOfferCode: selectedBoxtalOfferCode } : {}),
         paymentMethod,
         saveAddress: Boolean(user && saveAddress),
       };
@@ -371,6 +547,7 @@ export default function CommandePage() {
           orderNumber,
           guestAccessToken,
           clientSecret,
+          totalCents: totalToPay,
         });
         setSubmitting(false);
         return;
@@ -452,8 +629,11 @@ export default function CommandePage() {
               Aller à la boutique
             </Link>
           </div>
-        ) : stripePending && stripePromise ? (
-          <div className="mx-auto max-w-xl space-y-4 py-4">
+        ) : stripePending && stripePromise && elementsOptions ? (
+          <div
+            ref={paymentStepRef}
+            className="mx-auto max-w-xl scroll-mt-24 space-y-4 py-4"
+          >
             <button
               type="button"
               onClick={() => setStripePending(null)}
@@ -463,27 +643,14 @@ export default function CommandePage() {
               <span>Modifier mes informations de livraison</span>
             </button>
             <Elements
+              key={stripePending.clientSecret}
               stripe={stripePromise}
-              options={{
-                clientSecret: stripePending.clientSecret,
-                locale: 'fr',
-                appearance: {
-                  theme: 'stripe',
-                  variables: {
-                    colorPrimary: '#626D48',
-                    colorBackground: '#FFFDF9',
-                    colorText: '#493024',
-                    colorDanger: '#DC2626',
-                    fontFamily: 'Manrope, system-ui, sans-serif',
-                    borderRadius: '8px',
-                  },
-                },
-              }}
+              options={elementsOptions}
             >
               <StripePaymentForm
                 orderNumber={stripePending.orderNumber}
                 guestAccessToken={stripePending.guestAccessToken}
-                totalCents={totalToPay}
+                totalCents={stripePending.totalCents}
               />
             </Elements>
           </div>
@@ -677,8 +844,26 @@ export default function CommandePage() {
                 <div className="mt-4 space-y-3">
                   {shippingMethods.map((method) => {
                     const selected = shippingMethodCode === method.code;
+                    const cardOffer =
+                      method.code === 'RELAY' ? optimalRelayOffer : optimalHomeOffer;
+                    const displayOffer = useLiveBoxtalPrice ? cardOffer : undefined;
                     const isFree =
-                      country === 'FR' && subtotal >= settings.freeShippingThresholdCents;
+                      shippingOffersQuery.data?.isFreeShipping ??
+                      quoteQuery.data?.isFreeShipping ??
+                      (isFranceMetro &&
+                        Math.max(0, subtotal - discountCents) >=
+                          settings.freeShippingThresholdCents);
+                    const displayedPriceCents =
+                      shippingZone === 'FR_METRO'
+                        ? method.priceCents
+                        : shippingZone === 'EUROPE'
+                          ? (shippingOffersQuery.data?.europePriceCents ?? EUROPE_FLAT_SHIPPING_CENTS)
+                          : (displayOffer?.priceCents ?? EUROPE_FLAT_SHIPPING_CENTS);
+                    const subtitle = displayOffer
+                      ? `${displayOffer.carrierLabel} • ${displayOffer.delayLabel}`
+                      : shippingZone === 'EUROPE'
+                        ? `Europe • ${method.delay}`
+                        : method.delay;
                     return (
                       <label
                         key={method.code}
@@ -689,32 +874,58 @@ export default function CommandePage() {
                             : 'border-border bg-offwhite hover:bg-cream/60',
                         )}
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
                           <input
                             type="radio"
                             name="shippingMethod"
                             value={method.code}
                             checked={selected}
                             onChange={() => setShippingMethodCode(method.code)}
-                            className="h-4 w-4 accent-green"
+                            className="h-4 w-4 shrink-0 accent-green"
                           />
                           {method.code === 'RELAY' ? (
-                            <Store className="h-5 w-5 text-brown/80" strokeWidth={1.5} />
+                            <Store className="h-5 w-5 shrink-0 text-brown/80" strokeWidth={1.5} />
                           ) : (
-                            <Truck className="h-5 w-5 text-brown/80" strokeWidth={1.5} />
+                            <Truck className="h-5 w-5 shrink-0 text-brown/80" strokeWidth={1.5} />
                           )}
-                          <div>
+                          <div className="min-w-0">
                             <p className="text-sm font-semibold text-brown">{method.name}</p>
-                            <p className="text-xs text-cocoa">{method.delay}</p>
+                            <p className="truncate text-xs text-cocoa">{subtitle}</p>
                           </div>
                         </div>
-                        <span className="text-sm font-semibold text-brown">
-                          {isFree ? 'Offerte' : formatPrice(method.priceCents)}
-                        </span>
+                        <div className="shrink-0 text-right">
+                          {isFree ? (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-normal text-cocoa line-through">
+                                {formatPrice(displayedPriceCents)}
+                              </span>
+                              <span className="text-sm font-semibold text-green-dark">
+                                Offerte
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-sm font-semibold text-brown">
+                              {formatPrice(displayedPriceCents)}
+                            </span>
+                          )}
+                        </div>
                       </label>
                     );
                   })}
                 </div>
+
+                {useLiveBoxtalPrice && debouncedPostalCode.length < 4 ? (
+                  <p className="mt-3 text-xs text-cocoa">
+                    Renseignez votre code postal ci-dessus pour calculer le tarif transporteur.
+                  </p>
+                ) : useLiveBoxtalPrice &&
+                  shippingOffersQuery.isFetching &&
+                  !optimalHomeOffer &&
+                  !optimalRelayOffer ? (
+                  <p className="mt-3 text-xs text-cocoa">
+                    Calcul du tarif transporteur en cours...
+                  </p>
+                ) : null}
 
                 {shippingMethodCode === 'RELAY' && (
                   <div className="mt-4 rounded-xl border border-border bg-offwhite p-4">
@@ -747,6 +958,7 @@ export default function CommandePage() {
                               key={f.code || 'ALL'}
                               type="button"
                               onClick={() => {
+                                setRelayFilterTouched(true);
                                 setRelayNetworkFilter(f.code);
                                 const targetCp = (relaySearchCp || postalCode).trim();
                                 if (targetCp) loadRelayPoints(targetCp, f.code);
@@ -909,9 +1121,14 @@ export default function CommandePage() {
                       <span className="font-semibold">-{formatPrice(discountCents)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span>Livraison</span>
-                    <span className="font-semibold text-brown">
+                  <div className="flex justify-between gap-2">
+                    <span className="truncate">
+                      Livraison
+                      {useLiveBoxtalPrice && selectedBoxtalOffer
+                        ? ` (${selectedBoxtalOffer.carrierLabel})`
+                        : ''}
+                    </span>
+                    <span className="shrink-0 font-semibold text-brown">
                       {shippingCents === 0 ? 'Offerte' : formatPrice(shippingCents)}
                     </span>
                   </div>

@@ -11,6 +11,7 @@ import { OrderStatus, PaymentMethod, PaymentStatus } from '@prisma/client';
 import * as crypto from 'crypto';
 import { Request, Response } from 'express';
 import Stripe from 'stripe';
+import { BoxtalService } from '../boxtal/boxtal.service';
 import { CartService } from '../cart/cart.service';
 import { CheckoutService } from '../checkout/checkout.service';
 import { AuthUser } from '../common/decorators/current-user.decorator';
@@ -33,6 +34,7 @@ export class OrdersService {
     private readonly mail: MailService,
     private readonly config: ConfigService,
     private readonly invoiceService: InvoiceService,
+    private readonly boxtalService: BoxtalService,
   ) {
     const stripeKey = this.config.get<string>('STRIPE_SECRET_KEY');
     this.stripe = stripeKey ? new Stripe(stripeKey) : null;
@@ -78,6 +80,9 @@ export class OrdersService {
       shippingMethodCode: methodCode,
       paymentMethod: dto.paymentMethod,
       country: dto.shippingAddress.country,
+      postalCode: dto.shippingAddress.postalCode,
+      city: dto.shippingAddress.city,
+      boxtalOfferCode: dto.boxtalOfferCode,
     });
 
     const isCod = false;
@@ -196,6 +201,7 @@ export class OrdersService {
           shippingMethodCode: methodCode,
           shippingAddress: normalizedAddress,
           relayPoint: dto.relayPoint ?? undefined,
+          boxtalOfferCode: quote.boxtalOfferCode ?? null,
           promoCode: formattedCart.promo?.code ?? null,
           discountCents: quote.discountCents,
           subtotalCents: quote.subtotalCents,
@@ -352,12 +358,24 @@ export class OrdersService {
         return { order, alreadyPaid: true };
       }
 
-      const updated = await tx.order.update({
-        where: { id: order.id },
+      const claimed = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          paymentStatus: { not: PaymentStatus.PAID },
+        },
         data: {
           status: OrderStatus.CONFIRMED,
           paymentStatus: PaymentStatus.PAID,
           paidAt: new Date(),
+        },
+      });
+      if (claimed.count === 0) {
+        return { order, alreadyPaid: true };
+      }
+
+      const updated = await tx.order.update({
+        where: { id: order.id },
+        data: {
           statusHistory: {
             create: {
               status: OrderStatus.CONFIRMED,
@@ -449,6 +467,7 @@ export class OrdersService {
 
     if (!result.alreadyPaid) {
       await this.mail.sendOrderConfirmation(result.order);
+      await this.boxtalService.autoCreateShipmentForOrder(result.order.number);
     }
 
     return result.order;

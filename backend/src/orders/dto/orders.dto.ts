@@ -65,6 +65,10 @@ export class CreateOrderDto {
   @IsObject()
   relayPoint?: Record<string, any> | null;
 
+  @IsOptional()
+  @IsString()
+  boxtalOfferCode?: string;
+
   @IsEnum(PaymentMethod, { message: 'Mode de paiement invalide.' })
   paymentMethod: PaymentMethod;
 

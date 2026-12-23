@@ -69,14 +69,14 @@ async function main() {
       code: 'HOME',
       name: 'Livraison à domicile',
       delay: '2 à 5 jours ouvrés',
-      priceCents: 490,
+      priceCents: 690,
       position: 1,
     },
     {
       code: 'RELAY',
       name: 'Point relais',
       delay: '2 à 4 jours ouvrés',
-      priceCents: 390,
+      priceCents: 490,
       position: 2,
     },
   ];
@@ -1310,7 +1310,7 @@ async function main() {
         {
           question: 'Quels sont les délais de livraison ?',
           answer:
-            'Les commandes sont préparées sous 24 heures ouvrées. La livraison en point relais prend 2 à 4 jours ouvrés (3,90 €) et la livraison à domicile 2 à 5 jours ouvrés (4,90 €). Elle est offerte dès 59 € d\'achat en France.',
+            'Les commandes sont préparées sous 24 heures ouvrées. La livraison en point relais prend 2 à 4 jours ouvrés (4,90 €) et la livraison à domicile 2 à 5 jours ouvrés (6,90 €). Elle est offerte dès 59 € d\'achat en France métropolitaine. En Europe, le forfait unique est de 9,90 €.',
           category: 'Livraison',
           position: 1,
           showOnContact: true,
@@ -1384,8 +1384,9 @@ async function main() {
 
 Toutes les commandes passées avant 13h sont préparées et expédiées sous **24 heures ouvrées**.
 
-- **Livraison à domicile (2 à 5 jours ouvrés)** : 4,90 € — **Offerte dès 59 € d'achat en France**.
-- **Livraison en point relais (2 à 4 jours ouvrés)** : 3,90 € — **Offerte dès 59 € d'achat en France**.
+- **Livraison à domicile (2 à 5 jours ouvrés)** : 6,90 € — **Offerte dès 59 € d'achat en France métropolitaine**.
+- **Livraison en point relais (2 à 4 jours ouvrés)** : 4,90 € — **Offerte dès 59 € d'achat en France métropolitaine**.
+- **International Europe** : forfait unique **9,90 €**.
 
 ## Politique de retours
 
@@ -1417,8 +1418,9 @@ Toute commande validée vaut acceptation des prix, descriptions et présentes CG
 ## 5. Livraison
 
 Les commandes sont préparées sous **24 heures ouvrées**. L'acheminement est assuré via notre partenaire **Boxtal** et ses transporteurs (Mondial Relay, Colissimo, Chronopost, Relais Colis) :
-- **Point relais** : 3,90 € (2 à 4 jours ouvrés) — offert dès 59,00 € en France.
-- **Livraison à domicile** : 4,90 € (2 à 5 jours ouvrés) — offerte dès 59,00 € en France.
+- **Point relais** : 4,90 € (2 à 4 jours ouvrés) — offert dès 59,00 € en France métropolitaine.
+- **Livraison à domicile** : 6,90 € (2 à 5 jours ouvrés) — offerte dès 59,00 € en France métropolitaine.
+- **International Europe** : forfait unique 9,90 €.
 
 ## 6. Droit de rétractation et retours
 
